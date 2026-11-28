@@ -336,12 +336,11 @@ const edit = async (iterationNumber) => {
     try {
         toggleFullScreen();
         toggleLoading('Fetching data...', true);
-        const data = await getData('text', iterationNumber);
+        const { data } = await getData('text', iterationNumber);
         const container = document.querySelector('.edit');
         container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
         container.querySelector('#car_name').value = data['car_name'];
         container.querySelector('#date_created').value = data['date_created'];
-        console.log(data.scrutineerName);
         container.querySelector(`#${data.scrutineerName}`).checked = true;
         container.querySelector('#frontal_area').value = data['frontal_area'];
         container.querySelector('#drag_coefficient').value = data['drag_coefficient'];

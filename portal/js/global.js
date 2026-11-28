@@ -128,33 +128,85 @@ const unroll = () => {
 
 const showError = async (error, response, redirect, url, statusCondition, success, errorElement) => {
     toggleLoading('', false);
+
     const err = errorElement
         ? [typeof errorElement === 'string' ? document.querySelector(errorElement) : errorElement].filter(Boolean)
         : document.querySelectorAll('.error');
+
+    const hasResponse = response && typeof response.status === 'number';
+    const fallbackMessage = 'There was an unexpected error.';
     let msg;
-    if (response === false) msg = typeof error === 'string' ? error : error?.message;
+
+    if (hasResponse) {
+        let responseMessage;
+        let body = '';
+
+        try {
+            body = await response.clone().text();
+        }
+        catch (readError) {
+            console.error('Failed to read the server error response:', readError);
+        }
+
+        if (body) {
+            try {
+                const data = JSON.parse(body);
+                for (const key of ['message', 'error', 'detail']) {
+                    if (typeof data?.[key] === 'string' && data[key].trim()) {
+                        responseMessage = data[key].trim();
+                        break;
+                    }
+                }
+            }
+            catch {
+                const contentType = response.headers.get('Content-Type') || '';
+                if (!contentType.toLowerCase().includes('text/html')) {
+                    responseMessage = body.trim();
+                }
+            }
+        }
+
+        if (responseMessage) msg = responseMessage;
+        if (!msg) msg = fallbackMessage;
+
+        if (!success) {
+            console.error('Request failed:', {
+                status: response.status,
+                statusText: response.statusText,
+                message: responseMessage || fallbackMessage
+            });
+        }
+    }
+    else if (typeof error === 'string' && error.trim()) {
+        msg = error.trim();
+        if (!success) console.error('Frontend error:', error);
+    }
     else {
-        msg = await parseJSON(response, ['message']);
-        if (!msg) msg = 'There was an unexpected error.';
-        else msg = msg.message;
-        console.error(`${response.status}: ${msg}`);
-    }
-    if (!msg) msg = 'There was an unexpected error.';
-
-    for (let i of err) {
-        i.innerText = msg;
-        i.classList.remove('success');
-        i.classList.add('visible');
-        if (success) i.classList.add('success');
-        i.style.removeProperty('display');
-        i.setAttribute('role', success ? 'status' : 'alert');
-        i.setAttribute('aria-live', 'polite');
+        msg = fallbackMessage;
+        if (!success) {
+            if (error !== undefined && error !== false && error !== null) {
+                console.error('Frontend error:', error);
+            }
+            else {
+                console.error('Unexpected frontend error.');
+            }
+        }
     }
 
-    if (redirect && response && (response.status === statusCondition)) {
-        const urll = new URL(url);
-        urll.search = new URLSearchParams({ redirect: 'true' });
-        window.location.replace(urll);
+    for (const element of err) {
+        element.innerText = msg;
+        element.classList.remove('success');
+        element.classList.add('visible');
+        if (success) element.classList.add('success');
+        element.style.removeProperty('display');
+        element.setAttribute('role', success ? 'status' : 'alert');
+        element.setAttribute('aria-live', 'polite');
+    }
+
+    if (redirect && hasResponse && response.status === statusCondition) {
+        const redirectUrl = new URL(url);
+        redirectUrl.search = new URLSearchParams({ redirect: 'true' });
+        window.location.replace(redirectUrl);
     }
 
     return msg;

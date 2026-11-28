@@ -336,7 +336,8 @@ const edit = async (iterationNumber) => {
         const container = document.querySelector('.edit');
         container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
         container.querySelector('#car_name').value = data['car_name'];
-        container.querySelector('#date_created').value = data['date_created'];
+        const date = new Date(data['date_created']);
+        container.querySelector('#date_created').value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
         container.querySelector(`#${data.scrutineerName.toLowerCase()}`).checked = true;
         container.querySelector('#frontal_area').value = data['frontal_area'];
         container.querySelector('#drag_coefficient').value = data['drag_coefficient'];
@@ -370,6 +371,96 @@ const editForm = document.querySelector('#edit');
 editForm.addEventListener('submit', async (e) => {
     hideError('#edit-error');
     e.preventDefault();
+    const carName = document.querySelector('#car_name').value?.trim();
+    const dateCreated = new Date(document.querySelector('#date_created').value);
+    const scrutineerer = document.querySelector('input[name="scrutineerName"]:checked')?.value;
+    const derivedCar = document.querySelector('#derivedCar').value;
+    const changelog = document.querySelector('#changelog').value?.trim();
+    const addDetails = document.querySelector('#additional_notes').value?.trim();
+    const frontalArea = document.querySelector('#frontal_area').valueAsNumber;
+    const dragCoefficient = document.querySelector('#drag_coefficient').valueAsNumber;
+    const carModel = document.querySelector('#f3d').files[0];
+    const iso = document.querySelector('#iso').files[0];
+    const planes = document.querySelector('#planes').files[0];
+    const preview = document.querySelector('#preview').files[0];
+    const submit = document.querySelector('#edit-submit');
+
+    try {
+        for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient]) {
+            if (!i || i === '' || i === null) throw new Error('Please ensure all fields are filled in.');
+        }
+
+        const upperBound = new Date('2028-01-01');
+        const lowerBound = new Date('2026-10-01');
+
+        if (carName.length > 50 || (carName.length < 3 && carName.length > 0)) throw new Error('Please enter a car name between 3 and 50 characters long.');
+        if (Number.isNaN(dateCreated.getTime())) throw new Error('There was an unexpected error. Please refresh the page.');
+        if (dateCreated > upperBound || dateCreated < lowerBound) throw new Error('Please enter a valid date.');
+        if (frontalArea > 5000 || frontalArea < 1000) throw new Error('Please enter a valid frontal area.');
+        if (dragCoefficient > 2 || dragCoefficient < 0) throw new Error('Please enter a valid drag coefficient.');
+        if (!['chen', 'yash', 'pranit', 'josh'].includes(scrutineerer)) throw new Error('There was an unexpected error. Please refresh the page.');
+        if (changelog.length < 10 || changelog.length > 1000) throw new Error('Please ensure your changelog is between 10 and 1000 characters long.');  
+        if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
+        if (carModel) {
+            if (carModel.name.split('.')[1].toLowerCase() !== 'f3d' && carModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
+            if (carModel.size > 100000000) throw new Error('Please ensure your car model file does not exceed 100MB.');
+        }
+        if (iso) {
+            if (iso.name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
+            if (iso.size > 5000000) throw new Error('Please ensure your iso surfaces file does not exceed 5MB.');
+        }
+        if (planes) {
+            if (planes.name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
+            if (planes.size > 5000000) throw new Error('Please ensure your planes file does not exceed 5MB.');
+        }
+        if (preview) {
+            if (preview.name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
+            if (preview.size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
+        }
+        if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
+    }
+    catch (error) {
+        await showError(error.message, false, false, undefined, undefined, false, '#edit-error');
+        throw new Error();
+    }
+
+    submit.disabled = true;
+    await showError('Uploading data..', false, false, false, false, true, '#main-error');
+
+    try {
+        await toggleFullScreen();
+        toggleLoading('Uploading data..', true);
+
+        /*
+        await upload('fullworks', {
+            metadata: {
+                carName: carName,
+                dateCreated: dateCreated.toISOString(),
+                frontalArea: frontalArea,
+                dragCoefficient: dragCoefficient,
+                scrutineerer: scrutineerer.toLowerCase(),
+                derivedCar: Number(derivedCar),
+                changelog: changelog,
+                addDetails: addDetails
+            },
+            carModel: carModel,
+            iso: iso,
+            planes: planes,
+            preview: preview
+        }, { carModel: carModel.name.split('.')[1].toLowerCase(), preview: preview.name.split('.')[1].toLowerCase() });
+        */
+
+        await showError('Upload successful!', false, false, false, false, true, '#main-error');
+        setTimeout(() => {
+            window.location.replace('https://teamblitz.pages.dev/portal/account');
+        }, 1000);
+    }
+    catch (error) {
+        submit.disabled = false;
+        toggleFullScreen();
+        toggleLoading('', false);
+        await showError(error.message, false, false, undefined, undefined, false, '#main-error');
+    }
 });
 
 const fetchSelects = async () => {

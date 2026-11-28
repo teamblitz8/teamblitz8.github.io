@@ -78,6 +78,7 @@ const fetchLowestDrag = (carArray, userArray) => {
         }
     }
     for (let user of userArray) {
+        console.log(user);
         if (!user.lowestDrag || user.lowestDrag === 10) user.lowestDrag = 'N/A';
         else user.lowestDrag = `${user.lowestDrag}N`;
     }

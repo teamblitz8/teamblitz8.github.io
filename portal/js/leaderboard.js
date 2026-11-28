@@ -6,14 +6,14 @@ const swap = (type, arg, dom) => {
     let n = arg;
 
     if (type === 'type') {
-        document.querySelectorAll('.active')[1].classList.remove('active');
-        document.querySelectorAll('.scroll-container').forEach(a => {
-            if (!a.classList.contains('type')) a.classList.add('hidden');
-        });
-        document.querySelector(`#${arg}`).classList.add('active');
-        document.querySelector(`#${arg}`).parentElement.classList.remove('hidden');
+        const nextSwapper = document.querySelector(`#${arg}`);
+        nextSwapper.classList.add('active');
+        nextSwapper.parentElement.classList.remove('hidden');
+
+        switchActive(nextSwapper.querySelector('button'), nextSwapper);
+
         m = arg;
-        n = document.querySelector(`#${arg}`).querySelector('.enabled').id
+        n = nextSwapper.querySelector('.enabled').id;
     }
 
     document.querySelector('.shown').classList.remove('shown');
@@ -194,10 +194,12 @@ const viewMore = async (iterationNumber) => {
         container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
         if (data.preview.contentType === 'model/gltf-binary') {
             container.querySelector('model-viewer').src = data.preview.data;
+            console.log('GLB deeteced');
             container.querySelector('model-viewer').style.display = 'block';
             container.querySelector('#model').style.display = 'none';
         }
         else if (data.preview.contentType === 'image/png') {
+            console.log('PNG deletected');
             container.querySelector('#model').src = data.preview.data;
             container.querySelector('model-viewer').style.display = none;
             container.querySelector('#model').style.display = 'block';

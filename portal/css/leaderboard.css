@@ -151,6 +151,57 @@ p {
     margin-bottom: 0;
 }
 
+model-viewer {
+    margin: 1em 0;
+    width: 90%;
+}
+
+#x {
+    position: absolute;
+    top: 1.5em;
+    right: 4.5em;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
+#x i {
+    color: #f5d53d;
+    font-size: 2em;
+}
+
+.chips {
+    display: flex;
+    justify-content: space-between;
+    width: 90%;
+    margin-bottom: 1em;
+}
+
+.chips .metadata {
+    background-color: #f8ac29;
+    line-height: 1em;
+    border-radius: 100vh;
+    padding: 0.5em 1em;
+    font-weight: 600;
+}
+
+.chips :last-child {
+    margin: 0;
+}
+
+.yellow {
+    color: #f5d53d;
+    font-weight: 600;
+}
+
+.popup h2 {
+    margin-top: 1em;
+}
+
+.popup img {
+    width: 90%;
+}
+
 @media screen and (max-width: 1000px) {
     #page-title {
         margin-top: 0;

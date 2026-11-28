@@ -341,6 +341,7 @@ const edit = async (iterationNumber) => {
         container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
         container.querySelector('#car_name').value = data['car_name'];
         container.querySelector('#date_created').value = data['date_created'];
+        console.log(data.scrutineerName);
         container.querySelector(`#${data.scrutineerName}`).checked = true;
         container.querySelector('#frontal_area').value = data['frontal_area'];
         container.querySelector('#drag_coefficient').value = data['drag_coefficient'];

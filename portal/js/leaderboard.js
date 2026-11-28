@@ -153,9 +153,9 @@ window.addEventListener('load', async () => {
                 data.cars = sortBy(data.cars, order, j);
                 increment = 1;
 
-                add += `<div class="cars ${i} leaderboard"><h2></h2><h2>Design</h2><h2>Creator</h2><h2>Scrutineer</h2><h2>Date created</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Download</h2>`;
+                add += `<div class="cars ${i} leaderboard"><h2></h2><h2>Design</h2><h2>Creator</h2><h2>Scrutineer</h2><h2>Date created</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Options</h2>`;
                 for (let j of data.cars) {
-                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><div class="creator person a${j.creatorid}"><img src="${pfpMapping[j.creatorid]}"><p>${j.creatorName}</p></div><div class="scrutineer person a${j.scrutineerid}"><img src="${pfpMapping[j.scrutineerid]}"><p>${j.scrutineerName}</p></div><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><button class="download car a${j.carid}" onclick="download('${j['car_name']}', '${j.iteration}')"><i class="fa-solid fa-cloud-arrow-down"></i> Download</button>`;
+                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><div class="creator person a${j.creatorid}"><img src="${pfpMapping[j.creatorid]}"><p>${j.creatorName}</p></div><div class="scrutineer person a${j.scrutineerid}"><img src="${pfpMapping[j.scrutineerid]}"><p>${j.scrutineerName}</p></div><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><button class="download car a${j.carid}" onclick="viewMore('${j.iteration}')"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
                     increment++;
                 }
                 add += '</div>';
@@ -179,22 +179,56 @@ window.addEventListener('load', async () => {
     }
 });
 
-const download = async (name, iteration) => {
+const hidePopup = () => {
+    document.querySelector('.popup-shroud').style.display = 'none';
+    document.querySelector('.view').style.display = 'none';
+}
+
+const viewMore = async (iterationNumber) => {
     try {
         toggleFullScreen();
-        toggleLoading('Preparing download..', true);
-        const file = await getData('f3d', iteration);
-        const a = document.createElement('a');
-        a.href = file.data;
-        a.download = `${name}.${file.contentDisposition?.split('=')[1]}`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        toggleLoading('Fetching data...', true);
+        const data = await getData('fullworks', iterationNumber);
+        const container = document.querySelector('.view');
+        container.querySelector('#car-name').innerText = `${data['car_name']} - iteration #${data.iteration}`;
+        container.querySelector('#download').href = data.model.data;
+        container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
+        if (data.preview.contentType === 'model/gltf-binary') {
+            container.querySelector('model-viewer').src = data.preview.data;
+            container.querySelector('model-viewer').style.display = 'block';
+            container.querySelector('#model').style.display = 'none';
+        }
+        else if (data.preview.contentType === 'image/png') {
+            container.querySelector('#model').src = data.preview.data;
+            container.querySelector('model-viewer').style.display = none;
+            container.querySelector('#model').style.display = 'block';
+        }
+        container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
+        container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
+        container.querySelector('#scrutineer').innerText = `Scrutineered by ${data.scrutineerName}`;
+        container.querySelector('#frontal-area').innerText = `Frontal area: ${data['frontal_area']}mm²`;
+        container.querySelector('#drag-coefficient').innerText = `Drag coefficient: ${data['drag_coefficient']}`;
+        container.querySelector('#drag-force').innerText = `Drag: ${data['drag_force']}N`;
+        container.querySelector('#iso').src = data.iso.data;
+        container.querySelector('#planes').src = data.planes.data;
+        if (data['derived_carid'] !== null) container.querySelector('#derived').innerText = `This car was derived from ${data.derivedCarName}, iteration #${data.derivedCarIteration}. Changes include:`;
+        else container.querySelector('#derived').innerText = `Key features include:`;
+
+        for (let i of data.changelog) {
+            container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
+        }
+        if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
+        else container.querySelector('#notes').innerText = data['additional_notes']
+
+        document.querySelector('.popup-shroud').style.display = 'flex';
+        document.querySelector('.view').style.display = 'block';
+        document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+
         toggleFullScreen();
         toggleLoading('', false);
     }
-    catch (err) {
+    catch (error) {
         toggleLoading('', false);
-        showError(err, false, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+        await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 }

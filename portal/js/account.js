@@ -350,7 +350,7 @@ const edit = async (iterationNumber) => {
         }
 
         container.querySelector('#changelog').value = data.changelog.join('[BRK;]');
-        container.querySelector('#additional-notes').value = data['additional_notes'];
+        container.querySelector('#additional_notes').value = data['additional_notes'];
 
         document.querySelector('.popup-shroud').style.display = 'flex';
         document.querySelector('.edit').style.display = 'block';

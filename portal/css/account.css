@@ -266,6 +266,10 @@ model-viewer {
     width: 90%;
 }
 
+#designs {
+    display: none;
+}
+
 @media screen and (max-width: 1000px) {
     #designs-container {
         grid-template-columns: repeat(4, max-content);

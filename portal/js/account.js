@@ -5,7 +5,7 @@ const switchActive = (newButton, parentDOM) => {
     bg.style.transform = `translate(${newButton.offsetLeft}px, ${newButton.offsetTop}px)`;
 }
 
-const form = document.querySelector('form');
+const form = document.querySelector('#formz');
 
 form.addEventListener('submit', async (e) => {
     hideError('#password-error');
@@ -323,4 +323,10 @@ const viewMore = async (iterationNumber) => {
         toggleLoading('', false);
         await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
+}
+
+const edit = async (iterationNumber) => {
+    document.querySelector('.popup-shroud').style.display = 'flex';
+    document.querySelector('.edit').style.display = 'block';
+    document.querySelector('.view').style.display = 'none';
 }

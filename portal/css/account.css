@@ -202,6 +202,11 @@
     position: relative;
 }
 
+.options button {
+    padding: 0 0.5em;
+    margin: 0 0.15em;
+}
+
 .popup h1 {
     margin-top: 0.5em;
     margin-bottom: 0.25em;
@@ -220,7 +225,7 @@ model-viewer {
     width: 90%;
 }
 
-#x {
+.x {
     position: absolute;
     top: 1.5em;
     right: 4.5em;
@@ -229,9 +234,22 @@ model-viewer {
     padding: 0;
 }
 
-#x i {
+.x i {
     color: #f5d53d;
     font-size: 2em;
+}
+
+#date_created {
+    position: relative;
+}
+
+#date_created::-webkit-calendar-picker-indicator { 
+    background-color: #f8ac29;
+    border-radius: 100vh;
+    padding: 0.2em;
+    position: absolute;
+    right: 0.2em;
+    cursor: pointer;
 }
 
 .chips {
@@ -276,6 +294,60 @@ model-viewer {
 
 .delete-button {
     background-color: #f75252;
+}
+
+.hidden {
+    display: none;
+}
+
+div.question div.sidebyside {
+    display: flex;
+    margin-bottom: 0.25em !important;
+}
+
+#edit label {
+    font-weight: 600;
+}
+
+#edit .question {
+    margin: 0;
+}
+
+#edit h2 {
+    font-size: 1.2em;
+}
+
+#edit input {
+    margin-bottom: 0.5em !important;
+    width: 30%;
+}
+
+textarea {
+    width: 45%;
+    height: 15em;
+    margin-bottom: 0 !important;
+    margin-top: 0.5em;
+}
+
+#edit input[type="radio"] {
+    width: auto;
+    margin-right: 0.5em;
+}
+
+form div:first-of-type {
+    margin-top: 0.5em !important;
+}
+
+.question div .label {
+    margin: 0;
+}
+
+#edit button i {
+    margin-bottom: 0 !important;
+}
+
+#edit button {
+    margin-bottom: 0.5em;
 }
 
 @media screen and (max-width: 1000px) {

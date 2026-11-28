@@ -6,14 +6,17 @@ const swap = (type, arg, dom) => {
     let n = arg;
 
     if (type === 'type') {
-        const nextSwapper = document.querySelector(`#${arg}`);
-        nextSwapper.classList.add('active');
-        nextSwapper.parentElement.classList.remove('hidden');
+        document.querySelectorAll('.active')[1].classList.remove('active');
+        document.querySelectorAll('.scroll-container').forEach(a => {
+            if (!a.classList.contains('type')) a.classList.add('hidden');
+        });
+        document.querySelector(`#${arg}`).classList.add('active');
+        document.querySelector(`#${arg}`).parentElement.classList.remove('hidden');
 
-        switchActive(nextSwapper.querySelector('button'), nextSwapper);
+        switchActive(document.querySelector(`#${arg}`).querySelector('button'), document.querySelector(`#${arg}`));
 
         m = arg;
-        n = nextSwapper.querySelector('.enabled').id;
+        n = document.querySelector(`#${arg}`).querySelector('.enabled').id
     }
 
     document.querySelector('.shown').classList.remove('shown');
@@ -63,7 +66,7 @@ const sortAndCategorise = (criteria, array, categorisedObject, categories, type)
 const fetchLowestDrag = (carArray, userArray) => {
     const users = [];
     for (let user of userArray) {
-        users.push({ ...user, lowestDrag: 100000000000000000000000000 });
+        users.push({ ...user, lowestDrag: 10 });
     }
     for (let car of carArray) {
         for (let user of users) {
@@ -75,7 +78,7 @@ const fetchLowestDrag = (carArray, userArray) => {
         }
     }
     for (let user of userArray) {
-        if (user.lowestDrag === 100000000000000000000000000) user.lowestDrag = 'N/A';
+        if (user.lowestDrag === 10) user.lowestDrag = 'N/A';
         else user.lowestDrag = `${user.lowestDrag}N`;
     }
     return users;
@@ -128,9 +131,9 @@ window.addEventListener('load', async () => {
             for (let i of data.users) {
                 increment = 1;
                 if (userCars[i.userid].length === 0) add += `<div class="people ${i.name.toLowerCase().split(' ').join('')} leaderboard empty"><div class="error" id="empty-error">There appears to be no data. Try changing some of the filters.</div></div>`
-                add += `<div class="people ${i.name.toLowerCase().split(' ').join('')} leaderboard"><h2></h2><h2>Design</h2><h2>Date created</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Moment of inertia</h2><h2>Factor of safety</h2><h2>Download</h2>`
+                add += `<div class="people ${i.name.toLowerCase().split(' ').join('')} leaderboard"><h2></h2><h2>Design</h2><h2>Date created</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Moment of inertia</h2><h2>Factor of safety</h2><h2>Options</h2>`
                 for (let j of userCars[i.userid]) {
-                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><p class="moi car a${j.carid}">TBC</p><p class="fos car a${j.carid}">TBC</p><button class="download car a${j.carid}" onclick="download('${j['car_name']}', '${j.iteration}')"><i class="fa-solid fa-cloud-arrow-down"></i> Download</button>`;
+                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><p class="moi car a${j.carid}">TBC</p><p class="fos car a${j.carid}">TBC</p><button class="download car a${j.carid}" onclick="viewMore('${j.iteration}')"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
                     increment++;
                 }
                 add += '</div>';
@@ -194,12 +197,11 @@ const viewMore = async (iterationNumber) => {
         container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
         if (data.preview.contentType === 'model/gltf-binary') {
             container.querySelector('model-viewer').src = data.preview.data;
-            console.log('GLB deeteced');
+            console.log(data.preview);
             container.querySelector('model-viewer').style.display = 'block';
             container.querySelector('#model').style.display = 'none';
         }
         else if (data.preview.contentType === 'image/png') {
-            console.log('PNG deletected');
             container.querySelector('#model').src = data.preview.data;
             container.querySelector('model-viewer').style.display = none;
             container.querySelector('#model').style.display = 'block';

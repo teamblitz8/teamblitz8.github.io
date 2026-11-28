@@ -90,7 +90,7 @@
                     <div class="popup-shroud">
                         <div class="popup-container">
                             <div class="popup view">
-                                <button id="x" onclick="hidePopup()"><i class="fa-solid fa-x"></i></button>
+                                <button class="x" onclick="hidePopup()"><i class="fa-solid fa-x"></i></button>
                                 <h1 id="car-name"></h1>
                                 <a id="download"><i class="fa-solid fa-file-arrow-down"></i> Download Fusion file</a>
                                 <model-viewer src="" camera-controls></model-viewer>
@@ -115,6 +115,88 @@
                                 <p id="notes"></p>
                             </div>
                             <div class="popup edit">
+                                <button class="x" onclick="hidePopup()"><i class="fa-solid fa-x"></i></button>
+                                <h1>Edit a design</h1>
+                                <p>Editing Alpha</p>
+                                <form novalidate id="edit">
+                                    <div class="question" id="name-container">
+                                        <label for="car_name">Car name</label>
+                                        <br>
+                                        <input type="text" value="Alpha" name="car_name" id="car_name">
+                                    </div>
+                                    <div class="question" id="date-container">
+                                        <label for="car_name">Date created</label>
+                                        <br>
+                                        <input type="date" value="1970-01-01" name="date_created" id="date_created">
+                                    </div>
+                                    <div class="question" id="scrutineer-container">
+                                        <h2>Scrutineer</h2>
+                                        <input type="radio" name="scrutineerName" id="yash" value="yashhasnolife">
+                                        <label for="yash">Yash</label>
+                                        <br>
+                                        <input type="radio" name="scrutineerName" id="chen" value="cheese">
+                                        <label for="chen">Chen</label>
+                                        <br>
+                                        <input type="radio" name="scrutineerName" id="pranit" value="ihatedeodorant">
+                                        <label for="pranit">Pranit</label>
+                                        <br>
+                                        <input type="radio" name="scrutineerName" id="josh" value="healthyballhair">
+                                        <label for="josh">Josh</label>
+                                    </div>
+                                    <h2>Quantitative CFD data</h2>
+                                    <div class="question" id="fa-container">
+                                        <label for="frontal_area">Frontal area</label>
+                                        <br>
+                                        <div class="sidebyside">
+                                            <input type="number" placeholder="1676.767" name="frontal_area" id="frontal_area">
+                                            <p class="label">mm2</p>
+                                        </div>
+                                    </div>
+                                    <div class="question" id="cd-container">
+                                        <label for="drag-coefficient">Drag coefficient</label>
+                                        <br>
+                                        <div class="sidebyside">
+                                            <input type="number" placeholder="0.67676767" name="drag_coefficient" id="drag_coefficient">
+                                            <p class="label">(dimensionless scalar)</p>
+                                        </div>
+                                    </div>
+                                    <p id="drag-calc">Based on these values, we have calculated drag to be 67N</p>
+                                    <h2>Changes</h2>
+                                    <div class="question" id="derived-container">
+                                        <label for="derivedCar">Which car was this design based off of?</label>
+                                        <br>
+                                        <select id="derivedCar">
+                                            <option value="0">This wasn't based off an existing car</option>
+                                            <option value="1" selected>Latest iteration: Beta by Chen</option>
+                                        </select>
+                                    </div>
+                                    <div class="question" id="changelog-container">
+                                        <label for="changelog">What changes have been made from the previous car, or what are its key features?</label>
+                                        <br>
+                                        <textarea id="changelog" placeholder="Enter all changes made from previous design; please separate each one by placing [BRK;] between each one."></textarea>
+                                    </div>
+                                    <h2>Additional information</h2>
+                                    <div class="question" id="additional_notes-container">
+                                        <label for="additional_notes">Any additional details?</label>
+                                        <br>
+                                        <textarea id="additional_notes" placeholder="Enter any additional information here."></textarea>
+                                    </div>
+                                    <h2>File uploads</h2>
+                                    <button type="button" onclick="document.getElementById('f3d').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)</button>
+                                    <br>
+                                    <button type="button" onclick="document.getElementById('preview').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)</button>
+                                    <br>
+                                    <button type="button" onclick="document.getElementById('iso').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload iso surfaces screenshot (.png)</button>
+                                    <br>
+                                    <button type="button" onclick="document.getElementById('planes').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)</button>
+                                    <input type="file" id="f3d" class="hidden">
+                                    <input type="file" id="preview" class="hidden">
+                                    <input type="file" id="iso" class="hidden">
+                                    <input type="file" id="planes" class="hidden">
+                                    <div class="question" id="submit-container">
+                                        <button type="submit">Submit</button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>

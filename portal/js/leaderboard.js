@@ -65,13 +65,10 @@ const fetchLowestDrag = (carArray, userArray) => {
         users.push({ ...user, lowestDrag: 100000000000000000000000000 });
     }
     for (let car of carArray) {
-        for (let user of userArray) {
-            console.log(user.userid);
-            console.log(car.creatorid);
+        for (let user of users) {
             if (user.userid === car.creatorid) {
                 if (user.lowestDrag > car['drag_force']) {
                     user.lowestDrag = car['drag_force'];
-                    console.log(user.lowestDrag);
                 }
             }
         }

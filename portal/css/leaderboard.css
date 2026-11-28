@@ -132,7 +132,7 @@ p {
     }
     #leaderboard-container {
         width: 90%;
-        margin: auto;
+        margin: 1.5em auto;
         border-radius: 4em;
         overflow: hidden;
         border: 1px solid #f5d53d

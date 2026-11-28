@@ -10,6 +10,7 @@
         <link rel="stylesheet" href="./css/account.css">
         <script src="https://kit.fontawesome.com/5de12ac90d.js"></script>
         <script type="text/javascript" src="dist/purify.min.js"></script>
+        <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
         <script src="./js/global.js" defer></script>
         <script src="./js/account.js" defer></script>
     </head>
@@ -85,23 +86,40 @@
                         <div id="sessions"><div id="session-error" class="error"></div></div>
                     </div>
                 </div>
-                <div id="designs" class="section" style="display: none;">
+                <div id="designs" class="section">
+                    <div class="popup-shroud">
+                        <div class="popup-container">
+                            <div class="popup view">
+                                <button id="x" onclick="hidePopup()"><i class="fa-solid fa-x"></i></button>
+                                <h1 id="car-name"></h1>
+                                <a id="download"><i class="fa-solid fa-file-arrow-down"></i> Download Fusion file</a>
+                                <model-viewer src="" camera-controls></model-viewer>
+                                <img src="" id="model">
+                                <div class="chips">
+                                    <p class="metadata"><i class="fa-solid fa-calendar-days"></i><span id="creation"></span></p>
+                                    <p class="metadata"><i class="fa-solid fa-user"></i><span id="creator"></span></p>
+                                    <p class="metadata"><i class="fa-solid fa-list-check"></i><span id="scrutineer"></span></p>
+                                </div>
+                                <p id="frontal-area"></p>
+                                <p id="drag-coefficient"></p>
+                                <p class="yellow" id="drag-force"></p>
+                                <h2>Iso Surfaces</h2>
+                                <img src="" id="iso">
+                                <h2>Planes</h2>
+                                <img src="" id="planes">
+                                <h2>Changes</h2>
+                                <p id="derived"></p>
+                                <ul id="changes">
+                                </ul>
+                                <h2 id="notes-title">Notes</h2>
+                                <p id="notes"></p>
+                            </div>
+                        </div>
+                    </div>
                     <div id="designs-list" class="card">
                         <h3>Car body</h3>
-                        <div id="designs-wrapper">
+                        <div id="designs-wrapper" class="card">
                             <div id="designs-container">
-                                <h2>Name</h2>
-                                <h2>Date created</h2>
-                                <h2>Drag (N)</h2>
-                                <h2>Options</h2>
-                                <p class="name carid">Alpha</p>
-                                <p class="date carid">02/11/2026</p>
-                                <p class="drag carid">0N fr</p>
-                                <div class="options carid">
-                                    <button onclick="viewMore('carid')"><i class="fa-solid fa-eye"></i></button>
-                                    <button onclick="edit('carid')"><i class="fa-solid fa-pen-to-square"></i></button>
-                                    <button onclick="delete('carid')"><i class="fa-solid fa-trash-can"></i></button>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -110,21 +128,4 @@
             <div id="error-box"><div id="main-error" class="error"></div></div>
         </div>
     </body>
-    <script>
-        const switchActive = (newButton, parentDOM) => {
-            const bg = parentDOM.querySelector('.active-indicator');
-            bg.style.width = `${newButton.offsetWidth}px`;
-            bg.style.height = `${newButton.offsetHeight}px`;
-            bg.style.transform = `translate(${newButton.offsetLeft}px, ${newButton.offsetTop}px)`;
-        }
-        const switchMenu = (menu, dom) => {
-            for (let i of ['security', 'designs']) {
-                const j = document.querySelector(`#${i}`);
-                j.style.display = 'none';
-            }
-            document.querySelector(`#${menu}`).style.display = 'flex';
-            switchActive(dom, document.querySelector('#sidebar'));
-        }
-        switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
-    </script>
 </html>

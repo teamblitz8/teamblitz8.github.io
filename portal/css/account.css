@@ -139,19 +139,131 @@
 }
 
 #designs-wrapper {
-    border-radius: 3em;
-    border: 1px solid #f5d53d;
+    border-radius: 1.5em;
+    border: 1px solid #f8ac29;
     overflow: hidden;
+    padding: 0;
 }
 
 #designs-wrapper #designs-container {
-    overflow-x: scroll;
     display: grid;
-    grid-template-columns: repeat(4, auto);
+    align-items: center;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    row-gap: 0.5em;
+    padding: 0.5em 1.5em;
+    padding-bottom: 1em;
+}
+
+#designs-wrapper #designs-container h2 {
+    font-size: 1.25em;
+}
+
+#designs-wrapper #designs-container p {
+    background: transparent;
 }
 
 #designs-wrapper #designs-container div.options button {
     border-radius: 100vh;
+}
+
+#designs-wrapper #designs-container div.options button i {
+    padding: 0;
+}
+
+.popup-shroud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    background-color: rgba(31,33,33,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.popup-container {
+    border-radius: 1.5em;
+    border: 1px solid #f5d53d;
+    overflow: hidden;
+    height: 90vh;
+    width: 60vw;
+}
+
+.popup {
+    overflow: auto;
+    background-color: #1f2121;
+    height: calc(100% - 1em);
+    width: 100%;
+    padding: 1em;
+    padding-left: 5%;
+    position: relative;
+}
+
+.popup h1 {
+    margin-top: 0.5em;
+    margin-bottom: 0.25em;
+}
+
+.popup :last-child {
+    margin-bottom: 2em;
+}
+
+.popup-shroud .popup-container .popup p i {
+    margin-bottom: 0;
+}
+
+model-viewer {
+    margin: 1em 0;
+    width: 90%;
+}
+
+#x {
+    position: absolute;
+    top: 1.5em;
+    right: 4.5em;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
+#x i {
+    color: #f5d53d;
+    font-size: 2em;
+}
+
+.chips {
+    display: flex;
+    justify-content: space-between;
+    width: 90%;
+    margin-bottom: 1em;
+}
+
+.chips .metadata {
+    background-color: #f8ac29;
+    line-height: 1em;
+    border-radius: 100vh;
+    padding: 0.5em 1em;
+    font-weight: 600;
+}
+
+.chips :last-child {
+    margin: 0;
+}
+
+.yellow {
+    color: #f5d53d;
+    font-weight: 600;
+}
+
+.popup h2 {
+    margin-top: 1em;
+}
+
+.popup img {
+    width: 90%;
 }
 
 @media screen and (max-width: 1000px) {

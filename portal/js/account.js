@@ -82,11 +82,32 @@ const switchMenu = (menu, dom) => {
     switchActive(dom, document.querySelector('#sidebar'));
 }
 
+const sortBy = (array, type, criteria) => {
+    let arr;
+    if (criteria === 'date_created') {
+        if (type === 'ascending') arr = array.toSorted((a, b) => new Date(a[criteria]) - new Date(b[criteria]));
+        else if (type === 'descending') arr = array.toSorted((a, b) => new Date(b[criteria]) - new Date(a[criteria]));
+    }
+    else {
+        if (type === 'ascending') arr = array.toSorted((a, b) => a[criteria] - b[criteria]);
+        else if (type === 'descending') arr = array.toSorted((a, b) => b[criteria] - a[criteria]);
+    }
+
+    return arr;
+}
+
+const hidePopup = () => {
+    document.querySelector('.popup-shroud').style.display = 'none';
+    document.querySelector('.view').style.display = 'none';
+    document.querySelector('.edit').style.display = 'none';
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
-    await toggleFullScreen();
-    await toggleLoading('Fetching account data..', true);
+    document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
 
     try {
+        await toggleFullScreen();
+        await toggleLoading('Fetching account data..', true);
         const response = await fetch('https://back.teamblitz.workers.dev/api/sessions', {
             method: 'GET',
             credentials: 'include'
@@ -126,6 +147,50 @@ document.addEventListener('DOMContentLoaded', async () => {
         await toggleLoading('', false);
         showError(error, false, false, undefined, undefined, false, '#main-error');
     }
+    try {
+        toggleFullScreen();
+        toggleLoading('Fetching designs data...', true);
+                
+        const response = await fetch('https://back.teamblitz.workers.dev/api/leaderboard', {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        if (!response.ok) throw new Error(await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
+        else {
+            let data = await parseJSON(response, ['cars', 'users']);
+            if (!data) throw new Error(await showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
+                    
+            let user;
+            for (let i of data.users) {
+                if (i.username === username) {
+                    user = i;
+                    break;
+                }
+            }
+            const unsortedCars = [];
+            for (let i of data.cars) {
+                if (i.creatorid === user.userid) unsortedCars.push(i);
+            }
+
+            const cars = sortBy(unsortedCars, 'ascending', 'drag_force');
+            let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
+
+            for (let i of cars) {
+                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}')"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="delete('${i.iteration}')"><i class="fa-solid fa-trash-can"></i></button></div>`;
+            }
+
+            document.querySelector('#designs-container').innerHTML = add;
+
+            toggleFullScreen();
+            toggleLoading('', false);
+        }
+    }
+    catch (error) {
+        await toggleLoading('', false);
+        await showError(error, false, false, undefined, undefined, false, '#main-error');
+    }
+    switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
 });
 
 const logoutDevice = async (tokenID) => {
@@ -209,5 +274,54 @@ const logoutAll = async () => {
 
     for (let i of buttons) {
         i.disabled = false;
+    }
+}
+
+const viewMore = async (iterationNumber) => {
+    try {
+        toggleFullScreen();
+        toggleLoading('Fetching data...', true);
+        const data = await getData('fullworks', iterationNumber);
+        const container = document.querySelector('.view');
+        container.querySelector('#car-name').innerText = `${data['car_name']} - iteration #${data.iteration}`;
+        container.querySelector('#download').href = data.model.data;
+        container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
+        if (data.preview.contentType === 'model/gltf-binary') {
+            container.querySelector('model-viewer').src = data.preview.data;
+            container.querySelector('model-viewer').style.display = 'block';
+            container.querySelector('model').style.display = 'none';
+        }
+        else if (data.preview.contentType === 'image/png') {
+            container.querySelector('#model').src = data.preview.data;
+            container.querySelector('model-viewer').style.display = none;
+            container.querySelector('model').style.display = 'block';
+        }
+        container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
+        container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
+        container.querySelector('#scrutineer').innerText = `Scrutineered by ${data.scrutineerName}`;
+        container.querySelector('#frontal-area').innerText = `Frontal area: ${data['frontal_area']}mm²`;
+        container.querySelector('#drag-coefficient').innerText = `Drag coefficient: ${data['drag_coefficient']}`;
+        container.querySelector('#drag-force').innerText = `Drag: ${data['drag_force']}N`;
+        container.querySelector('#iso').src = data.iso.data;
+        container.querySelector('#planes').src = data.planes.data;
+        if (data['derived_carid'] !== null) container.querySelector('#derived').innerText = `This car was derived from ${data.derivedCarName}, iteration #${data.derivedCarIteration}. Changes include:`;
+        else container.querySelector('#derived').innerText = `Key features include:`;
+
+        for (let i of data.changelog) {
+            container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
+        }
+        if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
+        else container.querySelector('#notes').innerText = data['additional_notes']
+
+        document.querySelector('.popup-shroud').style.display = 'flex';
+        document.querySelector('.view').style.display = 'block';
+        document.querySelector('.edit').style.display = 'none';
+
+        toggleFullScreen();
+        toggleLoading('', true);
+    }
+    catch (error) {
+        toggleLoading('', true);
+        await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 }

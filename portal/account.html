@@ -117,17 +117,18 @@
                             <div class="popup edit">
                                 <button class="x" onclick="hidePopup()"><i class="fa-solid fa-x"></i></button>
                                 <h1>Edit a design</h1>
-                                <p>Editing Alpha</p>
+                                <p id="aname"></p>
+                                <div id="error-box"><div id="edit-error" class="error"></div></div>
                                 <form novalidate id="edit">
                                     <div class="question" id="name-container">
                                         <label for="car_name">Car name</label>
                                         <br>
-                                        <input type="text" value="Alpha" name="car_name" id="car_name">
+                                        <input type="text" name="car_name" id="car_name">
                                     </div>
                                     <div class="question" id="date-container">
                                         <label for="car_name">Date created</label>
                                         <br>
-                                        <input type="date" value="1970-01-01" name="date_created" id="date_created">
+                                        <input type="date" name="date_created" id="date_created">
                                     </div>
                                     <div class="question" id="scrutineer-container">
                                         <h2>Scrutineer</h2>
@@ -160,14 +161,13 @@
                                             <p class="label">(dimensionless scalar)</p>
                                         </div>
                                     </div>
-                                    <p id="drag-calc">Based on these values, we have calculated drag to be 67N</p>
+                                    <p id="drag-calc"></p>
                                     <h2>Changes</h2>
                                     <div class="question" id="derived-container">
                                         <label for="derivedCar">Which car was this design based off of?</label>
                                         <br>
                                         <select id="derivedCar">
                                             <option value="0">This wasn't based off an existing car</option>
-                                            <option value="1" selected>Latest iteration: Beta by Chen</option>
                                         </select>
                                     </div>
                                     <div class="question" id="changelog-container">

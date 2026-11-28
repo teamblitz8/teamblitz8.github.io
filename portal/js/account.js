@@ -148,6 +148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         toggleFullScreen();
         toggleLoading('Fetching designs data...', true);
+        await fetchSelects();
                 
         const response = await fetch('https://back.teamblitz.workers.dev/api/leaderboard', {
             method: 'GET',
@@ -179,6 +180,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             document.querySelector('#designs-container').innerHTML = add;
+            document.querySelector('#frontal_area').addEventListener('change', () => container.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
+            document.querySelector('#drag_coefficient').addEventListener('change', () => container.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
 
             toggleFullScreen();
             toggleLoading('', false);
@@ -325,8 +328,78 @@ const viewMore = async (iterationNumber) => {
     }
 }
 
+const calcDrag = (cd, fa) => {
+    return 0.5 * 1.196 * 225 * Number(fa) * Number(cd) / 1000000;
+}
+
 const edit = async (iterationNumber) => {
-    document.querySelector('.popup-shroud').style.display = 'flex';
-    document.querySelector('.edit').style.display = 'block';
-    document.querySelector('.view').style.display = 'none';
+    try {
+        toggleFullScreen();
+        toggleLoading('Fetching data...', true);
+        const data = await getData('text', iterationNumber);
+        const container = document.querySelector('.edit');
+        container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
+        container.querySelector('#car_name').value = data['car_name'];
+        container.querySelector('#date_created').value = data['date_created'];
+        container.querySelector(`#${data.scrutineerName}`).checked = true;
+        container.querySelector('#frontal_area').value = data['frontal_area'];
+        container.querySelector('#drag_coefficient').value = data['drag_coefficient'];
+
+        for (let i of container.querySelector('#derivedCar').querySelectorAll('option')) {
+            if (Number(i.value) === data.iteration) {
+                i.selected = true;
+                break;
+            }
+        }
+
+        container.querySelector('#changelog').value = data.changelog.join('[BRK;]');
+        container.querySelector('#additional-notes').value = data['additional_notes'];
+
+        document.querySelector('.popup-shroud').style.display = 'flex';
+        document.querySelector('.edit').style.display = 'block';
+        document.querySelector('.view').style.display = 'none';
+
+        toggleFullScreen();
+        toggleLoading('', false);
+    }
+    catch (error) {
+        toggleLoading('', false);
+        await showError(error, false, false, undefined, undefined, false, '#main-error');
+    }
+}
+
+const editForm = document.querySelector('#edit');
+
+editForm.addEventListener('submit', async (e) => {
+    hideError('#edit-error');
+    e.preventDefault();
+});
+
+const fetchSelects = async () => {
+    try {
+        const response = await fetch('https://back.teamblitz.workers.dev/api/all-cars', {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        if (response.ok) {
+            const data = await parseJSON(response, ['message', 'cars']);
+            const select = document.querySelector('#derivedCar');
+            for (let i of data.cars) {
+                if (i.creatorUsername !== username) continue;
+                const newOption = document.createElement('option');
+                newOption.innerText = i;
+                newOption.value = i.split('#')[1].split(')')[0];
+
+                if (i === data.cars.at(-1)) newOption.innerText = `Latest iteration: ${i.split('(')[0].trim()}`;
+
+                select.appendChild(newOption);
+            }
+        }
+        else await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+    }
+    catch (error) {
+        console.error(error);
+        await showError(error, false, false, undefined, undefined, false, '#main-error');
+    }
 }

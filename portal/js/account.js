@@ -289,12 +289,12 @@ const viewMore = async (iterationNumber) => {
         if (data.preview.contentType === 'model/gltf-binary') {
             container.querySelector('model-viewer').src = data.preview.data;
             container.querySelector('model-viewer').style.display = 'block';
-            container.querySelector('model').style.display = 'none';
+            container.querySelector('#model').style.display = 'none';
         }
         else if (data.preview.contentType === 'image/png') {
             container.querySelector('#model').src = data.preview.data;
             container.querySelector('model-viewer').style.display = none;
-            container.querySelector('model').style.display = 'block';
+            container.querySelector('#model').style.display = 'block';
         }
         container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
         container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;

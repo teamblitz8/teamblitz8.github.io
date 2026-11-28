@@ -1,6 +1,7 @@
 const swap = (type, arg, dom) => {
     document.querySelector(`#${type}`).querySelector(`.enabled`).classList.remove('enabled');
     dom.classList.add('enabled');
+    switchActive(dom, dom.parentDOM);
     let m = type;
     let n = arg;
 
@@ -72,6 +73,10 @@ const fetchLowestDrag = (carArray, userArray) => {
                 }
             }
         }
+    }
+    for (let user of userArray) {
+        if (user.lowestDrag === 100000000000000000000000000) user.lowestDrag = 'N/A';
+        else user.lowestDrag = `${user.lowestDrag}N`;
     }
     return users;
 }

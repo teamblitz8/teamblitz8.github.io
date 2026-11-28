@@ -132,11 +132,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 box.innerHTML += '<div class="session"><button onclick="logoutAll()"><i class="fa-solid fa-right-from-bracket"></i> Log out of all devices (causes sign-out)</button></div>';
             }
-
-            await toggleLoading('', false)
             const params = new URLSearchParams(window.location.search);
             if (params.get('redirect') === 'true') showError('Your password has expired; please change it.', false, false, undefined, undefined, false, '#password-error');
-            await toggleFullScreen();
 
             switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
         }
@@ -146,7 +143,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         showError(error, false, false, undefined, undefined, false, '#main-error');
     }
     try {
-        toggleFullScreen();
         toggleLoading('Fetching designs data...', true);
         await fetchSelects();
                 
@@ -341,13 +337,13 @@ const edit = async (iterationNumber) => {
         container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
         container.querySelector('#car_name').value = data['car_name'];
         container.querySelector('#date_created').value = data['date_created'];
-        console.log(data.scrutineerName);
-        container.querySelector(`#${data.scrutineerName}`).checked = true;
+        container.querySelector(`#${data.scrutineerName.toLowerCase()}`).checked = true;
         container.querySelector('#frontal_area').value = data['frontal_area'];
         container.querySelector('#drag_coefficient').value = data['drag_coefficient'];
 
         for (let i of container.querySelector('#derivedCar').querySelectorAll('option')) {
-            if (Number(i.value) === data.iteration) {
+            if (Number(i.value) === data.iteration) i.remove();
+            if (Number(i.value) === data.derivedCarIteration) {
                 i.selected = true;
                 break;
             }

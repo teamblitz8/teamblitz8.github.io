@@ -270,6 +270,14 @@ model-viewer {
     display: none;
 }
 
+.view-button {
+    background-color: #18a3df;
+}
+
+.delete-button {
+    background-color: #f75252;
+}
+
 @media screen and (max-width: 1000px) {
     #designs-container {
         grid-template-columns: repeat(4, max-content);

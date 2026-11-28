@@ -103,8 +103,6 @@ const hidePopup = () => {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-    document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
-
     try {
         await toggleFullScreen();
         await toggleLoading('Fetching account data..', true);
@@ -177,7 +175,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
 
             for (let i of cars) {
-                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}')"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="delete('${i.iteration}')"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}')" class="view-button"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="delete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
             document.querySelector('#designs-container').innerHTML = add;
@@ -316,12 +314,13 @@ const viewMore = async (iterationNumber) => {
         document.querySelector('.popup-shroud').style.display = 'flex';
         document.querySelector('.view').style.display = 'block';
         document.querySelector('.edit').style.display = 'none';
+        document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
 
         toggleFullScreen();
-        toggleLoading('', true);
+        toggleLoading('', false);
     }
     catch (error) {
-        toggleLoading('', true);
+        toggleLoading('', false);
         await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 }

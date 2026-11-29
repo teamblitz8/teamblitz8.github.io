@@ -76,10 +76,12 @@
     margin: auto;
     display: flex;
     justify-content: space-between;
+    position: relative;
 }
 
 #sidebar-container {
     width: 22.5%;
+    z-index: 2;
 }
 
 #main-menu {

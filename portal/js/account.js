@@ -409,7 +409,8 @@ const edit = async (iterationNumber) => {
         document.querySelector('.popup-shroud').style.display = 'flex';
         document.querySelector('.edit').style.display = 'block';
         document.querySelector('.popup-container').style.height = '90vh';
-        document.querySelector('.popup-container').style.width = '60vw';
+        if (window.innerWidth >= 1000) document.querySelector('.popup-container').style.width = '60vw';
+        else document.querySelector('.popup-container').style.width = '90%';
         document.querySelector('.view').style.display = 'none';
 
         toggleFullScreen();

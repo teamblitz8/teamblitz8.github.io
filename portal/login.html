@@ -12,6 +12,7 @@
         <script type="text/javascript" src="dist/purify.min.js"></script>
         <script src="./js/global.js" defer></script>
         <script src="./js/login.js" defer></script>
+        <script src="https://www.google.com/recaptcha/enterprise.js"></script>
     </head>
 
     <body>
@@ -34,6 +35,9 @@
                     <div class="question" id="forever-container">
                         <input type="checkbox" name="forever" id="forever" value="remember-me">
                         <label for="forever">Stay logged in</label>
+                    </div>
+                    <div class="question" id="captcha">
+                        <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="LOGIN"></div>
                     </div>
                     <div class="question">
                         <input type="submit" id="submit" name="submit">

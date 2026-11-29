@@ -106,8 +106,7 @@ const sortBy = (array, type, criteria) => {
 
 const hidePopup = () => {
     document.querySelector('.popup-shroud').style.display = 'none';
-    document.querySelector('.view').style.display = 'none';
-    document.querySelector('.edit').style.display = 'none';
+    document.querySelectorAll('.popup').forEach(a => a.style.display = 'none');
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -180,7 +179,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
 
             for (let i of cars) {
-                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}')" class="view-button"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="delete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}')" class="view-button"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
             document.querySelector('#designs-container').innerHTML = add;
@@ -196,7 +195,33 @@ document.addEventListener('DOMContentLoaded', async () => {
         await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
     switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
+    switchActive(document.querySelector('#slider').querySelector('button'), document.querySelector('#slider'));
 });
+
+const showAuth = () => {
+    document.querySelector('#authentication').parentElement.style.display = 'block';
+    document.querySelector('.delete').style.display = 'none';
+}
+
+const deleete = async (iterationNumber) => {
+    try {
+        toggleFullScreen();
+        toggleLoading('Fetching details..', true);
+        const data = await getData('text', iterationNumber);
+        document.querySelector('#deletion-carname').innerText = `Are you sure you would like to delete ${data.data['car_name']}?`;
+        document.querySelector('#authentication').parentElement.id = `b${data.data.carid}`;
+
+        toggleFullScreen();
+        toggleLoading('', false);
+        document.querySelector('.popup-shroud').style.display = 'flex';
+        document.querySelector('.delete').style.display = 'block';
+    }
+    catch (error) {
+        toggleFullScreen();
+        toggleLoading('', false);
+        showError(error, false);
+    }
+}
 
 const logoutDevice = async (tokenID) => {
     const buttons = document.querySelectorAll('.kick');

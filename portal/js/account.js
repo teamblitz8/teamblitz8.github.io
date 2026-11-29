@@ -213,6 +213,8 @@ const deleete = async (iterationNumber) => {
 
         toggleFullScreen();
         toggleLoading('', false);
+        document.querySelector('.popup-container').style.height = 'fit-content';
+        document.querySelector('.popup-container').style.width = 'fit-content';
         document.querySelector('.popup-shroud').style.display = 'flex';
         document.querySelector('.delete').style.display = 'block';
     }
@@ -344,6 +346,8 @@ const viewMore = async (iterationNumber) => {
         else container.querySelector('#notes').innerText = data['additional_notes']
 
         document.querySelector('.popup-shroud').style.display = 'flex';
+        document.querySelector('.popup-container').style.height = '90vh';
+        document.querySelector('.popup-container').style.width = '60vw';
         document.querySelector('.view').style.display = 'block';
         document.querySelector('.edit').style.display = 'none';
         document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
@@ -389,6 +393,8 @@ const edit = async (iterationNumber) => {
 
         document.querySelector('.popup-shroud').style.display = 'flex';
         document.querySelector('.edit').style.display = 'block';
+        document.querySelector('.popup-container').style.height = '90vh';
+        document.querySelector('.popup-container').style.width = '60vw';
         document.querySelector('.view').style.display = 'none';
 
         toggleFullScreen();
@@ -418,7 +424,7 @@ editForm.addEventListener('submit', async (e) => {
     const planes = document.querySelector('#planes-edit').files;
     const preview = document.querySelector('#preview').files;
     const submit = document.querySelector('#edit-submit');
-    const carid = submit.parentElement.id.replace('a', '');
+    const carid = document.querySelector('.edit').id.replace('i', '')
 
     try {
         for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient]) {
@@ -495,7 +501,6 @@ editForm.addEventListener('submit', async (e) => {
     }
     catch (error) {
         submit.disabled = false;
-        toggleFullScreen();
         toggleLoading('', false);
         await showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
@@ -524,7 +529,7 @@ const sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => 
                 headers: {
                     'Content-Type': fusion
                 },
-                body: metadata
+                body: JSON.stringify(metadata)
             });
 
             if (!response.ok) {
@@ -566,3 +571,53 @@ const fetchSelects = async () => {
         await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 }
+
+const deleteForm = document.querySelector('#authentication');
+
+deleteForm.addEventListener('submit', async () => {
+    const password = document.getElementById('password');
+    const confirm = document.getElementById('confirm');
+    const submit = document.querySelector('#deletion-submit');
+    const carid = deleteForm.parentElement.id.replace('b', '');
+
+    try {
+        if (!confirm.value || !password.value) throw new Error('You must fill in all fields.');
+        if (confirm.value !== password.value) throw new Error('Password and confirm password must match.');
+        if (password.value.length > 25 || password.value.length > 128) throw new Error('Invalid username or password.');
+        if (!carid) throw new Error('There was an unexpected error. Please refresh the page.');
+        throw new Error();
+    }
+    catch (error) {
+        if (error.message) showError(error, false, false, undefined, undefined, false, '#auth-error');
+        else {
+            toggleFullScreen();
+            toggleLoading('Processing..', true);
+            submit.disabled = true;
+            try {
+                const url = new URL('https://back.teamblitz.workers.dev/api/delete-car');
+                url.search = new URLSearchParams({ carid: carid })
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify(),
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    const err = await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+                    throw new Error(err);
+                }
+                toggleFullScreen();
+                toggleLoading('', false);
+            }
+            catch (error) {
+                toggleLoading('', false);
+                console.error(error);
+                showError(error, false, false, undefined, undefined, false, '#main-error');
+                submit.disabled = false;
+            }
+        }
+    }
+});

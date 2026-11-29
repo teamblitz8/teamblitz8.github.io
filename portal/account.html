@@ -200,7 +200,7 @@
                                 </form>
                             </div>
                             <div class="popup delete">
-                                <h1 id="deletion-carname">Are you sure you would like to delete Alpha?</h1>
+                                <h2 id="deletion-carname">Are you sure you would like to delete Alpha?</h2>
                                 <p>This action cannot be undone.</p>
                                 <div id="deletion-buttons">
                                     <button onclick="showAuth()">Yes</button>
@@ -208,20 +208,27 @@
                                 </div>
                             </div>
                             <div class="popup delete" id="bcarid">
-                                <h1>Enter your password to confirm deletion.</h1>
+                                <h2>Enter your password to confirm deletion.</h2>
                                 <form id="authentication">
+                                    <div class="error" id="auth-error"></div>
                                     <div class="question">
                                         <label for="password">Password</label>
-                                        <br>
-                                        <input type="text" placeholder="Enter your password" name="password" id="password">
+                                        <div class="password-box">
+                                            <input type="password" placeholder="Enter your password" name="password" id="password">
+                                            <button onclick="showPassword('password')" type="button" class="reveal"><i class="fa-solid fa-eye"></i></button>
+                                        </div>
                                     </div>
                                     <div class="question">
                                         <label for="confirm">Confirm password</label>
-                                        <br>
-                                        <input type="text" placeholder="Re-enter your password" name="confirm" id="confirm">
+                                        <div class="password-box">
+                                            <input type="password" placeholder="Re-enter your password" name="confirm" id="confirm">
+                                            <button onclick="showPassword('confirm')" type="button" class="reveal"><i class="fa-solid fa-eye"></i></button>
+                                        </div>
                                     </div>
-                                    <button type="submit" id="deletion-submit">Submit</button>
-                                    <button type="button" onclick="hidePopup()">I changed my mind</button>
+                                    <div id="confirm-buttons">
+                                        <button type="submit" id="deletion-submit">Submit</button>
+                                        <button type="button" onclick="hidePopup()">I changed my mind</button>
+                                    </div>
                                 </form>
                             </div>
                         </div>

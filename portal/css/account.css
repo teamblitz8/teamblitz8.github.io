@@ -250,6 +250,7 @@
     padding: 1em;
     padding-left: 5%;
     position: relative;
+    display: none;
 }
 
 .options button {
@@ -268,6 +269,48 @@
 
 .popup-shroud .popup-container .popup p i {
     margin-bottom: 0;
+}
+
+.delete {
+    padding: 1em 2em;
+}
+
+div.delete h2 {
+    margin: 0;
+}
+
+#deletion-buttons {
+    margin-bottom: 0;
+    margin: 0.5em 0;
+    gap: 0.5em;
+    display: flex;
+}
+
+#deletion-buttons button {
+    margin-bottom: 0;
+}
+
+form#authentication div.question input {
+    margin-bottom: 0;
+}
+
+form#authentication {
+    margin-bottom: 0;
+}
+
+#confirm-buttons {
+    display: flex;
+    gap: 0.5em;
+    margin-bottom: 0.5em;
+}
+
+div#confirm-buttons button {
+    margin-bottom: 0;
+}
+
+form#authentication div.question div.password-box {
+    margin: 0;
+    width: calc(100% - 4em);
 }
 
 model-viewer {

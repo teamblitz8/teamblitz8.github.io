@@ -358,8 +358,10 @@ const viewMore = async (iterationNumber) => {
         else container.querySelector('#notes').innerText = data['additional_notes']
 
         document.querySelector('.popup-shroud').style.display = 'flex';
+        if (window.innerWidth >= 1000) document.querySelector('.popup-container').style.width = '60vw';
+        else document.querySelector('.popup-container').style.width = '90%';
         document.querySelector('.popup-container').style.height = '90vh';
-        document.querySelector('.popup-container').style.width = '60vw';
+        
         document.querySelector('.view').style.display = 'block';
         document.querySelector('.edit').style.display = 'none';
         if (window.innerWidth >= 1000) document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;

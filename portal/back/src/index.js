@@ -308,8 +308,8 @@ export default {
 						if (!carDetails.success) return carDetails.response;
 						
 						if (carDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
-						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
-						const finalUpload = await editCarMetadata(request, url.pathname, env, carArray, ogcar);
+						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, carDetails.data.iteration, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
+						const finalUpload = await editCarMetadata(request, url.pathname, env, carArray, ogcar.data);
 						return finalUpload.response;
 					}
 					else return buildResponse('There was an unexpected error.', 400, normalHeader);

@@ -1639,7 +1639,7 @@ const editCarMetadata = async (request, pathname, env, carArray, originalCar) =>
 			await query.run();
 		}
 		catch (error) {
-			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${scrutineerUpdateStatement}`, error);
 			return {
 				success: false,
 				response: buildResponse('There was an unexpected error.', 500, normalHeader)
@@ -1653,7 +1653,7 @@ const editCarMetadata = async (request, pathname, env, carArray, originalCar) =>
 			await query.run();
 		}
 		catch (error) {
-			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${decrementScrutineerStatement}`, error);
 			return {
 				success: false,
 				response: buildResponse('There was an unexpected error.', 500, normalHeader)
@@ -1922,7 +1922,7 @@ const checkFileMagicBytes = async (file, expectedExtension) => {
 const fetchAllCars = async (env, pathname, request) => {
 	let response;
 	let success = true;
-	const maxIteration = await identifyMaxIteration(request, pathname, env);
+	const maxIteration = await identifyMaxIteration(request, pathname, env, 'cars');
 	if (!maxIteration.success) {
 		response = maxIteration.response;
 		success = false;
@@ -2191,11 +2191,11 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
  * @param {Env} env
  * @returns {{ allow: boolean, response: Response | undefined }} Whether to allow the user to continue, and if not an appropriate Response.
  */
-const checkPerms = (userid, request, pathname, env) => {
+const checkPerms = async (userid, request, pathname, env) => {
 	const statement = 'SELECT permissions FROM users WHERE userid = ?';
 	try {
 		const selection = env.blitz.prepare(statement).bind(userid);
-		const results = selection.first();
+		const results = await selection.first();
 
 		if (!results || !results.permissions) {
 			return {

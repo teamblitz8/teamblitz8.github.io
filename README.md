@@ -90,7 +90,7 @@ The portal is strictly for internal team use only. If you would like to see a de
 - Show a quick preview of images that have been uploaded
 - Captchas.
 - Add legality flags
-- Add wheel support (incl replacing TBC on leaderboard for any wheel related stuff)
+- Add wheel support (incl replacing TBC on leaderboard for any wheel related stuff), metadata is done already
 - decrease number of helpers e.g. fetchuserdata can do everything
 - Add a try again button to errors
 - Reduce CPU time of the worker

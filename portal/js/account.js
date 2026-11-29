@@ -380,10 +380,10 @@ editForm.addEventListener('submit', async (e) => {
     const addDetails = document.querySelector('#additional_notes').value?.trim();
     const frontalArea = document.querySelector('#frontal_area').valueAsNumber;
     const dragCoefficient = document.querySelector('#drag_coefficient').valueAsNumber;
-    const carModel = document.querySelector('#f3d').files[0];
-    const iso = document.querySelector('#iso').files[0];
-    const planes = document.querySelector('#planes').files[0];
-    const preview = document.querySelector('#preview').files[0];
+    const carModel = document.querySelector('#f3d').files;
+    const iso = document.querySelector('#iso').files;
+    const planes = document.querySelector('#planes').files;
+    const preview = document.querySelector('#preview').files;
     const submit = document.querySelector('#edit-submit');
     const carid = submit.parentElement.id.replace('a', '');
 
@@ -404,20 +404,20 @@ editForm.addEventListener('submit', async (e) => {
         if (changelog.length < 10 || changelog.length > 1000) throw new Error('Please ensure your changelog is between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
         if (carModel) {
-            if (carModel.name.split('.')[1].toLowerCase() !== 'f3d' && carModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
-            if (carModel.size > 100000000) throw new Error('Please ensure your car model file does not exceed 100MB.');
+            if (carModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && carModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
+            if (carModel[0].size > 100000000) throw new Error('Please ensure your car model file does not exceed 100MB.');
         }
         if (iso) {
-            if (iso.name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
-            if (iso.size > 5000000) throw new Error('Please ensure your iso surfaces file does not exceed 5MB.');
+            if (iso[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
+            if (iso[0].size > 5000000) throw new Error('Please ensure your iso surfaces file does not exceed 5MB.');
         }
         if (planes) {
-            if (planes.name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
-            if (planes.size > 5000000) throw new Error('Please ensure your planes file does not exceed 5MB.');
+            if (planes[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
+            if (planes[0].size > 5000000) throw new Error('Please ensure your planes file does not exceed 5MB.');
         }
         if (preview) {
-            if (preview.name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
-            if (preview.size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
+            if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
+            if (preview[0].size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
         }
         if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
         if (!/^-?\d+$/.test(iteration)) throw new Error('There was an unexpected error. Please refresh the page.');
@@ -449,10 +449,10 @@ editForm.addEventListener('submit', async (e) => {
         let previews;
         let fusions;
 
-        if (carModel) fusions = { file: carModel, extension: carModel.name.split('.')[1].toLowerCase() };
-        if (preview) previews = { file: preview, extension: preview.name.split('.')[1].toLowerCase() };
-        if (iso) isos = iso;
-        if (planes) planess = planes;
+        if (carModel) fusions = { file: carModel[0], extension: carModel[0].name.split('.')[1].toLowerCase() };
+        if (preview) previews = { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() };
+        if (iso) isos = iso[0];
+        if (planes) planess = planes[0];
 
         await sendEdit('fullworks', carid, metadata, fusions, isos, planess, previews);
 

@@ -300,6 +300,7 @@ export default {
 						return finalUpload.response;
 					}
 					else if (type === 'edit') {
+						if (derivedCarID === carid) return buildResponse('There was an unexpected error.', 400, normalHeader);
 						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
 						const finalUpload = await editCarMetadata(request, url.pathname, env, carArray, ogcar);
 						return finalUpload.response;

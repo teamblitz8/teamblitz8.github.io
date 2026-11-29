@@ -1,5 +1,5 @@
 const normalHeader = 'application/json; charset=UTF-8';
-const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata, deleteCar, checkPerms } = require('../helpers.js');
+const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata, deleteCar, checkPerms, pullWheelMetaDataWithIterationNumber, uploadWheelMetadata, pullWheelMetaDataWithWheelID, editWheelMetadata } = require('../helpers.js');
 
 export default {
 	async fetch(request, env, ctx) {
@@ -145,7 +145,7 @@ export default {
 					const iterationNumberString = url.searchParams.get('iterationNumber');
 					if (iterationNumberString === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					const iterationNumber = Number(iterationNumberString);
-					const maxIteration = await identifyMaxIteration(request, url.pathname, env);
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
 					if (!maxIteration.success) return maxIteration.response;
 					const iterationInput = {
 						name: 'iterationNumber',
@@ -178,7 +178,7 @@ export default {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/json']);
 					if (!requestCheck.success) return requestCheck.response;
 
-					const permCheck = checkPerms(userid, request, url.pathname, env);
+					const permCheck = await checkPerms(userid, request, url.pathname, env);
 					if (!permCheck.allow) return permCheck.response;
 
 					const type = url.searchParams.get('type');
@@ -197,7 +197,7 @@ export default {
 
 					let data = parseRequest.json;
 					data.dateCreated = new Date(data.dateCreated);
-					const maxIteration = await identifyMaxIteration(request, url.pathname, env);
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
 					if (!maxIteration.success) return maxIteration.response;
 
 					const inputs = [{
@@ -308,7 +308,7 @@ export default {
 						if (!carDetails.success) return carDetails.response;
 						
 						if (carDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
-						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
+						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
 						const finalUpload = await editCarMetadata(request, url.pathname, env, carArray, ogcar);
 						return finalUpload.response;
 					}
@@ -332,7 +332,7 @@ export default {
 					const iterationNumberString = url.searchParams.get('iterationNumber');
 					if (iterationNumberString === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					const iterationNumber = Number(iterationNumberString);
-					const maxIteration = await identifyMaxIteration(request, url.pathname, env);
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
 					if (!maxIteration.success) return maxIteration.response;
 					const iterationInput = {
 						name: 'iterationNumber',
@@ -361,13 +361,13 @@ export default {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/octet-stream']);
 					if (!requestCheck.success) return requestCheck.response;
 
-					const permCheck = checkPerms(userid, request, url.pathname, env);
+					const permCheck = await checkPerms(userid, request, url.pathname, env);
 					if (!permCheck.allow) return permCheck.response;
 
 					const parseRequest = await parseRequestBlob(url.pathname, request, 100000000);
 					if (!parseRequest.success) return parseRequest.response;
 
-					const maxIteration = await identifyMaxIteration(request, url.pathname, env);
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
 					if (!maxIteration.success) return maxIteration.response;
 
 					const carid = url.searchParams.get('carid');
@@ -422,7 +422,7 @@ export default {
 					const iterationNumberString = url.searchParams.get('iterationNumber');
 					if (iterationNumberString === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					const iterationNumber = Number(iterationNumberString);
-					const maxIteration = await identifyMaxIteration(request, url.pathname, env);
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
 					if (!maxIteration.success) return maxIteration.response;
 					const iterationInput = {
 						name: 'iterationNumber',
@@ -451,13 +451,13 @@ export default {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['model/gltf-binary', 'image/png']);
 					if (!requestCheck.success) return requestCheck.response;
 
-					const permCheck = checkPerms(userid, request, url.pathname, env);
+					const permCheck = await checkPerms(userid, request, url.pathname, env);
 					if (!permCheck.allow) return permCheck.response;
 
 					const parseRequest = await parseRequestBlob(url.pathname, request, 5000000);
 					if (!parseRequest.success) return parseRequest.response;
 
-					const maxIteration = await identifyMaxIteration(request, url.pathname, env);
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
 					if (!maxIteration.success) return maxIteration.response;
 
 					const carid = url.searchParams.get('carid');
@@ -512,7 +512,7 @@ export default {
 					const iterationNumberString = url.searchParams.get('iterationNumber');
 					if (iterationNumberString === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					const iterationNumber = Number(iterationNumberString);
-					const maxIteration = await identifyMaxIteration(request, url.pathname, env);
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
 					if (!maxIteration.success) return maxIteration.response;
 					const iterationInput = {
 						name: 'iterationNumber',
@@ -541,7 +541,7 @@ export default {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['model/gltf-binary', 'image/png']);
 					if (!requestCheck.success) return requestCheck.response;
 
-					const permCheck = checkPerms(userid, request, url.pathname, env);
+					const permCheck = await checkPerms(userid, request, url.pathname, env);
 					if (!permCheck.allow) return permCheck.response;
 
 					const parseRequest = await parseRequestBlob(url.pathname, request, 5000000);
@@ -580,6 +580,139 @@ export default {
 					if (!inputCheck.success) return inputCheck.response;
 
 					return await uploadCarFile(carid, env, url.pathname, request, fileType, parseRequest.blob, userid);
+				}
+				else return buildResponse('There was an unexpected error.', 405, normalHeader);
+			}
+
+			else if (url.pathname === '/api/dashboard/wheels/metadata') {
+				const requestCheck = await checkRequest(url.pathname, request, ['GET', 'POST']);
+				if (!requestCheck.success) return requestCheck.response;
+
+				const handleIP = await handleIPBan(url.pathname, request, env);
+				if (!handleIP.allow) return handleIP.response;
+
+				const sessionCheck = await checkSession(request, url.pathname, env);
+				if (!sessionCheck.allow) return sessionCheck.response;
+				const userid = sessionCheck.userid;
+
+				if (request.method === 'GET') {
+					const iterationNumberString = url.searchParams.get('iterationNumber');
+					if (iterationNumberString === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
+					const iterationNumber = Number(iterationNumberString);
+
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'wheels');
+					if (!maxIteration.success) return maxIteration.response;
+					const iterationInput = {
+						name: 'iterationNumber',
+						input: iterationNumber,
+						requirements: {
+							minValue: 0,
+							maxValue: maxIteration.response,
+							dataType: 'number',
+							integer: true,
+						}
+					}
+
+					const inputCheck = await validateInputs(url.pathname, request, [iterationInput], env);
+					if (!inputCheck.success) return inputCheck.response;
+
+					if (iterationNumber === 0) {
+						const wheelData = await pullWheelMetaDataWithIterationNumber(maxIteration.response, env, url.pathname, request, true);
+
+						if (!wheelData.success) return wheelData.response;
+						else return buildResponse('Fetched wheel data', 200, normalHeader, wheelData.data);
+					}
+					else {
+						const wheelData = await pullWheelMetaDataWithIterationNumber(iterationNumber, env, url.pathname, request, true);
+
+						if (!wheelData.success) return wheelData.response;
+						else return buildResponse('Fetched wheel data', 200, normalHeader, wheelData.data);
+					}
+				}
+				else if (request.method === 'POST') {
+					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/json']);
+					if (!requestCheck.success) return requestCheck.response;
+
+					const permCheck = await checkPerms(userid, request, url.pathname, env);
+					if (!permCheck.allow) return permCheck.response;
+
+					const type = url.searchParams.get('type');
+					const wheelid = url.searchParams.get('wheelid');
+					if (type === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
+					else if (type === 'edit') {
+						if (wheelid === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
+					}
+
+					const parseRequest = await parseRequestJSON(url.pathname, request, ['wheel_name', 'factor_of_safety', 'moment_of_inertia', 'features', 'additional_notes']);
+					if (!parseRequest.success) return parseRequest.response;
+
+					let data = parseRequest.json;
+					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'wheels');
+					if (!maxIteration.success) return maxIteration.response;
+
+					const inputs = [{
+						name: 'wheelName',
+						input: data['wheel_name'],
+						requirements: {
+							dataType: 'string',
+							minLength: 3,
+							maxLength: 50,
+						}
+					}, {
+						name: 'factorOfSafety',
+						input: data['factor_of_safety'],
+						requirements: {
+							dataType: 'number',
+							minValue: 0,
+							maxValue: 1
+						}
+					}, {
+						name: 'momentOfInertia',
+						input: data['moment_of_inertia'],
+						requirements: {
+							dataType: 'number',
+							minValue: 1,
+							maxValue: 50
+						}
+					}, {
+						name: 'features',
+						input: data.features,
+						requirements: {
+							dataType: 'string',
+							minLength: 10,
+							maxLength: 1000
+						}
+					}, {
+						name: 'addDetails',
+						input: data['additional_notes'],
+						requirements: {
+							dataType: 'string',
+							minLength: 0,
+							maxLength: 1000,
+						}
+					}];
+
+					const inputCheck = await validateInputs(url.pathname, request, inputs, env);
+					if (!inputCheck.success) return inputCheck.response;
+
+					if (data['additional_notes'] === '') data['additional_notes'] = null;
+
+					if (type === 'new') {
+						const wheelid = crypto.randomUUID();
+						const wheelArray = [wheelid, data['wheel_name'], userid, data['factor_of_safety'], data['moment_of_inertia'], maxIteration + 1, data.features, data['additional_notes']];
+						const finalUpload = await uploadWheelMetadata(request, url.pathname, env, wheelArray);
+						return finalUpload.response;
+					}
+					else if (type === 'edit') {
+						const wheelDetails = await pullWheelMetaDataWithWheelID(wheelid, env, url.pathname, request, false);
+						if (!wheelDetails.success) return wheelDetails.response;
+						
+						if (wheelDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
+						const wheelArray = [wheelDetails.data.wheelid, wheelDetails.data['wheel_name'], userid, wheelDetails.data['factor_of_safety'], wheelDetails.data['moment_of_inertia'], wheelDetails.data.iteration, wheelDetails.data.features, wheelDetails.data['additional_notes']];
+						const finalUpload = await editWheelMetadata(request, url.pathname, env, wheelArray);
+						return finalUpload.response;
+					}
+					else return buildResponse('There was an unexpected error.', 400, normalHeader);
 				}
 				else return buildResponse('There was an unexpected error.', 405, normalHeader);
 			}

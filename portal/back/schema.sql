@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     last_login TEXT,
     active INTEGER NOT NULL,
     iterations INTEGER,
+    wheel_iterations INTEGER,
     force_password_change INTEGER NOT NULL,
     scrutineers INTEGER,
     permissions TEXT
@@ -32,6 +33,17 @@ CREATE TABLE IF NOT EXISTS cars (
     FOREIGN KEY(derived_carid) REFERENCES cars(carid),
     FOREIGN KEY(creatorid) REFERENCES users(userid),
     FOREIGN KEY(scrutineerid) REFERENCES users(userid)
+);
+CREATE TABLE IF NOT EXISTS wheels (
+    wheelid TEXT NOT NULL PRIMARY KEY,
+    wheel_name TEXT NOT NULL,
+    creatorid TEXT NOT NULL,
+    factor_of_safety REAL NOT NULL,
+    moment_of_inertia REAL NOT NULL,
+    iteration INTEGER UNIQUE NOT NULL,
+    features TEXT NOT NULL,
+    additional_notes TEXT,
+    FOREIGN KEY(creatorid) REFERENCES users(userid)
 );
 CREATE TABLE IF NOT EXISTS ipbans (
     ip TEXT PRIMARY KEY,

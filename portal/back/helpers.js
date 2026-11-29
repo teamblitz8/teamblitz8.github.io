@@ -1323,14 +1323,145 @@ const pullCarMetaDataWithCarID = async (carid, env, pathname, request, findDeriv
 }
 
 /**
- * Finds the current maximum car iteration in the database.
+ * Fetches the metadata of a set of wheels via its iteration number.
+ * @param {number} iterationNumber The iteration number of the wheels.
+ * @param {Env} env
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Request} request The Request object associated with it.
+ * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
+ */
+const pullWheelMetaDataWithIterationNumber = async (iterationNumber, env, pathname, request) => {
+	let data;
+	let response;
+	let success = true;
+
+	try {
+		const wheelStatement = 'SELECT * FROM wheels WHERE iteration = ?';
+		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes'];
+		try {
+			const query = env.blitz.prepare(wheelStatement).bind(iterationNumber);
+			data = await query.first();
+		}
+		catch (error) {
+			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${wheelStatement}`, error);
+			success = false;
+			response = buildResponse('There was an unexpected error.', 500, normalHeader);
+			throw new Error();
+		}
+
+		if (!data) {
+			log('warn', pathname, request, `D1 query returned no data when attempting to fetch metadata for iteration ${iterationNumber}; statement: ${wheelStatement}`);
+			success = false;
+			response = buildResponse('There was an unexpected error.', 400, normalHeader);
+			throw new Error();
+		}
+
+		for (let i of expectedWheelFields) {
+			if (!Object.hasOwn(data, i)) {
+				log('warn', pathname, request, `D1 query returned malformed data when attempting to fetch metadata for iteration ${iterationNumber}; statement: ${wheelStatement}`);
+				response = buildResponse('There was an unexpected error.', 500, normalHeader);
+				success = false;
+				throw new Error();
+			}
+		}
+
+		const creatorData = await fetchUserDataFromUserID(request, pathname, env, data.creatorid);
+		if (!creatorData.success) {
+			success = false;
+			response = creatorData.response;
+			throw new Error();
+		}
+
+		data.creatorName = creatorData.response.name;
+		data.creatorUsername = creatorData.response.username;
+		data.features = data.features.split('[BRK;]');
+		
+		throw new Error();
+	}
+	catch {
+		return {
+			success: success,
+			response: response,
+			data: data
+		}
+	}
+}
+
+/**
+ * Fetches the metadata of a set of wheels via its `wheelid`.
+ * @param {number} wheelid The wheels' wheel ID.
+ * @param {Env} env
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Request} request The Request object associated with it.
+ * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
+ */
+const pullWheelMetaDataWithWheelID = async (wheelid, env, pathname, request) => {
+	let data;
+	let response;
+	let success = true;
+
+	try {
+		const wheelStatement = 'SELECT * FROM wheels WHERE wheelid = ?';
+		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes'];
+		try {
+			const query = env.blitz.prepare(wheelStatement).bind(wheelid);
+			data = await query.first();
+		}
+		catch (error) {
+			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${wheelStatement}`, error);
+			success = false;
+			response = buildResponse('There was an unexpected error.', 500, normalHeader);
+			throw new Error();
+		}
+
+		if (!data) {
+			log('warn', pathname, request, `D1 query returned no data when attempting to fetch metadata for wheel id ${wheelid}; statement: ${wheelStatement}`);
+			success = false;
+			response = buildResponse('There was an unexpected error.', 400, normalHeader);
+			throw new Error();
+		}
+
+		for (let i of expectedWheelFields) {
+			if (!Object.hasOwn(data, i)) {
+				log('warn', pathname, request, `D1 query returned malformed data when attempting to fetch metadata for wheel id ${wheelid}; statement: ${wheelStatement}`);
+				response = buildResponse('There was an unexpected error.', 500, normalHeader);
+				success = false;
+				throw new Error();
+			}
+		}
+
+		const creatorData = await fetchUserDataFromUserID(request, pathname, env, data.creatorid);
+		if (!creatorData.success) {
+			success = false;
+			response = creatorData.response;
+			throw new Error();
+		}
+
+		data.creatorName = creatorData.response.name;
+		data.creatorUsername = creatorData.response.username;
+		data.features = data.features.split('[BRK;]');
+		
+		throw new Error();
+	}
+	catch {
+		return {
+			success: success,
+			response: response,
+			data: data
+		}
+	}
+}
+
+/**
+ * Finds the current maximum car or wheel iteration in the database.
  * @param {Request} request The Request object associated with it.
  * @param {string} pathname The API endpoint called by the client.
  * @param {Env} env
+ * @param {string} type Whether to find the maximum car, or the maximum wheel.
  * @returns {{ success: boolean, response: Response | number }} Whether the request succeeded, with the maximum iteration number if it did and a sample Error response if it didn't.
  */
-const identifyMaxIteration = async (request, pathname, env) => {
-	const statement = 'SELECT max(iteration) as max_iteration FROM cars';
+const identifyMaxIteration = async (request, pathname, env, type) => {
+	const statement = `SELECT max(iteration) as max_iteration FROM ${type}`;
 	let selection;
 	try {
 		selection = await env.blitz.prepare(statement).first();
@@ -1419,6 +1550,65 @@ const uploadCarMetadata = async (request, pathname, env, carArray) => {
 }
 
 /**
+ * An Array with every metadata field required each corresponding to the wheel.
+ * @typedef {[wheelid: string, wheel_name: string, creatorid: string, factor_of_safety: string, moment_of_inertia: string, iteration: number, features: string, additional_notes: string]} wheelArray
+ */
+
+/**
+ * Uploads a new wheel's metadata into the database.
+ * @param {Request} request The Request object associated with it.
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Env} env
+ * @param {wheelArray} wheelArray An Array with every metadata field required each corresponding to the wheels.
+ * @returns { success: boolean, response: Response } Whether the upload was successful and the appropriate Response for it.
+ */
+const uploadWheelMetadata = async (request, pathname, env, wheelArray) => {
+	const statement = 'INSERT INTO wheels (wheelid, wheel_name, creatorid, factor_of_safety, moment_of_inertia, iteration, features, additional_notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+	const iterationUpdateStatement = 'UPDATE users SET wheel_iterations = wheel_iterations + 1 WHERE userid = ?';
+
+	try {
+		const query = env.blitz.prepare(statement).bind(...wheelArray);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const query = env.blitz.prepare(iterationUpdateStatement).bind(wheelArray[0]);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const query = env.blitz.prepare(scrutineerUpdateStatement).bind(wheelArray[1]);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	return {
+		success: true,
+		response: buildResponse('Upload successful.', 200, normalHeader, { wheelid: wheelArray[2] })
+	}
+}
+
+/**
  * Edits a car's metadata in the database.
  * @param {Request} request The Request object associated with it.
  * @param {string} pathname The API endpoint called by the client.
@@ -1473,6 +1663,35 @@ const editCarMetadata = async (request, pathname, env, carArray, originalCar) =>
 	return {
 		success: true,
 		response: buildResponse('Edit successful.', 200, normalHeader, { carid: carArray[2] })
+	}
+}
+
+/**
+ * Edits a wheel's metadata in the database.
+ * @param {Request} request The Request object associated with it.
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Env} env
+ * @param {wheelArray} wheelArray An Array with every metadata field required each corresponding to the wheel.
+ * @returns { success: boolean, response: Response } Whether the edit was successful and the appropriate Response for it.
+ */
+const editWheelMetadata = async (request, pathname, env, wheelArray) => {
+	const statement = 'UPDATE wheels SET wheelid = ?, wheel_name = ?, creatorid = ?, factor_of_safety = ?, moment_of_inertia = ?, iteration = ?, features = ?, additional_notes = ? WHERE wheelid = ?';
+
+	try {
+		const query = env.blitz.prepare(statement).bind(...wheelArray, wheelArray[0]);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	return {
+		success: true,
+		response: buildResponse('Edit successful.', 200, normalHeader, { carid: wheelArray[2] })
 	}
 }
 
@@ -2048,5 +2267,9 @@ module.exports = {
 	fetchAllUsers,
 	editCarMetadata,
 	deleteCar,
-	checkPerms
+	checkPerms,
+	pullWheelMetaDataWithIterationNumber,
+	uploadWheelMetadata,
+	pullWheelMetaDataWithWheelID,
+	editWheelMetadata
 };

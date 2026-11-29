@@ -57,13 +57,17 @@ This part of the site involved a lot of learning for me. It is designed to allow
 - Account and session management on My Account page
     - Passwords can be changed
     - Devices can be removed (with listing of IP, geolocation etc)
+- My Account page can also be used to see your designs
+    - You can edit or delete them
+    - There is inbuilt protection against deletions; they require re-authentication to succeed
+- Some personalisation for the dashboard on the My Account page
 - Leaderboard of all cars and people
     - You can filter by person, or see everyone's at once to foster competition
     - And sort by performance quantities.
 
 ### What doesn't work yet?
 
-- Actually, everything that is on the site should be fully working! Please let me know if otherwise, would really help me out.
+- The light mode/dark mode slider, and the dashboard customisation does not work. It is UI only.
 - If you use the site for a longer period of time, you may experience that some functions stop working, this is normal as Cloudflare limits my CPU time. Wait a few minutes, then try again and it should work.
 
 ![Screenshot of the portal dashboard, showing user's view of how a car uploaded to the portal would look.](https://github.com/teamblitz8/teamblitz8.github.io/blob/development-subdomain/imgs/misc/portal-dashboard.png?raw=true)

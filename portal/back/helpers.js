@@ -1419,6 +1419,64 @@ const uploadCarMetadata = async (request, pathname, env, carArray) => {
 }
 
 /**
+ * Edits a car's metadata in the database.
+ * @param {Request} request The Request object associated with it.
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Env} env
+ * @param {carArray} carArray An Array with every metadata field required each corresponding to the car.
+ * @param {{ creatorid: string, scrutineerid: string, carid: string, derived_carid: string, car_name: string, iteration: number, date_created: ISODateString, frontal_area: number, drag_coefficient: number, drag_force: number, changelog: Array<string>, additional_notes: string, creatorName: string, creatorUsername: string, scrutineerName: string, derivedCarName: string, derivedCarIteration: number }} originalCar A JavaScript Object with all fields of the original car.
+ * @returns { success: boolean, response: Response } Whether the edit was successful and the appropriate Response for it.
+ */
+const editCarMetadata = async (request, pathname, env, carArray, originalCar) => {
+	const statement = 'UPDATE cars SET creatorid = ?, scrutineerid = ?, carid = ?, derived_carid = ?, car_name = ?, iteration = ?, date_created = ?, frontal_area = ?, drag_coefficient = ?, drag_force = ?, changelog = ?, additional_notes = ? WHERE carid = ?';
+	const scrutineerUpdateStatement = 'UPDATE users SET scrutineers = scrutineers + 1 WHERE userid = ?';
+
+	try {
+		const query = env.blitz.prepare(statement).bind(...carArray, carArray[2]);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	if (originalCar.scrutineerid !== carArray[1]) {
+		try {
+			const query = env.blitz.prepare(scrutineerUpdateStatement).bind(carArray[1]);
+			await query.run();
+		}
+		catch (error) {
+			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+			return {
+				success: false,
+				response: buildResponse('There was an unexpected error.', 500, normalHeader)
+			}
+		}
+
+		const decrementScrutineerStatement = 'UPDATE users SET scrutineers = scrutineers - 1 WHERE userid = ?';
+
+		try {
+			const query = env.blitz.prepare(decrementScrutineerStatement).bind(originalCar.scrutineerid);
+			await query.run();
+		}
+		catch (error) {
+			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+			return {
+				success: false,
+				response: buildResponse('There was an unexpected error.', 500, normalHeader)
+			}
+		}
+	}
+	return {
+		success: true,
+		response: buildResponse('Edit successful.', 200, normalHeader, { carid: carArray[2] })
+	}
+}
+
+/**
  * Fetches a file for a car via its iteration number using the API pathname to identify the type of file required.
  * @param {number} iterationNumber The car's iteration number.
  * @param {Env} env
@@ -1783,5 +1841,6 @@ module.exports = {
 	checkFileMagicBytes,
 	fetchAllCars,
 	fetchCurrentSessions,
-	fetchAllUsers
+	fetchAllUsers,
+	editCarMetadata
 };

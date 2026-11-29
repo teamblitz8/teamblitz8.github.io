@@ -1,5 +1,5 @@
 const normalHeader = 'application/json; charset=UTF-8';
-const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers } = require('../helpers.js');
+const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata } = require('../helpers.js');
 
 export default {
 	async fetch(request, env, ctx) {
@@ -178,6 +178,17 @@ export default {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/json']);
 					if (!requestCheck.success) return requestCheck.response;
 
+					const type = url.searchParams.get('type');
+					const carid = url.searchParams.get('carid');
+					let ogcar;
+					if (type === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
+					else if (type === 'edit') {
+						if (carid === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
+
+						ogcar = await pullCarMetaDataWithCarID(carid, env, url.pathname, request, false);
+						if (!ogcar.success) return buildResponse('There was an unexpected error.', 400, normalHeader);
+					}
+
 					const parseRequest = await parseRequestJSON(url.pathname, request, ['carName', 'dateCreated', 'frontalArea', 'dragCoefficient', 'scrutineerer', 'derivedCar', 'changelog', 'addDetails']);
 					if (!parseRequest.success) return parseRequest.response;
 
@@ -276,17 +287,24 @@ export default {
 					const mapScrutineer = {
 						chen: 'cheese',
 						yash: 'yashhasnolife',
-						josh: 'healthyballhair123',
-						pranit: 'deodoranthater67'
+						josh: 'healthyballhair',
+						pranit: 'ihatedeodorant67'
 					}
 					const scrutineer = await fetchUserDataFromUsername(request, url.pathname, env, mapScrutineer[data.scrutineerer]);
 					if (!scrutineer.success) return scrutineer.response;
 
-					const carid = crypto.randomUUID();
-					const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
-
-					const finalUpload = await uploadCarMetadata(request, url.pathname, env, carArray);
-					return finalUpload.response;
+					if (type === 'new') {
+						const carid = crypto.randomUUID();
+						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
+						const finalUpload = await uploadCarMetadata(request, url.pathname, env, carArray);
+						return finalUpload.response;
+					}
+					else if (type === 'edit') {
+						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
+						const finalUpload = await editCarMetadata(request, url.pathname, env, carArray, ogcar);
+						return finalUpload.response;
+					}
+					else return buildResponse('There was an unexpected error.', 400, normalHeader);
 				}
 				else return buildResponse('There was an unexpected error.', 405, normalHeader);
 			}

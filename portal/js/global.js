@@ -398,7 +398,7 @@ const upload = async (type, data, filetype) => {
     if (['previews', 'iso', 'planes', 'f3d', 'text'].includes(type)) {
         try {
             const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/${type}`);
-            url.search = new URLSearchParams({ carid: newCarID, fileType: filetype });
+            url.search = new URLSearchParams({ carid: newCarID, fileType: filetype, type: 'new' });
             const response = await fetch(url, {
                 method: 'POST',
                 body: body,

@@ -352,6 +352,7 @@ const edit = async (iterationNumber) => {
 
         container.querySelector('#changelog').value = data.changelog.join('[BRK;]');
         container.querySelector('#additional_notes').value = data['additional_notes'];
+        container.id = `i${data.carid}`;
 
         document.querySelector('.popup-shroud').style.display = 'flex';
         document.querySelector('.edit').style.display = 'block';
@@ -384,6 +385,7 @@ editForm.addEventListener('submit', async (e) => {
     const planes = document.querySelector('#planes').files[0];
     const preview = document.querySelector('#preview').files[0];
     const submit = document.querySelector('#edit-submit');
+    const carid = submit.parentElement.id.replace('a', '');
 
     try {
         for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient]) {
@@ -418,6 +420,7 @@ editForm.addEventListener('submit', async (e) => {
             if (preview.size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
         }
         if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
+        if (!/^-?\d+$/.test(iteration)) throw new Error('There was an unexpected error. Please refresh the page.');
     }
     catch (error) {
         await showError(error.message, false, false, undefined, undefined, false, '#edit-error');
@@ -431,24 +434,27 @@ editForm.addEventListener('submit', async (e) => {
         await toggleFullScreen();
         toggleLoading('Uploading data..', true);
 
-        /*
-        await upload('fullworks', {
-            metadata: {
-                carName: carName,
-                dateCreated: dateCreated.toISOString(),
-                frontalArea: frontalArea,
-                dragCoefficient: dragCoefficient,
-                scrutineerer: scrutineerer.toLowerCase(),
-                derivedCar: Number(derivedCar),
-                changelog: changelog,
-                addDetails: addDetails
-            },
-            carModel: carModel,
-            iso: iso,
-            planes: planes,
-            preview: preview
-        }, { carModel: carModel.name.split('.')[1].toLowerCase(), preview: preview.name.split('.')[1].toLowerCase() });
-        */
+        const metadata = {
+            carName: carName,
+            dateCreated: dateCreated.toISOString(),
+            scrutineerer: scrutineerer.toLowerCase(),
+            frontalArea: frontalArea,
+            dragCoefficient: dragCoefficient,
+            derivedCar: Number(derivedCar),
+            changelog: changelog,
+            addDetails: addDetails
+        };
+        let isos;
+        let planess;
+        let previews;
+        let fusions;
+
+        if (carModel) fusions = { file: carModel, extension: carModel.name.split('.')[1].toLowerCase() };
+        if (preview) previews = { file: preview, extension: preview.name.split('.')[1].toLowerCase() };
+        if (iso) isos = iso;
+        if (planes) planess = planes;
+
+        await sendEdit('fullworks', carid, metadata, fusions, isos, planess, previews);
 
         await showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
@@ -462,6 +468,43 @@ editForm.addEventListener('submit', async (e) => {
         await showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
 });
+
+let contentHeader;
+
+const sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => {
+    if (type === 'fullworks') {
+        await sendEdit('text', carid, metadata, 'application/json');
+        if (fusion) await sendEdit('f3d', carid, fusion, 'application/octet-stream');
+        if (iso) await sendEdit('iso', carid, iso, 'image/png');
+        if (planes) await sendEdit('planes', carid, planes, 'image/png');
+        if (preview) {
+            if (preview.extension === 'glb') await sendEdit('previews', carid, preview, 'model/gltf-binary');
+            else if (preview.extension === 'png') await sendEdit('previews', carid, preview, 'image/png');
+        }
+    }
+    else {
+        try {
+            const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/${type}`);
+            url.search = new URLSearchParams({ carid: carid, type: 'edit', fileType: metadata.extension });
+            const response = await fetch(url, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': fusion
+                },
+                body: metadata
+            });
+
+            if (!response.ok) {
+                const err = await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+                throw new Error(err);
+            }
+        }
+        catch (error) {
+            throw new Error(error.message);
+        }
+    }
+}
 
 const fetchSelects = async () => {
     try {

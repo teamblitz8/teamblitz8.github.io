@@ -37,6 +37,7 @@
                     <div class="active-indicator"></div>
                     <button onclick="switchMenu('security', this)" class="active"><i class="fa-solid fa-lock"></i> Security</button>
                     <button onclick="switchMenu('designs', this)"><i class="fa-solid fa-pencil"></i> My designs</button>
+                    <button onclick="switchMenu('designs', this)"><i class="fa-solid fa-sliders"></i> Personalisation</button>
                     <button onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
                 </div>
             </div>
@@ -191,8 +192,8 @@
                                     <button type="button" onclick="document.getElementById('planes').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)</button>
                                     <input type="file" id="f3d" class="hidden">
                                     <input type="file" id="preview" class="hidden">
-                                    <input type="file" id="iso" class="hidden">
-                                    <input type="file" id="planes" class="hidden">
+                                    <input type="file" id="iso-edit" class="hidden">
+                                    <input type="file" id="planes-edit" class="hidden">
                                     <div class="question" id="submit-container">
                                         <button type="submit" id="edit-submit">Submit</button>
                                     </div>
@@ -210,7 +211,9 @@
                 </div>
             </div>
             <div id="settings" class="section">
-                <div id="dark-mode" class="card"></div>
+                <div id="dark-mode" class="card">
+
+                </div>
                 <div id="carwheel" class="card"></div>
             </div>
             <div id="error-box"><div id="main-error" class="error"></div></div>

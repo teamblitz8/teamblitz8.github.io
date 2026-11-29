@@ -8,6 +8,9 @@ const switchActive = (newButton, parentDOM) => {
 const switchMode = (type) => {
     if (type === 'dark') switchActive(document.querySelector('#dark-mode'), document.querySelector('#slider'));
     else if (type === 'light') switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
+
+    document.querySelector('#dark-mode').classList.toggle('picked');
+    document.querySelector('#light-mode').classList.toggle('picked');
 }
 
 const form = document.querySelector('#formz');

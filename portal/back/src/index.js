@@ -1,5 +1,5 @@
 const normalHeader = 'application/json; charset=UTF-8';
-const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata, deleteCar } = require('../helpers.js');
+const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata, deleteCar, checkPerms } = require('../helpers.js');
 
 export default {
 	async fetch(request, env, ctx) {
@@ -88,7 +88,6 @@ export default {
 				const sessionCheck = await checkSession(request, url.pathname, env);
 				if (!sessionCheck.allow) return sessionCheck.response;
 
-				const userid = sessionCheck.userid;
 				const tokenid = sessionCheck.tokenid;
 				let dataFetch = await fetchUserDataFromUserID(request, url.pathname, env, userid);
 				if (!dataFetch.success) return dataFetch.response;
@@ -177,6 +176,9 @@ export default {
 				else if (request.method === 'POST') {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/json']);
 					if (!requestCheck.success) return requestCheck.response;
+
+					const permCheck = checkPerms(userid, request, url.pathname, env);
+					if (!permCheck.allow) return permCheck.response;
 
 					const type = url.searchParams.get('type');
 					const carid = url.searchParams.get('carid');
@@ -354,6 +356,9 @@ export default {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/octet-stream']);
 					if (!requestCheck.success) return requestCheck.response;
 
+					const permCheck = checkPerms(userid, request, url.pathname, env);
+					if (!permCheck.allow) return permCheck.response;
+
 					const parseRequest = await parseRequestBlob(url.pathname, request, 100000000);
 					if (!parseRequest.success) return parseRequest.response;
 
@@ -441,6 +446,9 @@ export default {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['model/gltf-binary', 'image/png']);
 					if (!requestCheck.success) return requestCheck.response;
 
+					const permCheck = checkPerms(userid, request, url.pathname, env);
+					if (!permCheck.allow) return permCheck.response;
+
 					const parseRequest = await parseRequestBlob(url.pathname, request, 5000000);
 					if (!parseRequest.success) return parseRequest.response;
 
@@ -527,6 +535,9 @@ export default {
 				else if (request.method === 'POST') {
 					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['model/gltf-binary', 'image/png']);
 					if (!requestCheck.success) return requestCheck.response;
+
+					const permCheck = checkPerms(userid, request, url.pathname, env);
+					if (!permCheck.allow) return permCheck.response;
 
 					const parseRequest = await parseRequestBlob(url.pathname, request, 5000000);
 					if (!parseRequest.success) return parseRequest.response;

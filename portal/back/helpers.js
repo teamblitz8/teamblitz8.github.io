@@ -1964,6 +1964,50 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
 	}
 }
 
+/**
+ * Checks the permissions of a user, given their userid.
+ * @param {string} userid The user's user id.
+ * @param {Request} request The Request object associated with it.
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Env} env
+ * @returns {{ allow: boolean, response: Response | undefined }} Whether to allow the user to continue, and if not an appropriate Response.
+ */
+const checkPerms = (userid, request, pathname, env) => {
+	const statement = 'SELECT permissions FROM users WHERE userid = ?';
+	try {
+		const selection = env.blitz.prepare(statement).bind(userid);
+		const results = selection.first();
+
+		if (!results || !results.permissions) {
+			return {
+				allow: false,
+				response: buildResponse('There was an unexpected error.', 500, normalHeader)
+			}
+		}
+		else {
+			if (results.permissions === 'read-only') {
+				return {
+					allow: false,
+					response: buildResponse('You do not have sufficient permissions.', 403, normalHeader)
+				}
+			}
+			else if (results.permissions === 'full') {
+				return {
+					allow: true
+				}
+			}
+			else throw new Error('Incorrect permission style.');
+		}
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to fetch permissions with statement ${statement}`, error);
+		return {
+			allow: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+}
+
 module.exports = {
     convertBufferToString,
     hash,
@@ -2003,5 +2047,6 @@ module.exports = {
 	fetchCurrentSessions,
 	fetchAllUsers,
 	editCarMetadata,
-	deleteCar
+	deleteCar,
+	checkPerms
 };

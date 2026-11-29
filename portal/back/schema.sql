@@ -12,7 +12,9 @@ CREATE TABLE IF NOT EXISTS users (
     last_login TEXT,
     active INTEGER NOT NULL,
     iterations INTEGER,
-    force_password_change INTEGER NOT NULL
+    force_password_change INTEGER NOT NULL,
+    scrutineers INTEGER,
+    permissions TEXT
 );
 CREATE TABLE IF NOT EXISTS cars (
     creatorid TEXT NOT NULL,

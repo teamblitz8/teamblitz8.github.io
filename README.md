@@ -82,6 +82,7 @@ The portal can be accessed at https://teamblitz.pages.dev/portal.
 The portal is strictly for internal team use only. If you would like to see a demo of the portal, see the ship on Terra for sample login details
 
 ## To-do (in order of priority)
+- Add delete functionality
 - Add different perms
 - Add light/dark mode
 - Show a quick preview of images that have been uploaded

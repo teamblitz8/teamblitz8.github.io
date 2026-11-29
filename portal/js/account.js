@@ -5,6 +5,11 @@ const switchActive = (newButton, parentDOM) => {
     bg.style.transform = `translate(${newButton.offsetLeft}px, ${newButton.offsetTop}px)`;
 }
 
+const switchMode = (type) => {
+    if (type === 'dark') switchActive(document.querySelector('#dark-mode'), document.querySelector('#slider'));
+    else if (type === 'light') switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
+}
+
 const form = document.querySelector('#formz');
 
 form.addEventListener('submit', async (e) => {
@@ -74,7 +79,7 @@ form.addEventListener('submit', async (e) => {
 });
 
 const switchMenu = (menu, dom) => {
-    for (let i of ['security', 'designs']) {
+    for (let i of ['security', 'designs', 'settings']) {
         const j = document.querySelector(`#${i}`);
         j.style.display = 'none';
     }
@@ -420,7 +425,6 @@ editForm.addEventListener('submit', async (e) => {
             if (preview[0].size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
         }
         if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
-        if (!/^-?\d+$/.test(iteration)) throw new Error('There was an unexpected error. Please refresh the page.');
     }
     catch (error) {
         await showError(error.message, false, false, undefined, undefined, false, '#edit-error');

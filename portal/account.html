@@ -37,7 +37,7 @@
                     <div class="active-indicator"></div>
                     <button onclick="switchMenu('security', this)" class="active"><i class="fa-solid fa-lock"></i> Security</button>
                     <button onclick="switchMenu('designs', this)"><i class="fa-solid fa-pencil"></i> My designs</button>
-                    <button onclick="switchMenu('designs', this)"><i class="fa-solid fa-sliders"></i> Personalisation</button>
+                    <button onclick="switchMenu('settings', this)"><i class="fa-solid fa-sliders"></i> Personalisation</button>
                     <button onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
                 </div>
             </div>
@@ -209,12 +209,35 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div id="settings" class="section">
-                <div id="dark-mode" class="card">
-
+                <div id="settings" class="section">
+                    <div id="dark-mode" class="card">
+                        <h3>Theme</h3>
+                        <p>Adjust how you want the site to look for you.</p>
+                        <div id="slider-container">
+                            <div id="slider">
+                                <div class="active-indicator"></div>
+                                <button onclick="switchMode('dark')" id="dark-mode" class="picked"><i class="fa-solid fa-moon"></i></button>
+                                <button onclick="switchMode('light')" id="light-mode"><i class="fa-regular fa-moon"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="carwheel" class="card">
+                        <h3>Dashboard</h3>
+                        <p>Select the type of designs you want to see on your dashboard.</p>
+                        <form id="carwheel-form" novalidate>
+                            <input type="radio" name="dashboard" id="cars-radio" value="cars">
+                            <label for="cars-radio">Cars</label>
+                            <br>
+                            <input type="radio" name="dashboard" id="wheels-radio" value="wheels">
+                            <label for="wheels-radio">Wheels</label>
+                            <br>
+                            <input type="radio" name="dashboard" id="both-radio" value="both">
+                            <label for="both-radio">Both</label>
+                            <br>
+                            <button type="submit" id="carwheel-form-submit">Submit</button>
+                        </form>
+                    </div>
                 </div>
-                <div id="carwheel" class="card"></div>
             </div>
             <div id="error-box"><div id="main-error" class="error"></div></div>
         </div>

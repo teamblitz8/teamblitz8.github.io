@@ -134,6 +134,10 @@
     left: 0.4em;
 }
 
+#carwheel-form-submit {
+    margin-top: 0.5em;
+}
+
 .password-box {
     position: relative;
 }
@@ -143,6 +147,45 @@
     border: 1px solid #f8ac29;
     overflow: hidden;
     padding: 0;
+}
+
+#slider {
+    display: flex;
+    gap: 1em;
+    width: fit-content;
+    border-radius: 100vh;
+    border: 1px solid rgba(245, 213, 61, 0.1);
+    height: 3.5em;
+    align-items: center;
+    padding: 0 0.5em;
+    background-color: rgb(46, 48, 48);
+}
+
+#slider button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 2.25em;
+    aspect-ratio: 1/1;
+    background: none;
+}
+
+#slider .active-indicator {
+    background-color: #f8ac29;
+    border-radius: 100vh;
+}
+
+#slider button.picked {
+    padding: 0.25em;
+}
+
+#slider button i {
+    padding: 0;
+    font-size: 2em;
+}
+
+#light-mode i {
+    color: #ffffff;
 }
 
 #designs-wrapper #designs-container {

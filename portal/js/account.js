@@ -182,6 +182,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}')" class="view-button"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
+            if (cars.length === 0) {
+                add = '<div class="error" id="empty-error">There appears to be no data. Try uploading a car!</div>';
+                document.querySelector('#designs-container').classList.add('empty');
+            }
+
             document.querySelector('#designs-container').innerHTML = add;
             document.querySelector('#frontal_area').addEventListener('change', () => container.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
             document.querySelector('#drag_coefficient').addEventListener('change', () => container.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
@@ -214,8 +219,14 @@ const deleete = async (iterationNumber) => {
 
         toggleFullScreen();
         toggleLoading('', false);
-        document.querySelector('.popup-container').style.height = 'fit-content';
-        document.querySelector('.popup-container').style.width = 'fit-content';
+        if (window.innerWidth >= 1000) {
+            document.querySelector('.popup-container').style.height = 'fit-content';
+            document.querySelector('.popup-container').style.width = 'fit-content';
+        }
+        else {
+            document.querySelector('.popup-container').style.height = 'fit-content';
+            document.querySelector('.popup-container').style.width = '90%';
+        }
         document.querySelector('.popup-shroud').style.display = 'flex';
         document.querySelector('.delete').style.display = 'block';
     }
@@ -351,7 +362,8 @@ const viewMore = async (iterationNumber) => {
         document.querySelector('.popup-container').style.width = '60vw';
         document.querySelector('.view').style.display = 'block';
         document.querySelector('.edit').style.display = 'none';
-        document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+        if (window.innerWidth >= 1000) document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+        else document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth}px`;
 
         toggleFullScreen();
         toggleLoading('', false);

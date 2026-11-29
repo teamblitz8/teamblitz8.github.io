@@ -178,7 +178,7 @@
 }
 
 #slider .active-indicator {
-    background-color: #f8ac29;
+    background-color: #f5d53d;
     border-radius: 100vh;
 }
 
@@ -426,7 +426,7 @@ textarea {
     margin-top: 0.5em;
 }
 
-#edit input[type="radio"] {
+input[type="radio"] {
     width: auto;
     margin-right: 0.5em;
 }
@@ -447,10 +447,40 @@ form div:first-of-type {
     margin-bottom: 0.5em;
 }
 
+.empty {
+    grid-template-columns: repeat(1, auto);
+    border: 0px;
+    padding: 0;
+    width: 100%;
+}
+
 @media screen and (max-width: 1000px) {
-    #designs-container {
-        grid-template-columns: repeat(4, max-content);
+    #slider {
+        height: 6em;
     }
+
+    #sidebar-container {
+        border-radius: 100vh;
+        border: 1px solid #f5d53d;
+        overflow: hidden;
+    }
+
+    #sidebar {
+        overflow-x: auto;
+        border: 0;
+    }
+
+    #designs-wrapper #designs-container {
+        grid-template-columns: repeat(4, max-content);
+        overflow-x: auto;
+        column-gap: 2em;
+        padding: 2em 2.5em;
+    }
+
+    #designs-wrapper #designs-container h2 {
+        font-size: 2em;
+    }
+
     #menu-container {
         flex-direction: column;
         gap: 3em;
@@ -523,5 +553,115 @@ form div:first-of-type {
 
     .session:last-of-type button {
         font-size: 1.75em;
+    }
+
+    .card {
+        border-radius: 2.5em;
+        padding: 2em;
+    }
+
+    .popup-container {
+        width: 90%;
+        border-radius: 2.5em;
+    }
+
+    .x {
+        top: 2em;
+        right: 2.5em;
+    }
+
+    .popup {
+        flex-direction: column;
+    }
+
+    .popup h1 {
+        margin: 0.25em 0;
+    }
+
+    .popup #edit h2 {
+        font-size: 3em;
+    }
+
+    label, input {
+        font-size: 2.5em;
+    }
+
+    #edit input {
+        width: calc(100% - 4.5em);
+    }
+
+    #edit input[type="radio"] {
+        width: auto;
+    }
+
+    .sidebyside p {
+        display: none;
+    }
+
+    select, option {
+        font-size: 2.3em;
+        margin-bottom: 1em !important;
+    }
+
+    textarea {
+        font-size: 2.5em;
+        width: calc(100% - 4.5em);
+    }
+
+    #edit button {
+        font-size: 2.25em;
+    }
+
+    .popup a {
+        font-size: 2.5em;
+        width: calc(100% - 4.5em);
+    }
+
+    .popup a i {
+        margin-bottom: 0 !important;
+    }
+
+    .chips {
+        flex-direction: column;
+        gap: 1em;
+    }
+
+    .chips p.metadata {
+        font-size: 1em;
+        padding: 1em 2em
+    }
+
+    .chips p span, .chips p i {
+        font-size: 2.5em;
+    }
+
+    p#frontal-area, p#drag-coefficient, p#drag-force {
+        font-size: 2.5em;
+    }
+
+    .popup h2 {
+        margin-top: 0.5em;
+    }
+
+    ul#changes li {
+        margin: 0;
+    }
+
+    .delete h2 {
+        font-size: 3.5em;
+    }
+
+    .delete p {
+        font-size: 2.5em;
+    }
+
+    #deletion-buttons, #confirm-buttons {
+        flex-direction: column;
+        width: calc(100% - 4.5em);
+        font-size: 1.25em;
+    }
+
+    #confirm-buttons {
+        margin: 1.5em 0;
     }
 }

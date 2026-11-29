@@ -88,6 +88,7 @@ export default {
 				const sessionCheck = await checkSession(request, url.pathname, env);
 				if (!sessionCheck.allow) return sessionCheck.response;
 
+				const userid = sessionCheck.userid;
 				const tokenid = sessionCheck.tokenid;
 				let dataFetch = await fetchUserDataFromUserID(request, url.pathname, env, userid);
 				if (!dataFetch.success) return dataFetch.response;

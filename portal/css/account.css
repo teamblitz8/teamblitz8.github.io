@@ -288,6 +288,10 @@ model-viewer {
     display: none;
 }
 
+#settings {
+    display: none;
+}
+
 .view-button {
     background-color: #18a3df;
 }

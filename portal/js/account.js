@@ -456,10 +456,10 @@ editForm.addEventListener('submit', async (e) => {
         let previews;
         let fusions;
 
-        if (carModel) fusions = { file: carModel[0], extension: carModel[0].name.split('.')[1].toLowerCase() };
-        if (preview) previews = { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() };
-        if (iso) isos = iso[0];
-        if (planes) planess = planes[0];
+        if (carModel.length !== 0) fusions = { file: carModel[0], extension: carModel[0].name.split('.')[1].toLowerCase() };
+        if (preview.length !== 0) previews = { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() };
+        if (iso.length !== 0) isos = iso[0];
+        if (planes.length !== 0) planess = planes[0];
 
         await sendEdit('fullworks', carid, metadata, fusions, isos, planess, previews);
 

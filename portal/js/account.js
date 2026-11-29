@@ -403,19 +403,19 @@ editForm.addEventListener('submit', async (e) => {
         if (!['chen', 'yash', 'pranit', 'josh'].includes(scrutineerer)) throw new Error('There was an unexpected error. Please refresh the page.');
         if (changelog.length < 10 || changelog.length > 1000) throw new Error('Please ensure your changelog is between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
-        if (carModel) {
+        if (carModel.length !== 0) {
             if (carModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && carModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
             if (carModel[0].size > 100000000) throw new Error('Please ensure your car model file does not exceed 100MB.');
         }
-        if (iso) {
+        if (iso.length !== 0) {
             if (iso[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
             if (iso[0].size > 5000000) throw new Error('Please ensure your iso surfaces file does not exceed 5MB.');
         }
-        if (planes) {
+        if (planes.length !== 0) {
             if (planes[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
             if (planes[0].size > 5000000) throw new Error('Please ensure your planes file does not exceed 5MB.');
         }
-        if (preview) {
+        if (preview.length !== 0) {
             if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
             if (preview[0].size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
         }

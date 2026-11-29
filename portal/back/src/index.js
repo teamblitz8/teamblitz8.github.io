@@ -303,6 +303,10 @@ export default {
 					}
 					else if (type === 'edit') {
 						if (derivedCarID === carid) return buildResponse('There was an unexpected error.', 400, normalHeader);
+						const carDetails = await pullCarMetaDataWithCarID(carid, env, url.pathname, request, false);
+						if (!carDetails.success) return carDetails.response;
+						
+						if (carDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
 						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
 						const finalUpload = await editCarMetadata(request, url.pathname, env, carArray, ogcar);
 						return finalUpload.response;
@@ -754,6 +758,10 @@ export default {
 
 				const passwordCorrect = await authenticate(enteredUsername, enteredPassword, env, url.pathname, request);
 				if (passwordCorrect.allow) {
+					const carDetails = await pullCarMetaDataWithCarID(carid, env, url.pathname, request, false);
+					if (!carDetails.success) return carDetails.response;
+					
+					if (carDetails.data.creatorUsername !== enteredUsername) return buildResponse('There was an unexpected error.', 403, normalHeader);
 					const deletion = await deleteCar(carid);
 					return deletion.response;
 				}

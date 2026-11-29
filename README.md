@@ -82,7 +82,6 @@ The portal can be accessed at https://teamblitz.pages.dev/portal.
 The portal is strictly for internal team use only. If you would like to see a demo of the portal, see the ship on Terra for sample login details
 
 ## To-do (in order of priority)
-- Add delete functionality
 - Add different perms
 - Add light/dark mode
 - Show a quick preview of images that have been uploaded
@@ -92,7 +91,6 @@ The portal is strictly for internal team use only. If you would like to see a de
 - decrease number of helpers e.g. fetchuserdata can do everything
 - Add a try again button to errors
 - Reduce CPU time of the worker
-- Remove redundant success
 - Complete the contact form on the main site
 - Transfer the site from being hosted on GitHub Pages to Cloudflare on custom domain.
 - Complete input validation for files, by parsing and reencoding files.

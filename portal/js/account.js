@@ -210,6 +210,7 @@ const deleete = async (iterationNumber) => {
         const data = await getData('text', iterationNumber);
         document.querySelector('#deletion-carname').innerText = `Are you sure you would like to delete ${data.data['car_name']}?`;
         document.querySelector('#authentication').parentElement.id = `b${data.data.carid}`;
+        document.querySelector('.delete').classList.add(`i${data.data.iteration}`);
 
         toggleFullScreen();
         toggleLoading('', false);
@@ -598,7 +599,7 @@ deleteForm.addEventListener('submit', async () => {
                 url.search = new URLSearchParams({ carid: carid })
                 const response = await fetch(url, {
                     method: 'POST',
-                    body: JSON.stringify(),
+                    body: JSON.stringify({ username: username, password: password }),
                     credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
@@ -606,11 +607,23 @@ deleteForm.addEventListener('submit', async () => {
                 });
 
                 if (!response.ok) {
-                    const err = await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
-                    throw new Error(err);
+                    toggleFullScreen();
+                    toggleLoading('', false);
+                    const err = await showError(undefined, response, false, 'https://teamblitz.pages.dev/portal/login', 401, false, '#auth-error');
                 }
-                toggleFullScreen();
-                toggleLoading('', false);
+                else {
+                    toggleFullScreen();
+                    toggleLoading('', false);
+                    showError('Successfully deleted car!', false, false, false, false, true, '#auth-error');
+                    setTimeout(() => {
+                        hidePopup();
+                        const tableValues = document.querySelectorAll(`.${document.querySelector('.delete').classList.values()[2]}`);
+                        for (let i of tableValues) {
+                            if (i.classList.contains('popup')) continue;
+                            i.remove();
+                        }
+                    }, 1000);
+                }
             }
             catch (error) {
                 toggleLoading('', false);

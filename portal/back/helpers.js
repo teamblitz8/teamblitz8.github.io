@@ -1552,7 +1552,6 @@ const pullCarFile = async (iterationNumber, env, pathname, request) => {
  * @param {string} userid The user ID of the user attempting to upload this car file.
  * @returns {Response} The appropriate Response object based on whether the upload was successful or not.
  */
-
 const uploadCarFile = async (carid, env, pathname, request, type, file, userid) => {
 	const carData = await pullCarMetaDataWithCarID(carid, env, pathname, request, false);
 	if (!carData.success) return carData.response;
@@ -1804,6 +1803,167 @@ const fetchCurrentSessions = async (env, pathname, request, userid) => {
 	}
 }
 
+/**
+ * Deletes a car from the database and its related files in R2.
+ * @param {string} carid The ID of the car.
+ * @param {Request} request The Request object associated with it.
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Env} env
+ * @returns { success: boolean, response: Response } Whether the edit was successful and the appropriate Response for it.
+ */
+const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
+	const selectionStatement = 'SELECT scrutineerid, iteration FROM cars WHERE carid = ?';
+	let oldInfo;
+	try {
+		const query = env.blitz.prepare(selectionStatement).bind(carid);
+		oldInfo = await query.first();
+		if (oldInfo === null) throw new Error(`No record available for car id ${carid}!`);
+		if (!oldInfo.scrutineerid) throw new Error(`No scrutineerid available for car id ${carid}!`);
+		if (!oldInfo.iteration) throw new Error(`No iteration available for car id ${carid}!`);
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${selectionStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	const deletionStatement = 'DELETE FROM cars WHERE carid = ?';
+	try {
+		const query = env.blitz.prepare(deletionStatement).bind(carid);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${deletionStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	const decrementSubsequentIterationsStatement = 'UPDATE cars SET iteration = iteration - 1 WHERE iteration > ?';
+	try {
+		const query = env.blitz.prepare(decrementSubsequentIterationsStatement).bind(oldInfo.iteration);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${decrementSubsequentIterationsStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	const decrementCreatorIterationsStatement = 'UPDATE users SET iterations = iterations - 1 WHERE username = ?';
+	try {
+		const query = env.blitz.prepare(decrementCreatorIterationsStatement).bind(creatorUsername);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${decrementCreatorIterationsStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	const decrementScrutineerIterationsStatement = 'UPDATE cars SET scrutineers = scrutineers - 1 WHERE userid = ?';
+	try {
+		const query = env.blitz.prepare(decrementScrutineerIterationsStatement).bind(oldInfo.scrutineerid);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${decrementScrutineerIterationsStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	let f3dKey;
+	let previewKey;
+
+	try {
+		const fetch = await env.blitzr2.list({ prefix: `assets/f3d/${carid}` });
+		if (fetch.objects.length === 0) throw new Error(`No fusion files were found for the car ${carid}`);
+		f3dKey = fetch.objects[0].key;
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to fetch list of car model files for car ID ${carid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const fetch = await env.blitzr2.list({ prefix: `assets/previews/${carid}` });
+		if (fetch.objects.length === 0) throw new Error(`No preview files were found for the car ${carid}`);
+		previewKey = fetch.objects[0].key;
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to fetch list of preview files for car ID ${carid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const deletion = env.blitzr2.delete(f3dKey);
+		if (!deletion) throw new Error(`No Fusion files were found for the car ${carid} when trying to delete it`)
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to delete Fusion file for car ID ${carid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const deletion = env.blitzr2.delete(previewKey);
+		if (!deletion) throw new Error(`No preview files were found for the car ${carid} when trying to delete it`)
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to delete preview file for car ID ${carid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const deletion = env.blitzr2.delete(`assets/iso/${carid}`);
+		if (!deletion) throw new Error(`No iso files were found for the car ${carid} when trying to delete it`)
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to delete iso file for car ID ${carid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const deletion = env.blitzr2.delete(`assets/planes/${carid}`);
+		if (!deletion) throw new Error(`No planes files were found for the car ${carid} when trying to delete it`)
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to delete planes file for car ID ${carid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	return {
+		success: true,
+		response: buildResponse('Deleted car successfully.', 200, normalHeader)
+	}
+}
+
 module.exports = {
     convertBufferToString,
     hash,
@@ -1842,5 +2002,6 @@ module.exports = {
 	fetchAllCars,
 	fetchCurrentSessions,
 	fetchAllUsers,
-	editCarMetadata
+	editCarMetadata,
+	deleteCar
 };

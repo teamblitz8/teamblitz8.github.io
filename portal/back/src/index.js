@@ -1,5 +1,5 @@
 const normalHeader = 'application/json; charset=UTF-8';
-const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata } = require('../helpers.js');
+const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata, deleteCar } = require('../helpers.js');
 
 export default {
 	async fetch(request, env, ctx) {
@@ -687,6 +687,66 @@ export default {
 				const sessionToken = sessionCheck.sessionToken;
 				const deletion = await deleteSessionTokenFromSessionToken(sessionToken, env, url.pathname, request);
 				return deletion.response;
+			}
+
+			else if (url.pathname === '/api/delete-car') {
+				const requestCheck = await checkRequest(url.pathname, request, ['POST']);
+				if (!requestCheck.success) return requestCheck.response;
+
+				const handleIP = await handleIPBan(url.pathname, request, env);
+				if (!handleIP.allow) return handleIP.response;
+
+				const sessionCheck = await checkSession(request, url.pathname, env);
+				if (!sessionCheck.allow) return sessionCheck.response;
+
+				const parseRequest = await parseRequestJSON(url.pathname, request, ['username', 'password']);
+				if (!parseRequest.success) return parseRequest.response;
+				
+				const carid = url.searchParams.get('carid');
+				if (carid === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
+
+				const enteredUsername = parseRequest.json.username;
+				const enteredPassword = parseRequest.json.password;
+				const inputs = [{
+					name: 'username',
+					input: enteredUsername,
+					requirements: {
+						dataType: 'string',
+						minLength: 3,
+						maxLength: 25
+					}
+				}, {
+					name: 'password',
+					input: enteredPassword,
+					requirements: {
+						dataType: 'string',
+						minLength: 3,
+						maxLength: 128
+					}
+				}, {
+					name: 'carid',
+					input: carid,
+					requirements: {
+						dataType: 'string',
+						minLength: 36,
+						maxLength: 36,
+						dbCheck: {
+							statement: 'SELECT * FROM cars WHERE carid = ?',
+							vars: [carid],
+							exclusion: false
+						}
+					}
+				}];
+
+				const inputCheck = await validateInputs(url.pathname, request, inputs, env, true);
+				if (!inputCheck.success) return inputCheck.response;
+
+				const passwordCorrect = await authenticate(enteredUsername, enteredPassword, env, url.pathname, request);
+				if (passwordCorrect.allow) {
+					const deletion = await deleteCar(carid);
+					return deletion.response;
+				}
+				else return passwordCorrect.response;
 			}
 
 			else if (url.pathname === '/api/sessions') {

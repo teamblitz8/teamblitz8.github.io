@@ -77,7 +77,6 @@ export default {
 					}
 				});
 				const parsedResponse = await processResponse(request, url.pathname, response);
-				console.log(parsedResponse);
 				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
 				else if (parsedResponse.score < 0.7) {
 					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));

@@ -13,7 +13,7 @@ const switchMode = (type) => {
         document.querySelectorAll('link[rel="stylesheet"]').forEach(a => {
             const href = new URL(a.href);
             href.searchParams.set('v', Date.now());
-            link.href = href.toString();
+            a.href = href.toString();
         });
         document.querySelector('body').classList.add('dark');
     }
@@ -24,7 +24,7 @@ const switchMode = (type) => {
         document.querySelectorAll('link[rel="stylesheet"]').forEach(a => {
             const href = new URL(a.href);
             href.searchParams.set('v', Date.now());
-            link.href = href.toString();
+            a.href = href.toString();
         });
         document.querySelector('body').classList.add('light');
     }

@@ -76,6 +76,9 @@
                                     <button onclick="showPassword('confirm-password')" type="button" class="reveal"><i class="fa-solid fa-eye"></i></button>
                                 </div>
                             </div>
+                            <div class="question" id="captcha">
+                                <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="RESET-PASSWORD"></div>
+                            </div>
                             <div class="question" id="submit-box">
                                 <input type="submit" id="submit" name="submit">
                             </div>
@@ -193,6 +196,9 @@
                                     <input type="file" id="preview" class="hidden">
                                     <input type="file" id="iso-edit" class="hidden">
                                     <input type="file" id="planes-edit" class="hidden">
+                                    <div class="question" id="captcha">
+                                        <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="UPLOAD-CAR"></div>
+                                    </div>
                                     <div class="question" id="submit-container">
                                         <button type="submit" id="edit-submit">Submit</button>
                                     </div>
@@ -223,6 +229,9 @@
                                             <input type="password" placeholder="Re-enter your password" name="confirm" id="confirm">
                                             <button onclick="showPassword('confirm')" type="button" class="reveal"><i class="fa-solid fa-eye"></i></button>
                                         </div>
+                                    </div>
+                                    <div class="question" id="captcha">
+                                        <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="DELETE-CAR"></div>
                                     </div>
                                     <div id="confirm-buttons">
                                         <button type="submit" id="deletion-submit">Submit</button>

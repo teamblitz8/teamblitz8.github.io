@@ -43,8 +43,10 @@ form.addEventListener('submit', async (e) => {
     const newPassword = document.querySelector('#new-password').value;
     const confirmPassword = document.querySelector('#confirm-password').value;
     const submit = document.querySelector('#submit');
+    const captchaToken = grecaptcha.enterprise.getResponse();
 
     try {
+        if (!captchaToken) throw new Error('Please verify that you are a human.');
         for (let i of [currentPassword, newPassword, confirmPassword]) {
             if (!i || i === '' || i === null) throw new Error('Please fill in all required fields. ');
         }
@@ -71,7 +73,7 @@ form.addEventListener('submit', async (e) => {
         await toggleLoading('Processing..', true);
         const response = await fetch('https://back.teamblitz.workers.dev/api/change-password', {
             method: 'POST',
-            body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword }),
+            body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword, captcha: captchaToken }),
             headers: {
                 'Content-Type': 'application/json'
             },
@@ -462,9 +464,11 @@ editForm.addEventListener('submit', async (e) => {
     const planes = document.querySelector('#planes-edit').files;
     const preview = document.querySelector('#preview').files;
     const submit = document.querySelector('#edit-submit');
-    const carid = document.querySelector('.edit').id.replace('i', '')
+    const carid = document.querySelector('.edit').id.replace('i', '');
+    const captchaToken = grecaptcha.enterprise.getResponse();
 
     try {
+        if (!captchaToken) throw new Error('Please verify that you are a human.');
         for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient]) {
             if (!i || i === '' || i === null) throw new Error('Please ensure all fields are filled in.');
         }
@@ -518,7 +522,8 @@ editForm.addEventListener('submit', async (e) => {
             dragCoefficient: dragCoefficient,
             derivedCar: Number(derivedCar),
             changelog: changelog,
-            addDetails: addDetails
+            addDetails: addDetails,
+            captcha: captchaToken
         };
         let isos;
         let planess;

@@ -95,8 +95,11 @@ form.addEventListener('submit', async (e) => {
     const planes = document.querySelector('#planes').files[0];
     const preview = document.querySelector('#preview').files[0];
     const submit = document.querySelector('#submit');
+    const captchaToken = grecaptcha.enterprise.getResponse();
 
     try {
+        if (!captchaToken) throw new Error('Please verify that you are a human.');
+        
         for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient, carModel, iso, planes, preview]) {
             if (!i || i === '' || i === null) throw new Error('Please fill in all required fields. ');
         }
@@ -142,7 +145,8 @@ form.addEventListener('submit', async (e) => {
                 scrutineerer: scrutineerer.toLowerCase(),
                 derivedCar: Number(derivedCar),
                 changelog: changelog,
-                addDetails: addDetails
+                addDetails: addDetails,
+                captcha: captchaToken
             },
             carModel: carModel,
             iso: iso,

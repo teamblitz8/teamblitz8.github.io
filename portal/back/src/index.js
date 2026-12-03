@@ -215,7 +215,7 @@ export default {
 						if (!ogcar.success) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					}
 
-					const parseRequest = await parseRequestJSON(url.pathname, request, ['carName', 'dateCreated', 'frontalArea', 'dragCoefficient', 'scrutineerer', 'derivedCar', 'changelog', 'addDetails']);
+					const parseRequest = await parseRequestJSON(url.pathname, request, ['carName', 'dateCreated', 'frontalArea', 'dragCoefficient', 'scrutineerer', 'derivedCar', 'changelog', 'addDetails', 'captcha']);
 					if (!parseRequest.success) return parseRequest.response;
 
 					let data = parseRequest.json;
@@ -300,6 +300,29 @@ export default {
 
 					const inputCheck = await validateInputs(url.pathname, request, inputs, env);
 					if (!inputCheck.success) return inputCheck.response;
+
+					const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+						body: JSON.stringify({
+							event: {
+								token: data.captcha,
+								expectedAction: 'UPLOAD-CAR',
+								siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+								userAgent: request.headers.get('User-Agent'),
+								userIpAddress: request.headers.get('cf-connecting-ip')
+							}
+						}),
+						method: 'POST',
+						headers: {
+							'Content-Type': 'application/json; charset=UTF-8'
+						}
+					});
+
+					const parsedResponse = await processResponse(request, url.pathname, response);
+					if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+					else if (parsedResponse.score < 0.7) {
+						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+						return buildResponse('CAPTCHA failed.', 401, normalHeader);
+					}
 
 					if (data.addDetails === '') data.addDetails = null;
 
@@ -750,11 +773,12 @@ export default {
 				const sessionCheck = await checkSession(request, url.pathname, env);
 				if (!sessionCheck.allow) return sessionCheck.response;
 
-				const parseRequest = await parseRequestJSON(url.pathname, request, ['currentPassword', 'newPassword']);
+				const parseRequest = await parseRequestJSON(url.pathname, request, ['currentPassword', 'newPassword', 'captcha']);
 				if (!parseRequest.success) return parseRequest.response;
 
 				const currentPassword = parseRequest.json.currentPassword;
 				const newPassword = parseRequest.json.newPassword;
+				const captchaToken = parseRequest.json.captcha;
 
 				const inputs = [{
 					name: 'currentPassword',
@@ -776,6 +800,29 @@ export default {
 
 				const inputCheck = await validateInputs(url.pathname, request, inputs, env, true);
 				if (!inputCheck.success) return inputCheck.response;
+
+				const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+					body: JSON.stringify({
+						event: {
+							token: captchaToken,
+							expectedAction: 'RESET-PASSWORD',
+							siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+							userAgent: request.headers.get('User-Agent'),
+							userIpAddress: request.headers.get('cf-connecting-ip')
+						}
+					}),
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json; charset=UTF-8'
+					}
+				});
+
+				const parsedResponse = await processResponse(request, url.pathname, response);
+				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+				else if (parsedResponse.score < 0.7) {
+					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+					return buildResponse('CAPTCHA failed.', 401, normalHeader);
+				}
 
 				const userid = sessionCheck.userid;
 				const userData = await fetchUserDataFromUserID(request, url.pathname, env, userid);
@@ -871,7 +918,7 @@ export default {
 				const sessionCheck = await checkSession(request, url.pathname, env);
 				if (!sessionCheck.allow) return sessionCheck.response;
 
-				const parseRequest = await parseRequestJSON(url.pathname, request, ['username', 'password']);
+				const parseRequest = await parseRequestJSON(url.pathname, request, ['username', 'password', 'captcha']);
 				if (!parseRequest.success) return parseRequest.response;
 				
 				const carid = url.searchParams.get('carid');
@@ -879,6 +926,7 @@ export default {
 
 				const enteredUsername = parseRequest.json.username;
 				const enteredPassword = parseRequest.json.password;
+				const captchaToken = parseRequest.captcha;
 				const inputs = [{
 					name: 'username',
 					input: enteredUsername,
@@ -912,6 +960,29 @@ export default {
 
 				const inputCheck = await validateInputs(url.pathname, request, inputs, env, true);
 				if (!inputCheck.success) return inputCheck.response;
+
+				const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+					body: JSON.stringify({
+						event: {
+							token: captchaToken,
+							expectedAction: 'DELETE-CAR',
+							siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+							userAgent: request.headers.get('User-Agent'),
+							userIpAddress: request.headers.get('cf-connecting-ip')
+						}
+					}),
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json; charset=UTF-8'
+					}
+				});
+
+				const parsedResponse = await processResponse(request, url.pathname, response);
+				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+				else if (parsedResponse.score < 0.7) {
+					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+					return buildResponse('CAPTCHA failed.', 401, normalHeader);
+				}
 
 				const passwordCorrect = await authenticate(enteredUsername, enteredPassword, env, url.pathname, request);
 				if (passwordCorrect.allow) {

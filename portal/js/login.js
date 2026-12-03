@@ -8,8 +8,7 @@ form.addEventListener('submit', async (e) => {
     const password = document.querySelector('#password');
     const rememberMe = document.querySelector('#forever').checked;
     const submit = document.querySelector('#submit');
-    const captchaToken = grecaptcha.getResponse();
-    console.log(captchaToken);
+    const captchaToken = grecaptcha.enterprise.getResponse();
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');

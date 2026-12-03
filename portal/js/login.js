@@ -8,8 +8,10 @@ form.addEventListener('submit', async (e) => {
     const password = document.querySelector('#password');
     const rememberMe = document.querySelector('#forever').checked;
     const submit = document.querySelector('#submit');
+    const captchaToken = grecaptcha.getResponse();
 
     try {
+        if (!captchaToken) throw new Error('Please verify that you are a human.');
         if (!username.value || !password.value) throw new Error('You must provide both a username and password.');
         if (username.value.length > 25 || password.value.length > 128 || username.value.length < 3 || password.value.length < 3) throw new Error('Invalid username or password.');
         throw new Error();
@@ -21,7 +23,7 @@ form.addEventListener('submit', async (e) => {
             try {
                 const response = await fetch('https://back.teamblitz.workers.dev/api/auth', {
                     method: 'POST',
-                    body: JSON.stringify({ username: username.value, password: password.value, rememberMe: rememberMe }),
+                    body: JSON.stringify({ username: username.value, password: password.value, rememberMe: rememberMe, captcha: captchaToken }),
                     headers: {
                         'Content-Type': 'application/json'
                     },

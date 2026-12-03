@@ -141,6 +141,12 @@ body div {
     position: relative;
 }
 
+.light #login-box, .light #cookie-notice {
+    background-color: #FFFFFF;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
+}
+
 @media screen and (max-width: 1000px) {
     #login-box {
         width: 90%;

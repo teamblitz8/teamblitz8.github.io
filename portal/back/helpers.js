@@ -2227,6 +2227,60 @@ const checkPerms = async (userid, request, pathname, env) => {
 	}
 }
 
+/**
+ * Processes a HTTP response by parsing the JSON of a request body.
+ * @param {Request} request The Request object associated with it.
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Response} response The Response object sent back by the host.
+ * @returns {boolean | Object} Either `false` if the operation failed or a JavaScript object with all fields from the request body.
+ */
+const processResponse = async (request, pathname, response) => {
+	let text;
+	let value;
+
+	try {
+        if (response.headers.get('Content-Type') === null) throw new Error('Content-Type header is null');
+        if (!response.headers.get('Content-Type').startsWith('application/json')) throw new Error('Content-Type header does not start with application/json');
+        if (Number(response.headers.get('Content-Length')) > 25000000) throw new Error('Content-Length header exceeds 25MB');
+        text = await response.json();
+        if (text === null) throw new Error('No JSON found after parsing');
+        if (typeof text !== 'object') throw new Error('Response body is not a JavaScript Object');
+        if (Array.isArray(text)) throw new Error('Response body is an array');
+        for (let i of requiredFields) if (!Object.hasOwn(text, i)) throw new Error(`Response body does not have required property ${i}`);
+        Object.keys(text).forEach(property => {
+            if (!requiredFields.includes(property)) delete text[property];
+            if (text[property] === null && property !== 'derived_carid' && property !== 'additional_notes') throw new Error(`Response body returned null for property ${property}`);
+            if (typeof text[property] === 'number') {
+                if (text[property] > 1000000 || text[property] < 0) throw new Error('Response body has a numerical property that is either negative or exceeds 1 million');
+            }
+            else if (typeof text[property] === 'string') {
+                if (text[property].length > 10000 || text[property].length === 0) throw new Error('Response body has a string property that exceeds 10000 characters or is an empty string.');
+            }
+            else if (Array.isArray(text[property])) {
+                if (text[property].length > 100) throw new Error('Response body has an array property that exceeds 100 elements in length.');
+                else {
+                    for (let i of text[property]) {
+                        if (typeof i === 'number') {
+                            if (i > 1000000) throw new Error('Response body has an array property made up of numbers which exceed 1 million');
+                        }
+                        else if (typeof i === 'string') {
+                            if (i.length > 10000 || i.length === 0) throw new Error('Response body has an array property made up of strings which exceed 10000 characters or are empty strings.');
+                        }
+                        else if (Array.isArray(i)) throw new Error('Response body contains nested arrays.');
+                    }
+                }
+            }
+        });
+		value = text;
+    }
+    catch (error) {
+		log('error', pathname, request, error.message, 'No stack available');
+        return false;
+    };
+
+    return value;
+}
+
 module.exports = {
     convertBufferToString,
     hash,
@@ -2271,5 +2325,6 @@ module.exports = {
 	pullWheelMetaDataWithIterationNumber,
 	uploadWheelMetadata,
 	pullWheelMetaDataWithWheelID,
-	editWheelMetadata
+	editWheelMetadata,
+	processResponse
 };

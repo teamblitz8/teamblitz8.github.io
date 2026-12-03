@@ -26,6 +26,9 @@ const fetchProfile = async (username) => {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+    const theme = localStorage.getItem('theme') || 'dark';
+    document.querySelector('head').innerHTML += `<link rel="stylesheet" href="./css/${theme}-mode.css">`;
+    document.querySelector('body').classList.add(theme);
     if (window.location.href.startsWith('https://teamblitz.pages.dev/portal/login') || window.location.href.startsWith('http://127.0.0.1:3000/portal/login')) return;
     try {
         const response = await fetch('https://back.teamblitz.workers.dev/api/account', {

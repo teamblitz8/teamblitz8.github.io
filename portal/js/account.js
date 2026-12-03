@@ -6,8 +6,18 @@ const switchActive = (newButton, parentDOM) => {
 }
 
 const switchMode = (type) => {
-    if (type === 'dark') switchActive(document.querySelector('#dark-mode'), document.querySelector('#slider'));
-    else if (type === 'light') switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
+    if (type === 'dark') {
+        switchActive(document.querySelector('#dark-mode'), document.querySelector('#slider'));
+        localStorage.setItem('theme', 'dark');
+        document.querySelector('head').innerHTML.replace('<link rel="stylesheet" href="./css/light-mode.css">', '<link rel="stylesheet" href="./css/dark-mode.css">');
+        document.querySelector('body').classList.add('dark');
+    }
+    else if (type === 'light') {
+        switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
+        localStorage.setItem('theme', 'light');
+        document.querySelector('head').innerHTML.replace('<link rel="stylesheet" href="./css/dark-mode.css">', '<link rel="stylesheet" href="./css/light-mode.css">');
+        document.querySelector('body').classList.add('light');
+    }
 
     document.querySelector('#dark-mode').classList.toggle('picked');
     document.querySelector('#light-mode').classList.toggle('picked');

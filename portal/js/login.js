@@ -43,7 +43,7 @@ form.addEventListener('submit', async (e) => {
             }
             catch (error) {
                 console.error(error);
-                showError(error, false, false, undefined, undefined, false, '#main-error');
+                showError(error.message, false, false, undefined, undefined, false, '#main-error');
                 submit.disabled = false;
             }
         }

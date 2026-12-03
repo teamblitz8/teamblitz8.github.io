@@ -9,13 +9,23 @@ const switchMode = (type) => {
     if (type === 'dark') {
         switchActive(document.querySelector('#dark-mode'), document.querySelector('#slider'));
         localStorage.setItem('theme', 'dark');
-        document.querySelector('head').innerHTML.replace('<link rel="stylesheet" href="./css/light-mode.css">', '<link rel="stylesheet" href="./css/dark-mode.css">');
+        document.querySelector('head').innerHTML.replace('<link rel="stylesheet" href="./css/light-mode.css', '<link rel="stylesheet" href="./css/dark-mode.css');
+        document.querySelectorAll('link[rel="stylesheet"]').forEach(a => {
+            const href = new URL(a.href);
+            href.searchParams.set('v', Date.now());
+            link.href = href.toString();
+        });
         document.querySelector('body').classList.add('dark');
     }
     else if (type === 'light') {
         switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
         localStorage.setItem('theme', 'light');
-        document.querySelector('head').innerHTML.replace('<link rel="stylesheet" href="./css/dark-mode.css">', '<link rel="stylesheet" href="./css/light-mode.css">');
+        document.querySelector('head').innerHTML.replace('<link rel="stylesheet" href="./css/dark-mode.css', '<link rel="stylesheet" href="./css/light-mode.css');
+        document.querySelectorAll('link[rel="stylesheet"]').forEach(a => {
+            const href = new URL(a.href);
+            href.searchParams.set('v', Date.now());
+            link.href = href.toString();
+        });
         document.querySelector('body').classList.add('light');
     }
 
@@ -210,7 +220,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
     switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
-    switchActive(document.querySelector('#slider').querySelector('button'), document.querySelector('#slider'));
+    
+    const theme = localStorage.getItem('theme');
+    switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
 });
 
 const showAuth = () => {

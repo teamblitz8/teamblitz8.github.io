@@ -2246,9 +2246,7 @@ const processResponse = async (request, pathname, response) => {
         if (text === null) throw new Error('No JSON found after parsing');
         if (typeof text !== 'object') throw new Error('Response body is not a JavaScript Object');
         if (Array.isArray(text)) throw new Error('Response body is an array');
-        for (let i of requiredFields) if (!Object.hasOwn(text, i)) throw new Error(`Response body does not have required property ${i}`);
         Object.keys(text).forEach(property => {
-            if (!requiredFields.includes(property)) delete text[property];
             if (text[property] === null && property !== 'derived_carid' && property !== 'additional_notes') throw new Error(`Response body returned null for property ${property}`);
             if (typeof text[property] === 'number') {
                 if (text[property] > 1000000 || text[property] < 0) throw new Error('Response body has a numerical property that is either negative or exceeds 1 million');

@@ -9,6 +9,7 @@ form.addEventListener('submit', async (e) => {
     const rememberMe = document.querySelector('#forever').checked;
     const submit = document.querySelector('#submit');
     const captchaToken = grecaptcha.getResponse();
+    console.log(captchaToken);
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');

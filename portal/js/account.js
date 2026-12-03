@@ -6,27 +6,20 @@ const switchActive = (newButton, parentDOM) => {
 }
 
 const switchMode = (type) => {
+    const themesheet = document.querySelector('#themesheet');
     if (type === 'dark') {
         switchActive(document.querySelector('#dark-mode'), document.querySelector('#slider'));
         localStorage.setItem('theme', 'dark');
-        document.querySelector('head').innerHTML.replace('<link rel="stylesheet" href="./css/light-mode.css', '<link rel="stylesheet" href="./css/dark-mode.css');
-        document.querySelectorAll('link[rel="stylesheet"]').forEach(a => {
-            const href = new URL(a.href);
-            href.searchParams.set('v', Date.now());
-            a.href = href.toString();
-        });
+        themesheet.href = './css/dark-mode.css';
         document.querySelector('body').classList.add('dark');
+        document.querySelector('body').classList.remove('light');
     }
     else if (type === 'light') {
         switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
         localStorage.setItem('theme', 'light');
-        document.querySelector('head').innerHTML.replace('<link rel="stylesheet" href="./css/dark-mode.css', '<link rel="stylesheet" href="./css/light-mode.css');
-        document.querySelectorAll('link[rel="stylesheet"]').forEach(a => {
-            const href = new URL(a.href);
-            href.searchParams.set('v', Date.now());
-            a.href = href.toString();
-        });
+        themesheet.href = './css/light-mode.css';
         document.querySelector('body').classList.add('light');
+        document.querySelector('body').classList.remove('dark');
     }
 
     document.querySelector('#dark-mode').classList.toggle('picked');

@@ -16,9 +16,9 @@ model-viewer {
     background: linear-gradient(
         135deg,
         #1f2121 0%,
-        #b46900 25%,
-        #8a6d00 50%,
-        #b46900 75%,
+        #f8ac29 25%,
+        #f5d53d 50%,
+        #f8ac29 75%,
         #1f2121 100%
     );
     border-radius: 5vh;

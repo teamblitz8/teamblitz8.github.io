@@ -417,7 +417,7 @@ const viewMore = async (iterationNumber) => {
         }
         else if (data.preview.contentType === 'image/png') {
             container.querySelector('#model').src = data.preview.data;
-            container.querySelector('model-viewer').style.display = none;
+            container.querySelector('model-viewer').style.display = 'none';
             container.querySelector('#model').style.display = 'block';
         }
         container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
@@ -426,7 +426,7 @@ const viewMore = async (iterationNumber) => {
 
         let legal = '';
         if (data.legal === 1) legal = 'Legal';
-        else if (data.legal = 0) legal = 'Illegal';
+        else if (data.legal === 0) legal = 'Illegal';
 
         container.querySelector('#legality').innerText = legal;
 
@@ -686,11 +686,13 @@ const fetchSelects = async () => {
 
 const deleteForm = document.querySelector('#authentication');
 
-deleteForm.addEventListener('submit', async () => {
+deleteForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
     const password = document.getElementById('password');
     const confirm = document.getElementById('confirm');
     const submit = document.querySelector('#deletion-submit');
     const carid = deleteForm.parentElement.id.replace('b', '');
+    const captchaToken = grecaptcha.enterprise.getResponse();
 
     try {
         if (!confirm.value || !password.value) throw new Error('You must fill in all fields.');
@@ -710,7 +712,7 @@ deleteForm.addEventListener('submit', async () => {
                 url.search = new URLSearchParams({ carid: carid })
                 const response = await fetch(url, {
                     method: 'POST',
-                    body: JSON.stringify({ username: username, password: password }),
+                    body: JSON.stringify({ username: username, password: password.value, captcha: captchaToken }),
                     credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'

@@ -747,7 +747,7 @@ export default {
 						}
 					}, {
 						name: 'date_created',
-						input: data['date_created'],
+						input: new Date(data['date_created']),
 						requirements: {
 							dataType: 'date',
 							minValue: new Date('2026-10-01'),
@@ -785,7 +785,7 @@ export default {
 
 					if (type === 'new') {
 						const wheelid = crypto.randomUUID();
-						const wheelArray = [wheelid, data['wheel_name'], userid, data['factor_of_safety'], data['moment_of_inertia'], maxIteration + 1, data.features, data['additional_notes']];
+						const wheelArray = [wheelid, data['wheel_name'], userid, data['factor_of_safety'], data['moment_of_inertia'], maxIteration.response + 1, data.features, data['additional_notes'], data['date_created']];
 						const finalUpload = await uploadWheelMetadata(request, url.pathname, env, wheelArray);
 						return finalUpload.response;
 					}
@@ -794,7 +794,7 @@ export default {
 						if (!wheelDetails.success) return wheelDetails.response;
 						
 						if (wheelDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
-						const wheelArray = [wheelDetails.data.wheelid, data['wheel_name'], userid, data['factor_of_safety'], data['moment_of_inertia'], data.iteration, data.features, data['additional_notes']];
+						const wheelArray = [wheelDetails.data.wheelid, data['wheel_name'], userid, data['factor_of_safety'], data['moment_of_inertia'], wheelDetails.iteration, data.features, data['additional_notes'], data['date_created']];
 						const finalUpload = await editWheelMetadata(request, url.pathname, env, wheelArray);
 						return finalUpload.response;
 					}
@@ -954,7 +954,7 @@ export default {
 							minLength: 36,
 							maxLength: 36,
 							dbCheck: {
-								statement: 'SELECT * FROM cars WHERE wheelid = ?',
+								statement: 'SELECT * FROM wheels WHERE wheelid = ?',
 								vars: [wheelid],
 							}
 						}
@@ -1045,7 +1045,7 @@ export default {
 							maxLength: 36,
 							dbCheck: {
 								statement: 'SELECT * FROM wheels WHERE wheelid = ?',
-								vars: [carid],
+								vars: [wheelid],
 							}
 						}
 					}, {
@@ -1251,7 +1251,7 @@ export default {
 
 				const enteredUsername = parseRequest.json.username;
 				const enteredPassword = parseRequest.json.password;
-				const captchaToken = parseRequest.captcha;
+				const captchaToken = parseRequest.json.captcha;
 				const inputs = [{
 					name: 'username',
 					input: enteredUsername,
@@ -1339,7 +1339,7 @@ export default {
 
 				const enteredUsername = parseRequest.json.username;
 				const enteredPassword = parseRequest.json.password;
-				const captchaToken = parseRequest.captcha;
+				const captchaToken = parseRequest.json.captcha;
 				const inputs = [{
 					name: 'username',
 					input: enteredUsername,
@@ -1365,7 +1365,7 @@ export default {
 						maxLength: 36,
 						dbCheck: {
 							statement: 'SELECT * FROM wheels WHERE wheelid = ?',
-							vars: [carid],
+							vars: [wheelid],
 							exclusion: false
 						}
 					}
@@ -1399,7 +1399,7 @@ export default {
 
 				const passwordCorrect = await authenticate(enteredUsername, enteredPassword, env, url.pathname, request);
 				if (passwordCorrect.allow) {
-					const wheelDetails = await pullWheelMetaDataWithWheelID(carid, env, url.pathname, request, false);
+					const wheelDetails = await pullWheelMetaDataWithWheelID(wheelid, env, url.pathname, request, false);
 					if (!wheelDetails.success) return wheelDetails.response;
 					
 					if (wheelDetails.data.creatorUsername !== enteredUsername) return buildResponse('There was an unexpected error.', 403, normalHeader);

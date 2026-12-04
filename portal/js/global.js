@@ -491,11 +491,11 @@ const processFullCar = async (iterationNumber) => {
 const loadMore = async (type) => {
     const button = document.querySelector('#loadMore');
 
-    if (type === 'car') {
+    if (type === 'cars') {
         button.querySelector('#car-button').innerHTML = 'Fetching car..';
         await processFullCar(nextIteration);
     }
-    else if (type === 'wheel') {
+    else if (type === 'wheels') {
         button.querySelector('#wheel-button').innerHTML = 'Fetching wheel..';
         await processFullWheel(nextWheelIteration);
     }

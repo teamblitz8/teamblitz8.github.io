@@ -1393,7 +1393,7 @@ const pullWheelMetaDataWithIterationNumber = async (iterationNumber, env, pathna
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
- * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string, legal: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
+ * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string, date_created: ISODateString } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
  */
 const pullWheelMetaDataWithWheelID = async (wheelid, env, pathname, request) => {
 	let data;
@@ -1402,7 +1402,7 @@ const pullWheelMetaDataWithWheelID = async (wheelid, env, pathname, request) => 
 
 	try {
 		const wheelStatement = 'SELECT * FROM wheels WHERE wheelid = ?';
-		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes', 'legal'];
+		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes', 'date_created'];
 		try {
 			const query = env.blitz.prepare(wheelStatement).bind(wheelid);
 			data = await query.first();
@@ -1563,7 +1563,7 @@ const uploadCarMetadata = async (request, pathname, env, carArray) => {
  * @returns { success: boolean, response: Response } Whether the upload was successful and the appropriate Response for it.
  */
 const uploadWheelMetadata = async (request, pathname, env, wheelArray) => {
-	const statement = 'INSERT INTO wheels (wheelid, wheel_name, creatorid, factor_of_safety, moment_of_inertia, iteration, features, additional_notes, date_created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+	const statement = 'INSERT INTO wheels (wheelid, wheel_name, creatorid, factor_of_safety, moment_of_inertia, iteration, features, additional_notes, date_created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
 	const iterationUpdateStatement = 'UPDATE users SET wheel_iterations = wheel_iterations + 1 WHERE userid = ?';
 
 	try {
@@ -1579,7 +1579,7 @@ const uploadWheelMetadata = async (request, pathname, env, wheelArray) => {
 	}
 
 	try {
-		const query = env.blitz.prepare(iterationUpdateStatement).bind(wheelArray[0]);
+		const query = env.blitz.prepare(iterationUpdateStatement).bind(wheelArray[2]);
 		await query.run();
 	}
 	catch (error) {
@@ -1592,7 +1592,7 @@ const uploadWheelMetadata = async (request, pathname, env, wheelArray) => {
 
 	return {
 		success: true,
-		response: buildResponse('Upload successful.', 200, normalHeader, { wheelid: wheelArray[2] })
+		response: buildResponse('Upload successful.', 200, normalHeader, { wheelid: wheelArray[0] })
 	}
 }
 
@@ -1679,7 +1679,7 @@ const editWheelMetadata = async (request, pathname, env, wheelArray) => {
 
 	return {
 		success: true,
-		response: buildResponse('Edit successful.', 200, normalHeader, { carid: wheelArray[2] })
+		response: buildResponse('Edit successful.', 200, normalHeader, { wheelid: wheelArray[0] })
 	}
 }
 
@@ -2253,7 +2253,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
 	}
 
 	try {
-		const deletion = env.blitzr2.delete(f3dKey);
+		const deletion = await env.blitzr2.delete(f3dKey);
 		if (!deletion) throw new Error(`No Fusion files were found for the car ${carid} when trying to delete it`)
 	}
 	catch (error) {
@@ -2265,7 +2265,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
 	}
 
 	try {
-		const deletion = env.blitzr2.delete(previewKey);
+		const deletion = await env.blitzr2.delete(previewKey);
 		if (!deletion) throw new Error(`No preview files were found for the car ${carid} when trying to delete it`)
 	}
 	catch (error) {
@@ -2277,7 +2277,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
 	}
 
 	try {
-		const deletion = env.blitzr2.delete(`assets/iso/${carid}`);
+		const deletion = await env.blitzr2.delete(`assets/iso/${carid}`);
 		if (!deletion) throw new Error(`No iso files were found for the car ${carid} when trying to delete it`)
 	}
 	catch (error) {
@@ -2289,7 +2289,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
 	}
 
 	try {
-		const deletion = env.blitzr2.delete(`assets/planes/${carid}`);
+		const deletion = await env.blitzr2.delete(`assets/planes/${carid}`);
 		if (!deletion) throw new Error(`No planes files were found for the car ${carid} when trying to delete it`)
 	}
 	catch (error) {
@@ -2386,7 +2386,7 @@ const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => 
 	}
 
 	try {
-		const deletion = env.blitzr2.delete(previewKey);
+		const deletion = await env.blitzr2.delete(previewKey);
 		if (!deletion) throw new Error(`No preview files were found for the wheel ${wheelid} when trying to delete it`)
 	}
 	catch (error) {
@@ -2397,8 +2397,35 @@ const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => 
 		}
 	}
 
+	let f3dKey;
+
 	try {
-		const deletion = env.blitzr2.delete(`assets/fea/${wheelid}`);
+		const fetch = await env.blitzr2.list({ prefix: `assets/f3d/${wheelid}` });
+		if (fetch.objects.length === 0) throw new Error(`No fusion files were found for the wheel ${wheelid}`);
+		previewKey = fetch.objects[0].key;
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to fetch list of fusion files for wheel ID ${wheelid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const deletion = await env.blitzr2.delete(f3dKey);
+		if (!deletion) throw new Error(`No f3d files were found for the wheel ${wheelid} when trying to delete it`)
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to delete fusion file for wheel ID ${wheelid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const deletion = await env.blitzr2.delete(`assets/fea/${wheelid}.png`);
 		if (!deletion) throw new Error(`No FEA files were found for the wheel ${wheelid} when trying to delete it`)
 	}
 	catch (error) {

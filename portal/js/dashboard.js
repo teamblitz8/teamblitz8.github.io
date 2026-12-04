@@ -212,18 +212,20 @@ form.addEventListener('submit', async (e) => {
     }
 });
 
-document.querySelector('input[name="designType"]').addEventListener('change', () => {
-    if (locked) return;
-    if (document.querySelector('input[name="designType"]').checked) {
-        if (document.querySelector('input[name="designType"]').value === 'wheel') {
-            document.querySelector('#car-info').style.display = 'none';
-            document.querySelector('#wheel-info').style.display = 'block';
+document.querySelectorAll('input[name="designType"]').forEach(a => {
+    a.addEventListener('change', () => {
+        if (locked) return;
+        if (document.querySelector('input[name="designType"]:checked')) {
+            if (document.querySelector('input[name="designType"]:checked').value === 'wheel') {
+                document.querySelector('#car-info').style.display = 'none';
+                document.querySelector('#wheel-info').style.display = 'block';
+            }
+            else if (document.querySelector('input[name="designType"]:checked').value === 'car') {
+                document.querySelector('#car-info').style.display = 'block';
+                document.querySelector('#wheel-info').style.display = 'none';
+            }
         }
-        else if (document.querySelector('input[name="designType"]').value === 'car') {
-            document.querySelector('#car-info').style.display = 'block';
-            document.querySelector('#wheel-info').style.display = 'none';
-        }
-    }
+    });
 });
 
 const wheelForm = document.querySelector('#wheel-info');

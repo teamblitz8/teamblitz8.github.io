@@ -1,3 +1,5 @@
+// replace tbc
+
 const swap = (type, arg, dom) => {
     document.querySelector(`#${type}`).querySelector(`.enabled`).classList.remove('enabled');
     dom.classList.add('enabled');
@@ -211,7 +213,7 @@ const viewMore = async (iterationNumber) => {
         }
         else if (data.preview.contentType === 'image/png') {
             container.querySelector('#model').src = data.preview.data;
-            container.querySelector('model-viewer').style.display = none;
+            container.querySelector('model-viewer').style.display = 'none';
             container.querySelector('#model').style.display = 'block';
         }
         container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
@@ -225,7 +227,7 @@ const viewMore = async (iterationNumber) => {
 
         let legal = '';
         if (data.legal === 1) legal = 'Legal';
-        else if (data.legal = 0) legal = 'Illegal';
+        else if (data.legal === 0) legal = 'Illegal';
 
         container.querySelector('#legality').innerText = legal;
 

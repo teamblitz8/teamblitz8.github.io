@@ -58,7 +58,7 @@
     display: none;
     width: 100%;
     margin: 0 auto;
-    grid-template-columns: repeat(9, auto);
+    grid-template-columns: repeat(10, auto);
     padding: 0.5em 1.5em;
     border-radius: 1em;
 }
@@ -277,7 +277,7 @@ model-viewer {
         border-radius: 4em;
         width: 90%;
         overflow-x: auto;
-        grid-template-columns: repeat(9, max-content);
+        grid-template-columns: repeat(10, max-content);
         align-items: center;
         margin: 0 auto;
     }

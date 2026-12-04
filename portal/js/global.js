@@ -488,14 +488,23 @@ const processFullCar = async (iterationNumber) => {
     }
 }
 
-const loadMore = async () => {
+const loadMore = async (type) => {
     const button = document.querySelector('#loadMore');
 
-    button.querySelector('button').innerHTML = 'Fetching car..';
-    await processFullCar(nextIteration);
+    if (type === 'car') {
+        button.querySelector('#car-button').innerHTML = 'Fetching car..';
+        await processFullCar(nextIteration);
+    }
+    else if (type === 'wheel') {
+        button.querySelector('#wheel-button').innerHTML = 'Fetching wheel..';
+        await processFullWheel(nextWheelIteration);
+    }
 
-    if (nextIteration === 0) button.style.display = 'none';
-    else button.style.display = 'flex';
+    if (nextIteration === 0) button.querySelector('#car-button').style.display = 'none';
+    else button.querySelector('#car-button').style.display = 'flex';
+
+    if (nextWheelIteration === 0) button.querySelector('#wheel-button').style.display = 'none';
+    else button.querySelector('#wheel-button').style.display = 'flex';
 };
 
 const toggleFullScreen = () => {

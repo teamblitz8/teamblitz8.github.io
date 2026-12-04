@@ -62,19 +62,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview })) {
         if (value.files.length !== 0) {
+            console.log("File uploaded");
             document.getElementById(`${key}-button`).innerText = `File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
             if (key !== 'preview' && key !== 'carModel') {
+                console.log("Not preview or car model");
                 document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                 document.querySelector(`#${key}-preview-png`).style.display = 'block';
             }
             else if (key === 'preview') {
+                console.log("A preview file");
                 const extension = value.files[0].name.split('.')[1];
                 if (extension === 'png') {
+                    console.log("PNG");
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                     document.querySelector('#preview-preview-png').style.display = 'block';
                     document.querySelector('#preview-preview-glb').style.display = 'none';
                 }
                 else if (extension === 'glb') {
+                    console.log("GLB");
                     document.querySelector(`#${key}-preview-glb`).src = URL.createObjectURL(value.files[0]);
                     document.querySelector('#preview-preview-glb').style.display = 'block';
                     document.querySelector('#preview-preview-png').style.display = 'none';

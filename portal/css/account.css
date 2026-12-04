@@ -499,10 +499,6 @@ input[type="radio"] {
     display: none;
 }
 
-#preview-preview-glb {
-    display: none;
-}
-
 form div:first-of-type {
     margin-top: 0.5em !important;
 }
@@ -520,7 +516,7 @@ form div:first-of-type {
 }
 
 .popup img.img-preview {
-    width: 50%;
+    width: 67%;
 }
 
 .empty {

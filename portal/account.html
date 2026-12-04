@@ -193,15 +193,15 @@
                                     <img class="img-preview" id="preview-preview-png">
                                     <model-viewer id="preview-preview-glb" camera-controls></model-viewer>
                                     <br>
-                                    <button type="button" onclick="document.getElementById('iso').click()" id="iso-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload iso surfaces screenshot (.png)</button>
+                                    <button type="button" onclick="document.getElementById('iso-edit').click()" id="iso-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload iso surfaces screenshot (.png)</button>
                                     <img class="img-preview" id="iso-preview-png">
                                     <br>
-                                    <button type="button" onclick="document.getElementById('planes').click()" id="planes-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)</button>
+                                    <button type="button" onclick="document.getElementById('planes-edit').click()" id="planes-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)</button>
                                     <img class="img-preview" id="planes-preview-png">
-                                    <input type="file" id="f3d" class="hidden">
-                                    <input type="file" id="preview" class="hidden">
-                                    <input type="file" id="iso-edit" class="hidden">
-                                    <input type="file" id="planes-edit" class="hidden">
+                                    <input type="file" id="f3d" class="hidden" accept=".f3d,.f3z" name="car-model">
+                                    <input type="file" id="preview" class="hidden" name="preview" accept="image/png,.glb,model/gltf-binary">
+                                    <input type="file" id="iso-edit" class="hidden" accept="image/png" name="iso">
+                                    <input type="file" id="planes-edit" class="hidden" accept="image/png" name="planes">
                                     <div class="question" id="captcha">
                                         <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="UPLOAD-CAR"></div>
                                     </div>

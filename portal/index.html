@@ -115,10 +115,12 @@
                                     <div class="upload-file">
                                         <button type="button" id="iso-button" onclick="document.getElementById('iso').click()"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload iso surfaces screenshot (.png)</button>
                                         <input type="file" id="iso" name="iso" style="display: none;" accept="image/png">
+                                        <img class="img-preview" id="iso-preview-png">
                                     </div>
                                     <div class="upload-file">
                                         <button type="button" id="planes-button" onclick="document.getElementById('planes').click()"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload planes screenshot (.png)</button>
                                         <input type="file" id="planes" name="planes" style="display: none;" accept="image/png">
+                                        <img class="img-preview" id="planes-preview-png">
                                     </div>
                                 </div>
                             </div>
@@ -134,6 +136,8 @@
                                         <div class="upload-file">
                                             <button type="button" id="preview-button" onclick="document.getElementById('preview').click()"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload car preview (.png/.glb)</button>
                                             <input type="file" id="preview" name="preview" style="display: none;" accept="image/png,.glb,model/gltf-binary">
+                                            <img class="img-preview" id="preview-preview-png">
+                                            <model-viewer id="preview-preview-glb" camera-controls></model-viewer>
                                         </div>
                                     </div>
                                 </div>

@@ -251,6 +251,10 @@ label {
     margin: 0.5em;
 }
 
+.popup img.img-preview {
+    width: 67%;
+}
+
 .light #X {
     color: #8a6d00;
 }

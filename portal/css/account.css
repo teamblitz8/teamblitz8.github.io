@@ -286,6 +286,11 @@
     width: 60vw;
 }
 
+.light .popup-container {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
+}
+
 .popup {
     overflow: auto;
     background-color: #1f2121;
@@ -515,8 +520,8 @@ form div:first-of-type {
     margin-bottom: 0.5em;
 }
 
-.popup img.img-preview {
-    width: 67%;
+.img-preview {
+    display: none;
 }
 
 .empty {

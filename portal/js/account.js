@@ -240,14 +240,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                 document.getElementById(`${key}-button`).innerText = `File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
                 if (key !== 'preview' && key !== 'carModel') {
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
+                    document.querySelector(`#${key}-preview-png`).style.display = 'block';
                 }
                 else if (key === 'preview') {
                     const extension = value.files[0].name.split('.')[1];
                     if (extension === 'png') {
                         document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector('#preview-preview-png').style.display = 'block';
+                        document.querySelector('#preview-preview-glb').style.display = 'none';
                     }
                     else if (extension === 'glb') {
                         document.querySelector(`#${key}-preview-glb`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector('#preview-preview-glb').style.display = 'block';
+                        document.querySelector('#preview-preview-png').style.display = 'none';
                     }
                 }
             }
@@ -258,15 +263,18 @@ document.addEventListener('DOMContentLoaded', async () => {
                 else if (key === 'preview') {
                     document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)';
                     document.querySelector('#preview-preview-png').src = '';
-                    document.querySelector('#preview-preview-glb').src = '';
+                    document.querySelector('#preview-preview-glb').style.display = 'none';
+                    document.querySelector('#preview-preview-png').style.display = 'none';
                 }
                 else if (key === 'iso') {
                     document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload iso surfaces screenshot (.png)';
                     document.querySelector('#iso-preview-png').src = '';
+                    document.querySelector('#iso-preview-png').style.display = 'none';
                 }
                 else if (key === 'planes') {
                     document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)';
                     document.querySelector('#planes-preview-png').src = '';
+                    document.querySelector('#planes-preview-png').style.display = 'none';
                 }
             }
         })

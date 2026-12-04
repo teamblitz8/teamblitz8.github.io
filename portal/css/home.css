@@ -251,8 +251,8 @@ label {
     margin: 0.5em;
 }
 
-.popup img.img-preview {
-    width: 67%;
+.img-preview {
+    display: none;
 }
 
 .light #X {

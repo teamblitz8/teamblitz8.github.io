@@ -13,13 +13,18 @@ body h1 {
 }
 
 .car {
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    border: 1px #E5E7EB solid;
+    border: 1px solid #f8ac29;
+    box-shadow: 0px 4px 20px rgba(248, 172, 41, 0.2);
     border-radius: 2em;
     padding: 2em;
     display: flex;
     justify-content: space-between;
     margin: 1.5em 0;
+}
+
+.light .car {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
 }
 
 .details {
@@ -118,16 +123,18 @@ body h1 {
     height: 80%;
     overflow: hidden;
     border-radius: 2em;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    border: 1px #E5E7EB solid;
     box-sizing: border-box;
     background-color: #1f2121;
+    border: 1px solid #f8ac29;
+    box-shadow: 0px 4px 20px rgba(248, 172, 41, 0.2);
     opacity: 1;
     padding: 0;
 }
 
 .light #popup-container {
     background-color: #F0F0F0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
 }
 
 .popup {
@@ -233,6 +240,7 @@ label {
     margin: 1.5em 0;
     display: none;
     justify-content: center;
+    gap: 1.5em;
 }
 
 .popup-open {

@@ -548,7 +548,7 @@ const getWheelData = async (type, iterationNumber) => {
         }
         else {
             let data;
-            if (type === 'metadata') data = await parseJSON(response, ['wheel_name', 'creatorid', 'factor_of_safety', 'moment_of_inertia', 'features', 'additional_notes', 'creatorName', 'creatorUsername']);
+            if (type === 'metadata') data = await parseJSON(response, ['wheel_name', 'creatorid', 'factor_of_safety', 'moment_of_inertia', 'features', 'additional_notes', 'creatorName', 'creatorUsername', 'iteration', 'date_created']);
             else if (['fea', 'previews', 'f3d'].includes(type)) data = await parseBlob(response);
 
             if (!data) {

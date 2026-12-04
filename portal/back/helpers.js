@@ -1328,7 +1328,7 @@ const pullCarMetaDataWithCarID = async (carid, env, pathname, request, findDeriv
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
- * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string, legal: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
+ * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string, date_created: ISODateString } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
  */
 const pullWheelMetaDataWithIterationNumber = async (iterationNumber, env, pathname, request) => {
 	let data;
@@ -1337,7 +1337,7 @@ const pullWheelMetaDataWithIterationNumber = async (iterationNumber, env, pathna
 
 	try {
 		const wheelStatement = 'SELECT * FROM wheels WHERE iteration = ?';
-		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes', 'legal'];
+		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes', 'date_created'];
 		try {
 			const query = env.blitz.prepare(wheelStatement).bind(iterationNumber);
 			data = await query.first();
@@ -1551,7 +1551,7 @@ const uploadCarMetadata = async (request, pathname, env, carArray) => {
 
 /**
  * An Array with every metadata field required each corresponding to the wheel.
- * @typedef {[wheelid: string, wheel_name: string, creatorid: string, factor_of_safety: string, moment_of_inertia: string, iteration: number, features: string, additional_notes: string]} wheelArray
+ * @typedef {[wheelid: string, wheel_name: string, creatorid: string, factor_of_safety: string, moment_of_inertia: string, iteration: number, features: string, additional_notes: string, date_created: ISODateString]} wheelArray
  */
 
 /**
@@ -1563,7 +1563,7 @@ const uploadCarMetadata = async (request, pathname, env, carArray) => {
  * @returns { success: boolean, response: Response } Whether the upload was successful and the appropriate Response for it.
  */
 const uploadWheelMetadata = async (request, pathname, env, wheelArray) => {
-	const statement = 'INSERT INTO wheels (wheelid, wheel_name, creatorid, factor_of_safety, moment_of_inertia, iteration, features, additional_notes, legal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+	const statement = 'INSERT INTO wheels (wheelid, wheel_name, creatorid, factor_of_safety, moment_of_inertia, iteration, features, additional_notes, date_created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
 	const iterationUpdateStatement = 'UPDATE users SET wheel_iterations = wheel_iterations + 1 WHERE userid = ?';
 
 	try {
@@ -1580,18 +1580,6 @@ const uploadWheelMetadata = async (request, pathname, env, wheelArray) => {
 
 	try {
 		const query = env.blitz.prepare(iterationUpdateStatement).bind(wheelArray[0]);
-		await query.run();
-	}
-	catch (error) {
-		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
-		return {
-			success: false,
-			response: buildResponse('There was an unexpected error.', 500, normalHeader)
-		}
-	}
-
-	try {
-		const query = env.blitz.prepare(scrutineerUpdateStatement).bind(wheelArray[1]);
 		await query.run();
 	}
 	catch (error) {
@@ -1675,7 +1663,7 @@ const editCarMetadata = async (request, pathname, env, carArray, originalCar) =>
  * @returns { success: boolean, response: Response } Whether the edit was successful and the appropriate Response for it.
  */
 const editWheelMetadata = async (request, pathname, env, wheelArray) => {
-	const statement = 'UPDATE wheels SET wheelid = ?, wheel_name = ?, creatorid = ?, factor_of_safety = ?, moment_of_inertia = ?, iteration = ?, features = ?, additional_notes = ?, legal = ? WHERE wheelid = ?';
+	const statement = 'UPDATE wheels SET wheelid = ?, wheel_name = ?, creatorid = ?, factor_of_safety = ?, moment_of_inertia = ?, iteration = ?, features = ?, additional_notes = ?, date_created = ? WHERE wheelid = ?';
 
 	try {
 		const query = env.blitz.prepare(statement).bind(...wheelArray, wheelArray[0]);
@@ -1861,7 +1849,7 @@ const uploadCarFile = async (carid, env, pathname, request, type, file, userid) 
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
- * @param {'png' | 'glb'} type The type of file it is.
+ * @param {'png' | 'glb' | 'f3d' | 'f3z'} type The type of file it is.
  * @param {Blob} file The file blob to be uploaded.
  * @param {string} userid The user ID of the user attempting to upload this wheel file.
  * @returns {Response} The appropriate Response object based on whether the upload was successful or not.
@@ -1877,7 +1865,7 @@ const uploadWheelFile = async (wheelid, env, pathname, request, type, file, user
 				return buildResponse('File upload successful.', 200, normalHeader, { wheelid: wheelid });
 			}
 			catch (error) {
-				log('error', pathname, request, `R2 query failed when attempting to upload car file of type ${type} with car id ${carid}`, error);
+				log('error', pathname, request, `R2 query failed when attempting to upload wheel file of type ${type} with wheel id ${wheelid}`, error);
 				return buildResponse('There was an unexpected error.', 500, normalHeader);
 			}
 		}

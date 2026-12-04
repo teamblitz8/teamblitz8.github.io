@@ -1,9 +1,10 @@
 const form = document.querySelector('#car-info');
 let nextIteration;
+let nextWheelIteration;
 let newCarID;
 
-const unfurl = async (iteration) => {
-    const details = document.querySelector(`.i${iteration}`);
+const unfurl = async (iteration, type) => {
+    const details = document.querySelector(`.${type}${iteration}`);
     const button = details.parentNode.querySelector('.buttons .button button');
     const expanded = !details.classList.toggle('hidden');
     const icon = button.querySelector('i');

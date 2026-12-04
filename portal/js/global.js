@@ -473,13 +473,8 @@ const processFullCar = async (iterationNumber) => {
         else if (car.legal === 0) legality = '<p class="illegal">This car is illegal.</p>';
         console.log(car.legal);
 
-        devContainer.innerHTML += `<div class="car"><div class="details"><h3>${car['car_name']} - Iteration #${car.iteration}</h3><div class="creator"><img src="${creatorProfileURL}" class="portrait"><div class="person"><h3>${car.creatorName}</h3><p class="date"><i class="fa-solid fa-calendar"></i> Created ${new Date(car['date_created']).toDateString()}</p><p><i class="fa-solid fa-magnifying-glass"></i> Scrutineered by ${car.scrutineerName}</p></div></div><p>Frontal Area: ${car['frontal_area']}mm²</p><p>Drag Coefficient: ${car['drag_coefficient']}</p><p class="drag">Drag: ${car['drag_force']}N</p>${legality}<div class="buttons"><div class="download"><a href="${car.model.data}" download="${car['car_name']}.${carModelType}"><i class="fa-solid fa-file-arrow-down"></i>  Download .f3z/.f3d file</a></div><div class="button"><button onclick="unfurl(${car.iteration})"><i class="fa-solid fa-caret-down"></i> See more details</button></div></div><div class="i${car.iteration} hidden more-details"><div class="iso-surfaces"><h3>Iso Surfaces</h3><img src="${car.iso.data}"></div><div class="planes"><h3>Planes</h3><img src="${car.planes.data}"></div><div class="changes"><h3>Changes</h3>${derivation}<ul>${changelog}</ul></div>${addNotes}</div></div><div class="image">${preview}</div>`;
+        devContainer.innerHTML += `<div class="car"><div class="details"><h3>${car['car_name']} - Car Iteration #${car.iteration}</h3><div class="creator"><img src="${creatorProfileURL}" class="portrait"><div class="person"><h3>${car.creatorName}</h3><p class="date"><i class="fa-solid fa-calendar"></i> Created ${new Date(car['date_created']).toDateString()}</p><p><i class="fa-solid fa-magnifying-glass"></i> Scrutineered by ${car.scrutineerName}</p></div></div><p>Frontal Area: ${car['frontal_area']}mm²</p><p>Drag Coefficient: ${car['drag_coefficient']}</p><p class="drag">Drag: ${car['drag_force']}N</p>${legality}<div class="buttons"><div class="download"><a href="${car.model.data}" download="${car['car_name']}.${carModelType}"><i class="fa-solid fa-file-arrow-down"></i>  Download .f3z/.f3d file</a></div><div class="button"><button onclick="unfurl(${car.iteration}, 'i')"><i class="fa-solid fa-caret-down"></i> See more details</button></div></div><div class="i${car.iteration} hidden more-details"><div class="iso-surfaces"><h3>Iso Surfaces</h3><img src="${car.iso.data}"></div><div class="planes"><h3>Planes</h3><img src="${car.planes.data}"></div><div class="changes"><h3>Changes</h3>${derivation}<ul>${changelog}</ul></div>${addNotes}</div></div><div class="image">${preview}</div>`;
         hideError('#main-error');
-
-        document.getElementById('upload').style.display = 'inline-block';
-        document.getElementById('title').innerText = 'Latest Cars';
-        document.getElementById('loadMore').innerHTML = '<button onclick="loadMore()"><i class="fa-solid fa-chevron-down"></i> Load more</button>';
-        document.getElementById('loadMore').style.display = 'flex';
 
         document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '100%');
         document.querySelectorAll('.model-viewer').forEach(x => x.style.height = `${document.querySelector('.model-viewer').offsetHeight}px`);
@@ -512,4 +507,91 @@ const toggleLoading = (text, on) => {
     const err = document.querySelector('#error-box');
     if (on) err.innerHTML = `<div class="loading"></div><div id="main-error" class="error success">${text}</div>`;
     else err.innerHTML = `<div id="main-error" class="error">${text}</div>`;
+}
+
+const getWheelData = async (type, iterationNumber) => {
+    if (type === 'fullworks') {
+        try {
+            const meta = await getWheelData('metadata', iterationNumber);
+            const fea = await getWheelData('fea', iterationNumber);
+            const preview = await getWheelData('previews', iterationNumber);
+            const model = await getWheelData('f3d', iterationNumber);
+
+            return { ...meta.data, fea: fea, preview: preview, model: model };
+        }
+        catch (error) {
+            const msg = await showError(error, false, false, undefined, undefined, false, '#main-error');
+            throw new Error(msg);
+        }
+    }
+    else {
+        const dashboardURL = new URL(`https://back.teamblitz.workers.dev/api/dashboard/wheels/${type}`);
+        dashboardURL.search = new URLSearchParams({ iterationNumber: iterationNumber }).toString();
+
+        const response = await fetch(dashboardURL, {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            const msg = await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+            throw new Error(msg);
+        }
+        else {
+            let data;
+            if (type === 'metadata') data = await parseJSON(response, ['wheel_name', 'creatorid', 'factor_of_safety', 'moment_of_inertia', 'features', 'additional_notes', 'creatorName', 'creatorUsername']);
+            else if (['fea', 'previews', 'f3d'].includes(type)) data = await parseBlob(response);
+
+            if (!data) {
+                const msg = await showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error');
+                throw new Error(msg);
+            }
+            else return { data: data, contentType: response.headers.get('Content-Type'), contentDisposition: response.headers.get('Content-Disposition') };
+        }
+    }
+}
+
+const processFullWheel = async (iterationNumber) => {
+    try {
+        await toggleFullScreen();
+        await toggleLoading('Fetching wheel..', true);
+        const wheel = await getWheelData('fullworks', iterationNumber);
+        const devContainer = document.querySelector('#development-container');
+        nextWheelIteration = Number(wheel.iteration) - 1;
+
+        let changelog = '';
+        for (let i of wheel.features) {
+            changelog += `<li>${i}</li>`;
+        }
+
+        let preview;
+        if (wheel.preview.contentType === 'image/png') preview = `<img src="${wheel.preview.data}" class="model-viewer">`;
+        else if (wheel.preview.contentType === 'model/gltf-binary') preview = `<model-viewer id="wheel-model" src="${wheel.preview.data}" class="model-viewer ii${wheel.iteration}" camera-controls></model-viewer>`;
+        else preview = `<div class="error">There was an error loading the preview.</div>`;
+
+        const carModelType = wheel.model.contentDisposition?.split('=')[1];
+
+        let addNotes = '';
+        if (wheel['additional_notes'] !== null) addNotes = `<div class="notes"><h3>Additional notes</h3><p>${wheel['additional_notes']}</p></div>`;
+
+        const creatorProfileURL = await fetchProfile(wheel.creatorUsername);
+
+        devContainer.innerHTML += `<div class="car"><div class="details"><h3>${wheel['wheel_name']} - Wheel Iteration #${wheel.iteration}</h3><div class="creator"><img src="${creatorProfileURL}" class="portrait"><div class="person"><h3>${wheel.creatorName}</h3><p class="date"><i class="fa-solid fa-calendar"></i> Created ${new Date(wheel['date_created']).toDateString()}</p></div></div><p>Moment of Inertia: ${wheel['moment_of_inertia']}</p><p>Factor of safety: ${wheel['factor_of_safety']}</p><div class="buttons"><div class="download"><a href="${wheel.model.data}" download="${wheel['wheel_name']}.${carModelType}"><i class="fa-solid fa-file-arrow-down"></i>  Download .f3z/.f3d file</a></div><div class="button"><button onclick="unfurl(${wheel.iteration}, 'w')"><i class="fa-solid fa-caret-down"></i> See more details</button></div></div><div class="w${wheel.iteration} hidden more-details"><div class="fea"><h3>FEA</h3><img src="${wheel.fea.data}"></div><div class="features"><h3>Key Features</h3><ul>${changelog}</ul></div>${addNotes}</div></div><div class="image">${preview}</div>`;
+        hideError('#main-error');
+
+        document.getElementById('upload').style.display = 'inline-block';
+        document.getElementById('title').innerText = 'Latest Designs';
+        document.getElementById('loadMore').innerHTML = '<button onclick="loadMore(\'cars\')"><i class="fa-solid fa-chevron-down"></i> Load more cars</button><button onclick="loadMore(\'wheels\')"><i class="fa-solid fa-chevron-down"></i> Load more wheels</button>';
+        document.getElementById('loadMore').style.display = 'flex';
+
+        document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '100%');
+        document.querySelectorAll('.model-viewer').forEach(x => x.style.height = `${document.querySelector('.model-viewer').offsetHeight}px`);
+        if (window.innerWidth < 1000) document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '50vh');
+        await toggleLoading('', false);
+        await toggleFullScreen();
+    }
+    catch (error) {
+        await toggleLoading('', false);
+        await showError(error, false, false, undefined, undefined, false, '#main-error');
+    }
 }

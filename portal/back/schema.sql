@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS wheels (
     iteration INTEGER UNIQUE NOT NULL,
     features TEXT NOT NULL,
     additional_notes TEXT,
+    date_created TEXT NOT NULL,
     FOREIGN KEY(creatorid) REFERENCES users(userid)
 );
 CREATE TABLE IF NOT EXISTS ipbans (

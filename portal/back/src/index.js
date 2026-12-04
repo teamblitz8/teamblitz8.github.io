@@ -215,7 +215,7 @@ export default {
 						if (!ogcar.success) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					}
 
-					const parseRequest = await parseRequestJSON(url.pathname, request, ['carName', 'dateCreated', 'frontalArea', 'dragCoefficient', 'scrutineerer', 'derivedCar', 'changelog', 'addDetails', 'captcha']);
+					const parseRequest = await parseRequestJSON(url.pathname, request, ['carName', 'dateCreated', 'frontalArea', 'dragCoefficient', 'scrutineerer', 'derivedCar', 'changelog', 'addDetails', 'captcha', 'legal']);
 					if (!parseRequest.success) return parseRequest.response;
 
 					let data = parseRequest.json;
@@ -295,6 +295,15 @@ export default {
 								vars: [data.derivedCar],
 								exclusion: 0
 							}
+						}
+					}, {
+						name: 'legal',
+						input: data.legal,
+						requirements: {
+							dataType: 'number',
+							integer: true,
+							minValue: 0,
+							maxValue: 1
 						}
 					}];
 

@@ -94,6 +94,8 @@ The portal is strictly for internal team use only. If you would like to see a de
 - decrease number of helpers e.g. fetchuserdata can do everything
 - Reduce CPU time of the worker
 - Transfer the site from being hosted on GitHub Pages to Cloudflare on custom domain.
+- 2FA lol
+- Log in with Microsoft
 - Complete input validation for files, by parsing and reencoding files.
 
 ## Enquiries

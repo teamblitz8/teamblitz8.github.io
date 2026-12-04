@@ -303,6 +303,14 @@ body:has(.popup-open) {
     z-index: -1;
 }
 
+p.legal {
+    color: #33bb33
+}
+
+p.illegal {
+    color: #bb3333;
+}
+
 .popup::-webkit-scrollbar-thumb {
     border-radius: 100vh;
 }

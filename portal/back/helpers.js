@@ -1155,8 +1155,8 @@ const pullCarMetaDataWithIterationNumber = async (iterationNumber, env, pathname
 	let success = true;
 
 	try {
-		const carStatement = 'SELECT creatorid, scrutineerid, carid, derived_carid, car_name, iteration, date_created, frontal_area, drag_coefficient, drag_force, changelog, additional_notes FROM cars WHERE iteration = ?';
-		const expectedCarFields = ['creatorid', 'scrutineerid', 'carid', 'derived_carid', 'car_name', 'iteration', 'date_created', 'frontal_area', 'drag_coefficient', 'drag_force', 'changelog', 'additional_notes'];
+		const carStatement = 'SELECT creatorid, scrutineerid, carid, derived_carid, car_name, iteration, date_created, frontal_area, drag_coefficient, drag_force, changelog, additional_notes, legal FROM cars WHERE iteration = ?';
+		const expectedCarFields = ['creatorid', 'scrutineerid', 'carid', 'derived_carid', 'car_name', 'iteration', 'date_created', 'frontal_area', 'drag_coefficient', 'drag_force', 'changelog', 'additional_notes', 'legal'];
 		try {
 			const query = env.blitz.prepare(carStatement).bind(iterationNumber);
 			data = await query.first();
@@ -1246,8 +1246,8 @@ const pullCarMetaDataWithCarID = async (carid, env, pathname, request, findDeriv
 	let success = true;
 
 	try {
-		const carStatement = 'SELECT creatorid, scrutineerid, carid, derived_carid, car_name, iteration, date_created, frontal_area, drag_coefficient, drag_force, changelog, additional_notes FROM cars WHERE carid = ?';
-		const expectedCarFields = ['creatorid', 'scrutineerid', 'carid', 'derived_carid', 'car_name', 'iteration', 'date_created', 'frontal_area', 'drag_coefficient', 'drag_force', 'changelog', 'additional_notes'];
+		const carStatement = 'SELECT creatorid, scrutineerid, carid, derived_carid, car_name, iteration, date_created, frontal_area, drag_coefficient, drag_force, changelog, additional_notes, legal FROM cars WHERE carid = ?';
+		const expectedCarFields = ['creatorid', 'scrutineerid', 'carid', 'derived_carid', 'car_name', 'iteration', 'date_created', 'frontal_area', 'drag_coefficient', 'drag_force', 'changelog', 'additional_notes', 'legal'];
 		try {
 			const query = env.blitz.prepare(carStatement).bind(carid);
 			data = await query.first();
@@ -1503,7 +1503,7 @@ const identifyMaxIteration = async (request, pathname, env, type) => {
  * @returns { success: boolean, response: Response } Whether the upload was successful and the appropriate Response for it.
  */
 const uploadCarMetadata = async (request, pathname, env, carArray) => {
-	const statement = 'INSERT INTO cars (creatorid, scrutineerid, carid, derived_carid, car_name, iteration, date_created, frontal_area, drag_coefficient, drag_force, changelog, additional_notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+	const statement = 'INSERT INTO cars (creatorid, scrutineerid, carid, derived_carid, car_name, iteration, date_created, frontal_area, drag_coefficient, drag_force, changelog, additional_notes, legal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 	const iterationUpdateStatement = 'UPDATE users SET iterations = iterations + 1 WHERE userid = ?';
 	const scrutineerUpdateStatement = 'UPDATE users SET scrutineers = scrutineers + 1 WHERE userid = ?';
 
@@ -1618,7 +1618,7 @@ const uploadWheelMetadata = async (request, pathname, env, wheelArray) => {
  * @returns { success: boolean, response: Response } Whether the edit was successful and the appropriate Response for it.
  */
 const editCarMetadata = async (request, pathname, env, carArray, originalCar) => {
-	const statement = 'UPDATE cars SET creatorid = ?, scrutineerid = ?, carid = ?, derived_carid = ?, car_name = ?, iteration = ?, date_created = ?, frontal_area = ?, drag_coefficient = ?, drag_force = ?, changelog = ?, additional_notes = ? WHERE carid = ?';
+	const statement = 'UPDATE cars SET creatorid = ?, scrutineerid = ?, carid = ?, derived_carid = ?, car_name = ?, iteration = ?, date_created = ?, frontal_area = ?, drag_coefficient = ?, drag_force = ?, changelog = ?, additional_notes = ?, legal = ? WHERE carid = ?';
 	const scrutineerUpdateStatement = 'UPDATE users SET scrutineers = scrutineers + 1 WHERE userid = ?';
 
 	try {

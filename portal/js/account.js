@@ -423,6 +423,13 @@ const viewMore = async (iterationNumber) => {
         container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
         container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
         container.querySelector('#scrutineer').innerText = `Scrutineered by ${data.scrutineerName}`;
+
+        let legal = '';
+        if (data.legal === 1) legal = 'Legal';
+        else if (data.legal = 0) legal = 'Illegal';
+
+        container.querySelector('#legality').innerText = legal;
+
         container.querySelector('#frontal-area').innerText = `Frontal area: ${data['frontal_area']}mm²`;
         container.querySelector('#drag-coefficient').innerText = `Drag coefficient: ${data['drag_coefficient']}`;
         container.querySelector('#drag-force').innerText = `Drag: ${data['drag_force']}N`;
@@ -470,6 +477,12 @@ const edit = async (iterationNumber) => {
         container.querySelector('#frontal_area').value = data['frontal_area'];
         container.querySelector('#drag_coefficient').value = data['drag_coefficient'];
 
+        let val;
+        if (data.legal === 1) val = 'yes';
+        else if (data.legal === 0) val = 'no';
+
+        container.querySelector(`#${val}`).checked = true;
+
         for (let i of container.querySelector('#derivedCar').querySelectorAll('option')) {
             if (Number(i.value) === data.iteration) i.remove();
             if (Number(i.value) === data.derivedCarIteration) {
@@ -507,6 +520,7 @@ editForm.addEventListener('submit', async (e) => {
     const carName = document.querySelector('#car_name').value?.trim();
     const dateCreated = new Date(document.querySelector('#date_created').value);
     const scrutineerer = document.querySelector('input[name="scrutineerName"]:checked')?.value;
+    const legality = document.querySelector('input[name="legality"]:checked')?.value;
     const derivedCar = document.querySelector('#derivedCar').value;
     const changelog = document.querySelector('#changelog').value?.trim();
     const addDetails = document.querySelector('#additional_notes').value?.trim();
@@ -522,7 +536,7 @@ editForm.addEventListener('submit', async (e) => {
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
-        for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient]) {
+        for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient, legality]) {
             if (!i || i === '' || i === null) throw new Error('Please ensure all fields are filled in.');
         }
 
@@ -535,6 +549,7 @@ editForm.addEventListener('submit', async (e) => {
         if (frontalArea > 5000 || frontalArea < 1000) throw new Error('Please enter a valid frontal area.');
         if (dragCoefficient > 2 || dragCoefficient < 0) throw new Error('Please enter a valid drag coefficient.');
         if (!['chen', 'yash', 'pranit', 'josh'].includes(scrutineerer)) throw new Error('There was an unexpected error. Please refresh the page.');
+        if (!['0', '1'].includes(legality)) throw new Error('There was an unexpected error. Please refresh the page.');
         if (changelog.length < 10 || changelog.length > 1000) throw new Error('Please ensure your changelog is between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
         if (carModel.length !== 0) {
@@ -576,7 +591,8 @@ editForm.addEventListener('submit', async (e) => {
             derivedCar: Number(derivedCar),
             changelog: changelog,
             addDetails: addDetails,
-            captcha: captchaToken
+            captcha: captchaToken,
+            legal: legality
         };
         let isos;
         let planess;

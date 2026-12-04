@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS cars (
     additional_notes TEXT,
     FOREIGN KEY(derived_carid) REFERENCES cars(carid),
     FOREIGN KEY(creatorid) REFERENCES users(userid),
-    FOREIGN KEY(scrutineerid) REFERENCES users(userid)
+    FOREIGN KEY(scrutineerid) REFERENCES users(userid),
+    legal INTEGER
 );
 CREATE TABLE IF NOT EXISTS wheels (
     wheelid TEXT NOT NULL PRIMARY KEY,

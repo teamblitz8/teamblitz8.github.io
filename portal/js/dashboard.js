@@ -121,6 +121,7 @@ form.addEventListener('submit', async (e) => {
     const carName = document.querySelector('#name').value?.trim();
     const dateCreated = new Date(document.querySelector('#date').value);
     const scrutineerer = document.querySelector('input[name="scrutineerer"]:checked')?.value;
+    const legality = document.querySelector('input[name="legality"]:checked')?.value;
     const derivedCar = document.querySelector('#derived-car').value;
     const changelog = document.querySelector('#changelog').value?.trim();
     const addDetails = document.querySelector('#add-notes').value?.trim();
@@ -136,7 +137,7 @@ form.addEventListener('submit', async (e) => {
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
         
-        for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient, carModel, iso, planes, preview]) {
+        for (let i of [carName, dateCreated, scrutineerer, legality, derivedCar, changelog, frontalArea, dragCoefficient, carModel, iso, planes, preview]) {
             if (!i || i === '' || i === null) throw new Error('Please fill in all required fields. ');
         }
 
@@ -149,6 +150,7 @@ form.addEventListener('submit', async (e) => {
         if (frontalArea > 5000 || frontalArea < 1000) throw new Error('Please enter a valid frontal area.');
         if (dragCoefficient > 2 || dragCoefficient < 0) throw new Error('Please enter a valid drag coefficient.');
         if (!['chen', 'yash', 'pranit', 'josh'].includes(scrutineerer)) throw new Error('There was an unexpected error. Please refresh the page.');
+        if (!['0', '1'].includes(legality)) throw new Error('There was an unexpected error. Please refresh the page.');
         if (changelog.length < 10 || changelog.length > 1000) throw new Error('Please ensure your changelog is between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
         if (carModel.name.split('.')[1].toLowerCase() !== 'f3d' && carModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
@@ -182,7 +184,8 @@ form.addEventListener('submit', async (e) => {
                 derivedCar: Number(derivedCar),
                 changelog: changelog,
                 addDetails: addDetails,
-                captcha: captchaToken
+                captcha: captchaToken,
+                legal: legality
             },
             carModel: carModel,
             iso: iso,

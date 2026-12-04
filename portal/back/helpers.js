@@ -1147,7 +1147,7 @@ const fetchFromR2 = async (request, pathname, env, filepath, contentHeader, disp
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
  * @param {boolean} findDerivations Whether or not to repeat this process for the derived car of this car.
- * @returns {{ success: boolean, response: Response | undefined, data: { creatorid: string, scrutineerid: string, carid: string, derived_carid: string, car_name: string, iteration: number, date_created: ISODateString, frontal_area: number, drag_coefficient: number, drag_force: number, changelog: Array<string>, additional_notes: string, creatorName: string, creatorUsername: string, scrutineerName: string, derivedCarName: string, derivedCarIteration: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the car's metadata if it did, and a sample error Response if it didn't.
+ * @returns {{ success: boolean, response: Response | undefined, data: { creatorid: string, scrutineerid: string, carid: string, derived_carid: string, car_name: string, iteration: number, date_created: ISODateString, frontal_area: number, drag_coefficient: number, drag_force: number, changelog: Array<string>, additional_notes: string, creatorName: string, creatorUsername: string, scrutineerName: string, derivedCarName: string, derivedCarIteration: number, legal: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the car's metadata if it did, and a sample error Response if it didn't.
  */
 const pullCarMetaDataWithIterationNumber = async (iterationNumber, env, pathname, request, findDerivations) => {
 	let data;
@@ -1238,7 +1238,7 @@ const pullCarMetaDataWithIterationNumber = async (iterationNumber, env, pathname
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
  * @param {boolean} findDerivations Whether or not to repeat this process for the derived car of this car.
- * @returns {{ success: boolean, response: Response | undefined, data: { creatorid: string, scrutineerid: string, carid: string, derived_carid: string, car_name: string, iteration: number, date_created: ISODateString, frontal_area: number, drag_coefficient: number, drag_force: number, changelog: Array<string>, additional_notes: string, creatorName: string, creatorUsername: string, scrutineerName: string, derivedCarName: string, derivedCarIteration: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the car's metadata if it did, and a sample error Response if it didn't.
+ * @returns {{ success: boolean, response: Response | undefined, data: { creatorid: string, scrutineerid: string, carid: string, derived_carid: string, car_name: string, iteration: number, date_created: ISODateString, frontal_area: number, drag_coefficient: number, drag_force: number, changelog: Array<string>, additional_notes: string, creatorName: string, creatorUsername: string, scrutineerName: string, derivedCarName: string, derivedCarIteration: number, legal: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the car's metadata if it did, and a sample error Response if it didn't.
  */
 const pullCarMetaDataWithCarID = async (carid, env, pathname, request, findDerivations) => {
 	let data;

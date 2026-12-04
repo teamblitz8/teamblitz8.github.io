@@ -2,6 +2,7 @@ const form = document.querySelector('#car-info');
 let nextIteration;
 let nextWheelIteration;
 let newCarID;
+let newWheelID;
 
 const unfurl = async (iteration, type) => {
     const details = document.querySelector(`.${type}${iteration}`);
@@ -50,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const preview = document.querySelector('#preview');
 
     await processFullCar(0);
+    await processFullWheel(0);
 
     await fetchSelects();
 

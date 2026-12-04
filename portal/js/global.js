@@ -595,3 +595,66 @@ const processFullWheel = async (iterationNumber) => {
         await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 }
+
+const uploadWheel = async (type, data, filetype) => {
+    let body;
+    let contentHeader;
+
+    if (type === 'fullworks') {
+        try {
+            await upload('metadata', data.metadata, 'null');
+            await upload('f3d', data.model, filetype.model);
+            await upload('fea', data.fea, 'png');
+            await upload('previews', data.preview, filetype.preview);
+        }
+        catch (error) {
+            throw new Error(error.message);
+        }
+    }
+    else if (type === 'metadata') {
+        body = JSON.stringify(data);
+        contentHeader = 'application/json';
+    }
+    else if (type === 'f3d') {
+        body = data;
+        contentHeader = 'application/octet-stream';
+    }
+    else if (type === 'fea') {
+        body = data;
+        contentHeader = 'image/png';
+    }
+    else if (type === 'previews') {
+        body = data;
+        if (data.name.split('.')[1] === 'png') contentHeader = 'image/png';
+        else if (data.name.split('.')[1] === 'glb') contentHeader = 'model/gltf-binary';
+        else throw new Error('Incorrect preview file type; please upload a .glb or .png file.')
+    }
+    else throw new Error('Incorrect upload type.');
+
+    if (['previews', 'fea', 'f3d', 'metadata'].includes(type)) {
+        try {
+            const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/wheels/${type}`);
+            url.search = new URLSearchParams({ wheelid: newWheelID, fileType: filetype, type: 'new' });
+            const response = await fetch(url, {
+                method: 'POST',
+                body: body,
+                headers: {
+                    'Content-Type': contentHeader
+                },
+                credentials: 'include'
+            });
+
+            if (response.ok) {
+                const data = await parseJSON(response, ['wheelid']);
+                newWheelID = data.wheelid;
+            }
+            else {
+                const err = await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+                throw new Error(err);
+            }
+        }
+        catch (error) {
+            throw new Error(error.message);
+        }
+    }
+}

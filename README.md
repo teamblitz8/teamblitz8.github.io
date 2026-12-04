@@ -86,14 +86,14 @@ The portal can be accessed at https://teamblitz.pages.dev/portal.
 The portal is strictly for internal team use only. If you would like to see a demo of the portal, see the ship on Terra for sample login details
 
 ## To-do (in order of priority)
-- Complete settings
 - Show a quick preview of images that have been uploaded
 - Add legality flags
-- Add wheel support (incl replacing TBC on leaderboard for any wheel related stuff), metadata is done already
-- decrease number of helpers e.g. fetchuserdata can do everything
 - Add a try again button to errors
-- Reduce CPU time of the worker
+- Add wheel support (incl replacing TBC on leaderboard for any wheel related stuff), metadata is done already
+- Add the dashboard customisation
 - Complete the contact form on the main site
+- decrease number of helpers e.g. fetchuserdata can do everything
+- Reduce CPU time of the worker
 - Transfer the site from being hosted on GitHub Pages to Cloudflare on custom domain.
 - Complete input validation for files, by parsing and reencoding files.
 

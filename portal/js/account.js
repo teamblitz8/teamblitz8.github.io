@@ -218,7 +218,27 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!document.querySelector('#themesheet')) wait(100);
     switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
+    console.log(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
     switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
+
+    const carModel = document.querySelector('#f3d');
+    const iso = document.querySelector('#iso-edit');
+    const planes = document.querySelector('#planes-edit');
+    const preview = document.querySelector('#preview');
+
+    document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
+    document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
+    form.addEventListener('change', () => {
+        const currentValue = form.elements['scrutineerName'].value;
+        if (currentValue !== 'chen' && currentValue) document.querySelector('#funny').style.display = 'inline';
+        else document.querySelector('#funny').style.display = 'none';
+    });
+
+    for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview })) {
+        value.addEventListener('change', () => {
+            if (value.files.length !== 0) document.getElementById(`${key}-button`).innerText = `File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
+        })
+    }
 });
 
 const showAuth = () => {

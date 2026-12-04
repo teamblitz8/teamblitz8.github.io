@@ -68,6 +68,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 const wait = (milliseconds) => new Promise(resolve => setTimeout(resolve, milliseconds));
 
+const bytesToNormal = (number) => {
+    if (number < 1000) return `${number} bytes`;
+    else if (number < 1000000) return `${number / 1000} KB`;
+    else if (number < 1000000000) return `${number / 1000000} MB`;
+    else if (number < 1000000000000) return `${number / 1000000000} GB`;
+    else if (number < 1000000000000000) return `${number / 1000000000000} TB`;
+    else if (number < 1000000000000000000) return `${number / 1000000000000000} PB`;
+}
+
 const waitForUsername = async () => {
     const menu = document.querySelector('#profile-menu');
     const profile = document.querySelector('#profile');

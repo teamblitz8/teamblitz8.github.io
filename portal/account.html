@@ -147,6 +147,7 @@
                                         <br>
                                         <input type="radio" name="scrutineerName" id="josh" value="josh">
                                         <label for="josh">Josh</label>
+                                        <p id="funny">Cooked bro, that guy is not trustworthy at all</p>
                                     </div>
                                     <h2>Quantitative CFD data</h2>
                                     <div class="question" id="fa-container">
@@ -186,13 +187,17 @@
                                         <textarea id="additional_notes" placeholder="Enter any additional information here."></textarea>
                                     </div>
                                     <h2>File uploads</h2>
-                                    <button type="button" onclick="document.getElementById('f3d').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)</button>
+                                    <button type="button" onclick="document.getElementById('f3d').click()" id="carModel-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)</button>
                                     <br>
-                                    <button type="button" onclick="document.getElementById('preview').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)</button>
+                                    <button type="button" onclick="document.getElementById('preview').click()" id="preview-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)</button>
+                                    <img class="img-preview" id="preview-preview-png">
+                                    <model-viewer id="preview-preview-glb" camera-controls>
                                     <br>
-                                    <button type="button" onclick="document.getElementById('iso').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload iso surfaces screenshot (.png)</button>
+                                    <button type="button" onclick="document.getElementById('iso').click()" id="iso-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload iso surfaces screenshot (.png)</button>
+                                    <img class="img-preview" id="iso-preview-png">
                                     <br>
-                                    <button type="button" onclick="document.getElementById('planes').click()"><i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)</button>
+                                    <button type="button" onclick="document.getElementById('planes').click()" id="planes-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)</button>
+                                    <img class="img-preview" id="planes-preview-png">
                                     <input type="file" id="f3d" class="hidden">
                                     <input type="file" id="preview" class="hidden">
                                     <input type="file" id="iso-edit" class="hidden">

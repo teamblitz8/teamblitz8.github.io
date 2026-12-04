@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview })) {
         value.addEventListener('change', () => {
-            if (value.files.length !== 0) document.getElementById(`${key}-button`).innerText = `File selected: ${value.files[0].name}, ${value.files[0].size} bytes`;
+            if (value.files.length !== 0) document.getElementById(`${key}-button`).innerText = `File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
         })
     }
 
@@ -166,3 +166,4 @@ form.addEventListener('submit', async (e) => {
         await showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
 });
+

@@ -49,6 +49,12 @@
     padding: 1em 1.25em;
 }
 
+.light .session {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
+    background-color: #ffffff;
+}
+
 .session button {
     margin-top: 1em;
 }
@@ -80,7 +86,7 @@
     margin: auto;
     display: flex;
     justify-content: space-between;
-    position: relative;
+    position: static;
 }
 
 #sidebar-container {
@@ -159,6 +165,12 @@
     border: 1px solid #f8ac29;
     overflow: hidden;
     padding: 0;
+}
+
+.light #designs-wrapper {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
+    background-color: #ffffff;
 }
 
 .light #slider {
@@ -279,6 +291,12 @@
     display: none;
 }
 
+.light .popup {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
+    background-color: #ffffff;
+}
+
 .options button {
     padding: 0 0.5em;
     margin: 0 0.15em;
@@ -358,6 +376,10 @@ model-viewer {
     font-size: 2em;
 }
 
+.light .x i {
+    color: #8a6d00;
+}
+
 #date_created {
     position: relative;
 }
@@ -386,6 +408,12 @@ model-viewer {
     font-weight: 600;
 }
 
+.light .chips .metadata {
+    background-color: #ffffff;
+    border: 1px solid #D1D5DB;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+}
+
 .chips :last-child {
     margin: 0;
 }
@@ -393,6 +421,10 @@ model-viewer {
 .yellow {
     color: #f5d53d;
     font-weight: 600;
+}
+
+.light .yellow {
+    color: #8a6d00;
 }
 
 .popup h2 {

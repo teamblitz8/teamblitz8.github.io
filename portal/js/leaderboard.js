@@ -166,6 +166,8 @@ window.addEventListener('load', async () => {
             container.innerHTML += add;
             document.getElementById('options').style.display = 'flex';
 
+            if (!document.querySelector('#themesheet')) wait(100);
+
             switchActive(document.querySelector('#type').querySelector('button'), document.querySelector('#type'));
             switchActive(document.querySelector('#people').querySelector('button'), document.querySelector('#people'));
             switchActive(document.querySelector('#cars').querySelector('button'), document.querySelector('#cars'));

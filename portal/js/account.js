@@ -214,10 +214,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         await toggleLoading('', false);
         await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
-    switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
-    
     const theme = localStorage.getItem('theme');
+
+    if (!document.querySelector('#themesheet')) wait(100);
     switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
+    switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
 });
 
 const showAuth = () => {

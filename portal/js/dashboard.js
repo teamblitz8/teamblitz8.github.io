@@ -2,10 +2,6 @@ const form = document.querySelector('#car-info');
 let nextIteration;
 let newCarID;
 
-const calcDrag = (cd, fa) => {
-    return 0.5 * 1.196 * 225 * Number(fa) * Number(cd) / 1000000;
-}
-
 const unfurl = async (iteration) => {
     const details = document.querySelector(`.i${iteration}`);
     const button = details.parentNode.querySelector('.buttons .button button');

@@ -94,6 +94,10 @@ const waitForUsername = async () => {
     else menu.style.width = `calc(${profile.offsetWidth}px + 3em)`;
 }
 
+const calcDrag = (cd, fa) => {
+    return 0.5 * 1.196 * 225 * Number(fa) * Number(cd) / 1000000;
+}
+
 const showPassword = (field) => {
     const element = document.getElementById(field);
     const div = element.parentNode;

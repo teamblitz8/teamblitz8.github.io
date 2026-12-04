@@ -491,8 +491,16 @@ textarea {
 }
 
 input[type="radio"] {
-    width: auto;
+    width: auto !important;
     margin-right: 0.5em;
+}
+
+#funny {
+    display: none;
+}
+
+#preview-preview-glb {
+    display: none;
 }
 
 form div:first-of-type {

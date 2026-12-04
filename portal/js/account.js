@@ -226,8 +226,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const planes = document.querySelector('#planes-edit');
     const preview = document.querySelector('#preview');
 
-    document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
-    document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
+    document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
+    document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
     form.addEventListener('change', () => {
         const currentValue = form.elements['scrutineerName'].value;
         if (currentValue !== 'chen' && currentValue) document.querySelector('#funny').style.display = 'inline';

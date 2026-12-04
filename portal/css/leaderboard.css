@@ -23,6 +23,12 @@
     opacity: 0;
 }
 
+.light .swapper {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
+    background-color: #ffffff;
+}
+
 .swapper button {
     background: transparent;
     box-shadow: none;
@@ -40,6 +46,12 @@
     border: 1px solid #f8ac29;
     margin: 1.5em auto;
     border-radius: 2em;
+}
+
+.light #leaderboard-container {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px #E5E7EB solid;
+    background-color: #ffffff;
 }
 
 .leaderboard {
@@ -80,6 +92,10 @@
 .number {
     font-weight: 600;
     color: #f5d53d;
+}
+
+.light .number {
+    color: #8a6d00;
 }
 
 .shown {

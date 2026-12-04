@@ -8,7 +8,7 @@
 html {
     font-size: 1vw;
     scrollbar-width: thin;
-    scrollbar-color: #b46900 #1a1a1a;
+    scrollbar-color: #b46900 #F0F0F0;
 }
 
 model-viewer {
@@ -72,7 +72,7 @@ select, ::picker(select) {
     position: absolute;
     top: 0;
     left: 0;
-    background-color: rgb(46, 48, 48);
+    background-color: #F3F2EE;
     border-radius: 100vh;
     transition: transform 0.3s ease, width 0.3s ease;
     z-index: 0;
@@ -325,7 +325,7 @@ i {
 }
 
 .loading {
-    border: 20px #131414 solid;
+    border: 20px #ffffff solid;
     border-top: 20px #8a6d00 solid;
     border-radius: 100vh;
     width: 10em;

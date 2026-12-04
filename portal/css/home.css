@@ -67,6 +67,10 @@ body h1 {
     font-weight: 600;
 }
 
+.light .drag {
+    color: #8a6d00;
+}
+
 .buttons {
     display: flex;
     width: 100%;
@@ -122,6 +126,10 @@ body h1 {
     padding: 0;
 }
 
+.light #popup-container {
+    background-color: #F0F0F0;
+}
+
 .popup {
     height: 100%;
     width: 100%;
@@ -152,6 +160,10 @@ form {
 .section-title {
     margin-bottom: 0.75em;
     color: #f8ac29;
+}
+
+.light .section-title {
+    color: #b46900
 }
 
 .section div {
@@ -185,11 +197,8 @@ label {
 }
 
 #car-info input, select, textarea {
-    background-color: #1f2121;
-    border-radius: 100vh;
     width: 33%;
     margin-right: 0.5em;
-    padding: 0 1em;
 }
 
 #scrutineer .section-title {
@@ -215,6 +224,10 @@ label {
     color: #f5d53d;
 }
 
+.light .date {
+    color: #8a6d00;
+}
+
 #loadMore {
     width: 100%;
     margin: 1.5em 0;
@@ -236,6 +249,10 @@ label {
     font-size: 2em;
     padding: 0;
     margin: 0.5em;
+}
+
+.light #X {
+    color: #8a6d00;
 }
 
 body:has(.popup-open) {
@@ -277,7 +294,6 @@ body:has(.popup-open) {
 }
 
 .popup::-webkit-scrollbar-track {
-    background: transparent;
     width: 0px;
     opacity: 0;
     z-index: -1;
@@ -285,7 +301,6 @@ body:has(.popup-open) {
 
 .popup::-webkit-scrollbar-thumb {
     border-radius: 100vh;
-    background-color: #f8ac29;
 }
 
 .popup::-webkit-scrollbar-button {
@@ -303,6 +318,10 @@ body:has(.popup-open) {
     position: absolute;
     right: 0.2em;
     cursor: pointer;
+}
+
+.light #date::-webkit-calendar-picker-indicator {
+    background-color: #b46900;
 }
 
 #submission {

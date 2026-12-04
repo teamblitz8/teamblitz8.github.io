@@ -442,7 +442,7 @@ const viewMore = async (iterationNumber) => {
         
         document.querySelector('.view').style.display = 'block';
         document.querySelector('.edit').style.display = 'none';
-        if (window.innerWidth >= 1000) document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+        if (window.innerWidth >= 1000) document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`);
         else document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth}px`;
 
         toggleFullScreen();

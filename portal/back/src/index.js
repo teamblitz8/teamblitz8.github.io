@@ -353,7 +353,7 @@ export default {
 
 					if (type === 'new') {
 						const carid = crypto.randomUUID();
-						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
+						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails, data.legal];
 						const finalUpload = await uploadCarMetadata(request, url.pathname, env, carArray);
 						return finalUpload.response;
 					}
@@ -363,7 +363,7 @@ export default {
 						if (!carDetails.success) return carDetails.response;
 						
 						if (carDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
-						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, carDetails.data.iteration, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails];
+						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, carDetails.data.iteration, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails, data.legal];
 						const finalUpload = await editCarMetadata(request, url.pathname, env, carArray, ogcar.data);
 						return finalUpload.response;
 					}

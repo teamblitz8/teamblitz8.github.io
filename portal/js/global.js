@@ -250,7 +250,7 @@ const sanitiseObject = (object) => {
         if (object) return true;
         else return false;
     }
-    if (typeof object === 'string' || typeof object === 'number') return DOMPurify.sanitize(object);
+    if (typeof object === 'string') return DOMPurify.sanitize(object);
     if (Array.isArray(object)) {
         const arr = [];
         for (let i of object) {

@@ -1328,7 +1328,7 @@ const pullCarMetaDataWithCarID = async (carid, env, pathname, request, findDeriv
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
- * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
+ * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string, legal: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
  */
 const pullWheelMetaDataWithIterationNumber = async (iterationNumber, env, pathname, request) => {
 	let data;
@@ -1337,7 +1337,7 @@ const pullWheelMetaDataWithIterationNumber = async (iterationNumber, env, pathna
 
 	try {
 		const wheelStatement = 'SELECT * FROM wheels WHERE iteration = ?';
-		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes'];
+		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes', 'legal'];
 		try {
 			const query = env.blitz.prepare(wheelStatement).bind(iterationNumber);
 			data = await query.first();
@@ -1393,7 +1393,7 @@ const pullWheelMetaDataWithIterationNumber = async (iterationNumber, env, pathna
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
- * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
+ * @returns {{ success: boolean, response: Response | undefined, data: { wheelid: string, creatorid: string, wheel_name: string, factor_of_safety: number, moment_of_inertia: number, iteration: number, features: string, additional_notes: string, creatorName: string, creatorUsername: string, legal: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the wheels' metadata if it did, and a sample error Response if it didn't.
  */
 const pullWheelMetaDataWithWheelID = async (wheelid, env, pathname, request) => {
 	let data;
@@ -1402,7 +1402,7 @@ const pullWheelMetaDataWithWheelID = async (wheelid, env, pathname, request) => 
 
 	try {
 		const wheelStatement = 'SELECT * FROM wheels WHERE wheelid = ?';
-		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes'];
+		const expectedWheelFields = ['wheelid', 'creatorid', 'wheel_name', 'factor_of_safety', 'moment_of_inertia', 'iteration', 'features', 'additional_notes', 'legal'];
 		try {
 			const query = env.blitz.prepare(wheelStatement).bind(wheelid);
 			data = await query.first();
@@ -1563,7 +1563,7 @@ const uploadCarMetadata = async (request, pathname, env, carArray) => {
  * @returns { success: boolean, response: Response } Whether the upload was successful and the appropriate Response for it.
  */
 const uploadWheelMetadata = async (request, pathname, env, wheelArray) => {
-	const statement = 'INSERT INTO wheels (wheelid, wheel_name, creatorid, factor_of_safety, moment_of_inertia, iteration, features, additional_notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+	const statement = 'INSERT INTO wheels (wheelid, wheel_name, creatorid, factor_of_safety, moment_of_inertia, iteration, features, additional_notes, legal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
 	const iterationUpdateStatement = 'UPDATE users SET wheel_iterations = wheel_iterations + 1 WHERE userid = ?';
 
 	try {
@@ -1675,7 +1675,7 @@ const editCarMetadata = async (request, pathname, env, carArray, originalCar) =>
  * @returns { success: boolean, response: Response } Whether the edit was successful and the appropriate Response for it.
  */
 const editWheelMetadata = async (request, pathname, env, wheelArray) => {
-	const statement = 'UPDATE wheels SET wheelid = ?, wheel_name = ?, creatorid = ?, factor_of_safety = ?, moment_of_inertia = ?, iteration = ?, features = ?, additional_notes = ? WHERE wheelid = ?';
+	const statement = 'UPDATE wheels SET wheelid = ?, wheel_name = ?, creatorid = ?, factor_of_safety = ?, moment_of_inertia = ?, iteration = ?, features = ?, additional_notes = ?, legal = ? WHERE wheelid = ?';
 
 	try {
 		const query = env.blitz.prepare(statement).bind(...wheelArray, wheelArray[0]);
@@ -1761,12 +1761,77 @@ const pullCarFile = async (iterationNumber, env, pathname, request) => {
 }
 
 /**
+ * Fetches an FEA or preview file for a wheel via its iteration number.
+ * @param {number} iterationNumber The car's iteration number.
+ * @param {Env} env
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Request} request The Request object associated with it.
+ * @returns {{ success: boolean, response: Response}} Whether the fetch succeeded, with the binary blob in a Response if it did, and a sample error Response if it didn't.
+ */
+const pullWheelFile = async (iterationNumber, env, pathname, request) => {
+	const wheelid = await pullWheelMetaDataWithIterationNumber(iterationNumber, env, pathname, request);
+	if (!wheelid.success) {
+		return {
+			success: false,
+			response: carid.response
+		}
+	}
+	
+	let potentialFiles;
+	try {
+		potentialFiles = await env.blitzr2.list({ prefix: `assets/${pathname.split('/').at(-1)}/${wheelid.data.wheelid}` });
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to fetch list of wheel files for iteration ${iterationNumber}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	if (potentialFiles.objects.length === 0) {
+		log('warn', pathname, request, `No wheel files were found for iteration ${iterationNumber}.`);
+		return {
+			success: false,
+			response: buildResponse('Wheel file not found.', 404, normalHeader)
+		}
+	}
+
+    const fileName = potentialFiles.objects[0].key;
+    let header;
+    switch (fileName.split('.')[1]) {
+        case 'png':
+            header = 'image/png';
+            break;
+        case 'glb':
+            header = 'model/gltf-binary';
+            break;
+        default:
+            header = 'application/octet-stream';
+    }
+
+	const fetch = await fetchFromR2(request, pathname, env, potentialFiles.objects[0].key, header, fileName);
+	if (!fetch.success) {
+		return {
+			success: false,
+			response: fetch.response,
+		}
+	}
+	else {
+		return {
+			success: true,
+			response: fetch.response,
+		}
+	}
+}
+
+/**
  * Uploads a new file corresponding to a specific car, with built-in security to ensure another user cannot edit the car of another user.
  * @param {string} carid The car ID of the car.
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
- * @param {'f3d' | 'previews' | 'planes' | 'iso'} type The type of file it is.
+ * @param {'png' | 'glb' | 'f3d' | 'f3z'} type The type of file it is.
  * @param {Blob} file The file blob to be uploaded.
  * @param {string} userid The user ID of the user attempting to upload this car file.
  * @returns {Response} The appropriate Response object based on whether the upload was successful or not.
@@ -1780,6 +1845,36 @@ const uploadCarFile = async (carid, env, pathname, request, type, file, userid) 
 				const object = await env.blitzr2.put(`assets/${pathname.split('/').at(-1)}/${carid}.${type.toLowerCase()}`, file);
 				if (object === null) throw new Error('There was no error stack provided; object returned was null - the file already exists.');
 				return buildResponse('File upload successful.', 200, normalHeader, { carid: carid });
+			}
+			catch (error) {
+				log('error', pathname, request, `R2 query failed when attempting to upload car file of type ${type} with car id ${carid}`, error);
+				return buildResponse('There was an unexpected error.', 500, normalHeader);
+			}
+		}
+		else return buildResponse('You must be logged in to view this page.', 401, normalHeader);
+	}
+}
+
+/**
+ * Uploads a new file corresponding to a specific wheel, with built-in security to ensure another user cannot edit the wheel of another user.
+ * @param {string} wheelid The wheel ID of the wheel.
+ * @param {Env} env
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Request} request The Request object associated with it.
+ * @param {'png' | 'glb'} type The type of file it is.
+ * @param {Blob} file The file blob to be uploaded.
+ * @param {string} userid The user ID of the user attempting to upload this wheel file.
+ * @returns {Response} The appropriate Response object based on whether the upload was successful or not.
+ */
+const uploadWheelFile = async (wheelid, env, pathname, request, type, file, userid) => {
+	const wheelData = await pullWheelMetaDataWithWheelID(wheelid, env, pathname, request);
+	if (!wheelData.success) return wheelData.response;
+	else {
+		if (wheelData.data.creatorid === userid) {
+			try {
+				const object = await env.blitzr2.put(`assets/${pathname.split('/').at(-1)}/${wheelid}.${type.toLowerCase()}`, file);
+				if (object === null) throw new Error('There was no error stack provided; object returned was null - the file already exists.');
+				return buildResponse('File upload successful.', 200, normalHeader, { wheelid: wheelid });
 			}
 			catch (error) {
 				log('error', pathname, request, `R2 query failed when attempting to upload car file of type ${type} with car id ${carid}`, error);
@@ -2324,5 +2419,7 @@ module.exports = {
 	uploadWheelMetadata,
 	pullWheelMetaDataWithWheelID,
 	editWheelMetadata,
-	processResponse
+	processResponse,
+	pullWheelFile,
+	uploadWheelFile
 };

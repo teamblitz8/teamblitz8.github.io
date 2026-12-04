@@ -1,5 +1,6 @@
 let username;
 let name;
+let failedFunction;
 
 const waitFor = (varName) => new Promise((resolve) => {
     const check = () => (window[varName] !== undefined ? resolve(window[varName]) : setTimeout(check, 50));

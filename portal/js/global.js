@@ -590,7 +590,7 @@ const processFullWheel = async (iterationNumber) => {
 
         document.getElementById('upload').style.display = 'inline-block';
         document.getElementById('title').innerText = 'Latest Designs';
-        document.getElementById('loadMore').innerHTML = '<button onclick="loadMore(\'cars\')"><i class="fa-solid fa-chevron-down"></i> Load more cars</button><button onclick="loadMore(\'wheels\')"><i class="fa-solid fa-chevron-down"></i> Load more wheels</button>';
+        document.getElementById('loadMore').innerHTML = '<button onclick="loadMore(\'cars\')" id="car-button"><i class="fa-solid fa-chevron-down"></i> Load more cars</button><button id="wheel-button" onclick="loadMore(\'wheels\')"><i class="fa-solid fa-chevron-down"></i> Load more wheels</button>';
         document.getElementById('loadMore').style.display = 'flex';
 
         document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '100%');
@@ -611,10 +611,10 @@ const uploadWheel = async (type, data, filetype) => {
 
     if (type === 'fullworks') {
         try {
-            await upload('metadata', data.metadata, 'null');
-            await upload('f3d', data.model, filetype.model);
-            await upload('fea', data.fea, 'png');
-            await upload('previews', data.preview, filetype.preview);
+            await uploadWheel('metadata', data.metadata, 'null');
+            await uploadWheel('f3d', data.model, filetype.model);
+            await uploadWheel('fea', data.fea, 'png');
+            await uploadWheel('previews', data.preview, filetype.preview);
         }
         catch (error) {
             throw new Error(error.message);

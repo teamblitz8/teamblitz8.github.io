@@ -227,3 +227,84 @@ document.querySelector('input[name="designType"]').addEventListener('change', ()
 });
 
 const wheelForm = document.querySelector('#wheel-info');
+
+wheelForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError('#metadata-error');
+
+    const wheelName = document.querySelector('#wheelname').value?.trim();
+    const dateCreated = new Date(document.querySelector('#wheeldate').value);
+    const features = document.querySelector('#features').value?.trim();
+    const addDetails = document.querySelector('#wheeladd-notes').value?.trim();
+    const moi = document.querySelector('#moment-of-inertia').valueAsNumber;
+    const fos = document.querySelector('#factor-of-safety').valueAsNumber;
+    const model = document.querySelector('#car-model').files[0];
+    const preview = document.querySelector('#wheelpreview').files[0];
+    const fea = document.querySelector('#fea').files[0];
+    const submit = document.querySelector('#submit');
+    const captchaToken = grecaptcha.enterprise.getResponse();
+
+    try {
+        if (!captchaToken) throw new Error('Please verify that you are a human.');
+        
+        for (let i of [wheelName, dateCreated, features, addDetails, moi, fos, model, preview, fea]) {
+            if (!i || i === '' || i === null) throw new Error('Please fill in all required fields. ');
+        }
+
+        const upperBound = new Date('2028-01-01');
+        const lowerBound = new Date('2026-10-01');
+
+        if (wheelName.length > 50 || (wheelName.length < 3 && wheelName.length > 0)) throw new Error('Please enter a car name between 3 and 50 characters long.');
+        if (Number.isNaN(dateCreated.getTime())) throw new Error('There was an unexpected error. Please refresh the page.');
+        if (dateCreated > upperBound || dateCreated < lowerBound) throw new Error('Please enter a valid date.');
+        if (moi > 1000 || moi < 1) throw new Error('Please enter a valid moment of inertia.');
+        if (fos > 50 || fos < 0) throw new Error('Please enter a valid factor of safety.');
+        if (features.length < 10 || features.length > 1000) throw new Error('Please ensure your key features are between 10 and 1000 characters long.');  
+        if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
+        if (model.name.split('.')[1].toLowerCase() !== 'f3d' && model.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your wheel model file is either a .f3z or a .f3d file.');
+        if (model.size > 100000000) throw new Error('Please ensure your wheel model file does not exceed 100MB.');
+        if (fea.name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your FEA file is a .png file.');
+        if (fea.size > 5000000) throw new Error('Please ensure your FEA file does not exceed 5MB.');
+        if (preview.name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
+        if (preview.size > 100000000) throw new Error('Please ensure your wheel preview file does not exceed 100MB.');
+    }
+    catch (error) {
+        await showError(error.message, false, false, undefined, undefined, false, '#metadata-error');
+        throw new Error();
+    }
+
+    submit.disabled = true;
+    await showError('Uploading data..', false, false, false, false, true, '#main-error');
+
+    try {
+        await toggleFullScreen();
+        toggleLoading('Uploading data..', true);
+        locked = true;
+        await uploadWheel('fullworks', {
+            metadata: {
+                'wheel_name': wheelName,
+                'date_created': dateCreated.toISOString(),
+                'factor_of_safety': fos,
+                'moment_of_inertia': moi,
+                features: features,
+                'additional_notes': addDetails,
+                captcha: captchaToken,
+            },
+            model: model,
+            fea: fea,
+            preview: preview
+        }, { model: model.name.split('.')[1].toLowerCase(), preview: preview.name.split('.')[1].toLowerCase() });
+
+        await showError('Upload successful!', false, false, false, false, true, '#main-error');
+        setTimeout(() => {
+            window.location.replace('https://teamblitz.pages.dev/portal/');
+        }, 1000);
+    }
+    catch (error) {
+        submit.disabled = false;
+        locked = false;
+        toggleFullScreen();
+        toggleLoading('', false);
+        await showError(error.message, false, false, undefined, undefined, false, '#main-error');
+    }
+});

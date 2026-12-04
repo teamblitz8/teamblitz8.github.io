@@ -42,9 +42,10 @@
                     <div class="info">
                         <h2>Tell us more about your design</h2>
                         <div>
-                            <h2>Is this a car or wheel design?</h2>
+                            <h3>Is this a car or wheel design?</h3>
                             <input type="radio" name="designType" value="car" id="carDesign">
                             <label for="carDesign">Car</label>
+                            <br>
                             <input type="radio" name="designType" value="wheel" id="wheelDesign">
                             <label for="wheelDesign">Wheel</label>
                         </div>
@@ -224,7 +225,7 @@
                                         <textarea id="wheeladd-notes" name="add-notes" placeholder="Enter any additional details"></textarea>
                                     </div>
                                     <div>
-                                        <label for="preview">Please upload either a .glb 3D model file or a .png screenshot of the design.</label>
+                                        <label for="wheelpreview">Please upload either a .glb 3D model file or a .png screenshot of the design.</label>
                                         <div class="upload-file">
                                             <button type="button" id="wheelpreview-button" onclick="document.getElementById('wheelpreview').click()"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload wheel preview (.png/.glb)</button>
                                             <input type="file" id="wheelpreview" name="wheelpreview" style="display: none;" accept="image/png,.glb,model/gltf-binary">

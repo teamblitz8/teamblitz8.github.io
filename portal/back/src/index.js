@@ -698,7 +698,7 @@ export default {
 						if (wheelid === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					}
 
-					const parseRequest = await parseRequestJSON(url.pathname, request, ['wheel_name', 'factor_of_safety', 'moment_of_inertia', 'features', 'additional_notes']);
+					const parseRequest = await parseRequestJSON(url.pathname, request, ['wheel_name', 'factor_of_safety', 'moment_of_inertia', 'features', 'additional_notes', 'date_created', 'captcha']);
 					if (!parseRequest.success) return parseRequest.response;
 
 					let data = parseRequest.json;
@@ -727,7 +727,7 @@ export default {
 						requirements: {
 							dataType: 'number',
 							minValue: 1,
-							maxValue: 50
+							maxValue: 1000
 						}
 					}, {
 						name: 'features',
@@ -745,10 +745,41 @@ export default {
 							minLength: 0,
 							maxLength: 1000,
 						}
+					}, {
+						name: 'date_created',
+						input: data['date_created'],
+						requirements: {
+							dataType: 'date',
+							minValue: new Date('2026-10-01'),
+							maxValue: new Date('2028-01-01')
+						}
 					}];
 
 					const inputCheck = await validateInputs(url.pathname, request, inputs, env);
 					if (!inputCheck.success) return inputCheck.response;
+
+					const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+						body: JSON.stringify({
+							event: {
+								token: data.captcha,
+								expectedAction: 'UPLOAD-WHEEL',
+								siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+								userAgent: request.headers.get('User-Agent'),
+								userIpAddress: request.headers.get('cf-connecting-ip')
+							}
+						}),
+						method: 'POST',
+						headers: {
+							'Content-Type': 'application/json; charset=UTF-8'
+						}
+					});
+
+					const parsedResponse = await processResponse(request, url.pathname, response);
+					if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+					else if (parsedResponse.score < 0.7) {
+						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+						return buildResponse('CAPTCHA failed.', 401, normalHeader);
+					}
 
 					if (data['additional_notes'] === '') data['additional_notes'] = null;
 

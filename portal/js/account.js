@@ -428,10 +428,6 @@ const viewMore = async (iterationNumber) => {
     }
 }
 
-const calcDrag = (cd, fa) => {
-    return 0.5 * 1.196 * 225 * Number(fa) * Number(cd) / 1000000;
-}
-
 const edit = async (iterationNumber) => {
     try {
         toggleFullScreen();

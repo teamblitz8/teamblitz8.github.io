@@ -5,6 +5,8 @@ const switchActive = (newButton, parentDOM) => {
     bg.style.transform = `translate(${newButton.offsetLeft}px, ${newButton.offsetTop}px)`;
 }
 
+const editForm = document.querySelector('#edit');
+
 const switchMode = (type) => {
     const themesheet = document.querySelector('#themesheet');
     if (type === 'dark') {
@@ -228,8 +230,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
     document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
-    form.addEventListener('change', () => {
-        const currentValue = form.elements['scrutineerName'].value;
+    editForm.addEventListener('change', () => {
+        const currentValue = editForm.elements['scrutineerName'].value;
         if (currentValue !== 'chen' && currentValue) document.querySelector('#funny').style.display = 'inline';
         else document.querySelector('#funny').style.display = 'none';
     });
@@ -498,8 +500,6 @@ const edit = async (iterationNumber) => {
         await showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 }
-
-const editForm = document.querySelector('#edit');
 
 editForm.addEventListener('submit', async (e) => {
     hideError('#edit-error');

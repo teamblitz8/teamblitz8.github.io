@@ -2048,6 +2048,46 @@ const fetchAllCars = async (env, pathname, request) => {
 }
 
 /**
+ * Fetches the metadata of all wheels from a database.
+ * @param {Env} env
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Request} request The Request object associated with it.
+ * @returns {{success: boolean, response: Response | Array<Object>}} Whether the fetch succeeded, with an appropriate Response object based on whether it did or not, or an array of Objects with each car as its own Object in the array.
+ */
+const fetchAllWheels = async (env, pathname, request) => {
+	let response;
+	let success = true;
+	const maxIteration = await identifyMaxIteration(request, pathname, env, 'wheels');
+	if (!maxIteration.success) {
+		response = maxIteration.response;
+		success = false;
+	}
+	else {
+		const wheels = [];
+
+		for (let i = 1; i <= maxIteration.response; i++) {
+			const metadata = await pullWheelMetaDataWithIterationNumber(i, env, pathname, request, false);
+			if (!metadata.success) {
+				response = metadata.response;
+				success = false;
+				break;
+			}
+			else {
+				if (pathname === '/api/all-wheels') wheels.push(`${metadata.data['wheel_name']} by ${metadata.data.creatorName} (Iteration #${metadata.data.iteration})`);
+				else wheels.push(metadata.data);
+			}
+		}
+
+		if (pathname === '/api/all-wheels' && success) response = buildResponse('Fetched successfully.', 200, normalHeader, { wheels: wheels });
+		else response = wheels;
+	}
+	return {
+		success: success,
+		response: response
+	}
+}
+
+/**
  * Fetches the metadata of all users.
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
@@ -2123,7 +2163,7 @@ const fetchCurrentSessions = async (env, pathname, request, userid) => {
  * @param {Request} request The Request object associated with it.
  * @param {string} pathname The API endpoint called by the client.
  * @param {Env} env
- * @returns { success: boolean, response: Response } Whether the edit was successful and the appropriate Response for it.
+ * @returns { success: boolean, response: Response } Whether the deletion was successful and the appropriate Response for it.
  */
 const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
 	const selectionStatement = 'SELECT scrutineerid, iteration FROM cars WHERE carid = ?';
@@ -2279,6 +2319,115 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
 }
 
 /**
+ * Deletes a wheel from the database and its related files in R2.
+ * @param {string} wheelid The ID of the wheel.
+ * @param {Request} request The Request object associated with it.
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Env} env
+ * @returns { success: boolean, response: Response } Whether the deletion was successful and the appropriate Response for it.
+ */
+const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => {
+	const selectionStatement = 'SELECT iteration FROM wheels WHERE wheelid = ?';
+	let oldInfo;
+	try {
+		const query = env.blitz.prepare(selectionStatement).bind(wheelid);
+		oldInfo = await query.first();
+		if (oldInfo === null) throw new Error(`No record available for wheel id ${wheelid}!`);
+		if (!oldInfo.iteration) throw new Error(`No iteration available for wheel id ${wheelid}!`);
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${selectionStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	const deletionStatement = 'DELETE FROM wheels WHERE wheelid = ?';
+	try {
+		const query = env.blitz.prepare(deletionStatement).bind(wheelid);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${deletionStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	const decrementSubsequentIterationsStatement = 'UPDATE wheels SET iteration = iteration - 1 WHERE iteration > ?';
+	try {
+		const query = env.blitz.prepare(decrementSubsequentIterationsStatement).bind(oldInfo.iteration);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${decrementSubsequentIterationsStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	const decrementCreatorIterationsStatement = 'UPDATE users SET wheel_iterations = wheel_iterations - 1 WHERE username = ?';
+	try {
+		const query = env.blitz.prepare(decrementCreatorIterationsStatement).bind(creatorUsername);
+		await query.run();
+	}
+	catch (error) {
+		log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${decrementCreatorIterationsStatement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	let previewKey;
+
+	try {
+		const fetch = await env.blitzr2.list({ prefix: `assets/previews/${wheelid}` });
+		if (fetch.objects.length === 0) throw new Error(`No preview files were found for the wheel ${wheelid}`);
+		previewKey = fetch.objects[0].key;
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to fetch list of preview files for wheel ID ${wheelid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const deletion = env.blitzr2.delete(previewKey);
+		if (!deletion) throw new Error(`No preview files were found for the wheel ${wheelid} when trying to delete it`)
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to delete preview file for wheel ID ${wheelid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	try {
+		const deletion = env.blitzr2.delete(`assets/fea/${wheelid}`);
+		if (!deletion) throw new Error(`No FEA files were found for the wheel ${wheelid} when trying to delete it`)
+	}
+	catch (error) {
+		log('error', pathname, request, `R2 query failed when attempting to delete FEA file for wheel ID ${wheelid}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		}
+	}
+
+	return {
+		success: true,
+		response: buildResponse('Deleted wheel successfully.', 200, normalHeader)
+	}
+}
+
+/**
  * Checks the permissions of a user, given their userid.
  * @param {string} userid The user's user id.
  * @param {Request} request The Request object associated with it.
@@ -2421,5 +2570,7 @@ module.exports = {
 	editWheelMetadata,
 	processResponse,
 	pullWheelFile,
-	uploadWheelFile
+	uploadWheelFile,
+	fetchAllWheels,
+	deleteWheel
 };

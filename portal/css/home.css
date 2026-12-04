@@ -203,6 +203,14 @@ label {
     flex-direction: row;
 }
 
+#car-info {
+    display: none;
+}
+
+#wheel-info {
+    display: none;
+}
+
 #car-info input, select, textarea {
     width: 33%;
     margin-right: 0.5em;
@@ -219,7 +227,7 @@ label {
     gap: 0.4em;
 }
 
-#scrutineer div input {
+#scrutineer div input, #legality div input {
     width: auto;
 }
 

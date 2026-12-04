@@ -3,6 +3,7 @@ let nextIteration;
 let nextWheelIteration;
 let newCarID;
 let newWheelID;
+let locked;
 
 const unfurl = async (iteration, type) => {
     const details = document.querySelector(`.${type}${iteration}`);
@@ -177,6 +178,7 @@ form.addEventListener('submit', async (e) => {
     try {
         await toggleFullScreen();
         toggleLoading('Uploading data..', true);
+        locked = true;
         await upload('fullworks', {
             metadata: {
                 carName: carName,
@@ -203,9 +205,25 @@ form.addEventListener('submit', async (e) => {
     }
     catch (error) {
         submit.disabled = false;
+        locked = false;
         toggleFullScreen();
         toggleLoading('', false);
         await showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
 });
 
+document.querySelector('input[name="designType"]').addEventListener('change', () => {
+    if (locked) return;
+    if (document.querySelector('input[name="designType"]').checked) {
+        if (document.querySelector('input[name="designType"]').value === 'wheel') {
+            document.querySelector('#car-info').style.display = 'none';
+            document.querySelector('#wheel-info').style.display = 'block';
+        }
+        else if (document.querySelector('input[name="designType"]').value === 'car') {
+            document.querySelector('#car-info').style.display = 'block';
+            document.querySelector('#wheel-info').style.display = 'none';
+        }
+    }
+});
+
+const wheelForm = document.querySelector('#wheel-info');

@@ -41,6 +41,13 @@
                     </div>
                     <div class="info">
                         <h2>Tell us more about your design</h2>
+                        <div>
+                            <h2>Is this a car or wheel design?</h2>
+                            <input type="radio" name="designType" value="car" id="carDesign">
+                            <label for="carDesign">Car</label>
+                            <input type="radio" name="designType" value="wheel" id="wheelDesign">
+                            <label for="wheelDesign">Wheel</label>
+                        </div>
                         <form id="car-info" action="" novalidate>
                             <div class="section">
                                 <div>
@@ -157,7 +164,79 @@
                             </div>
                             <div class="section">
                                 <div>
-                                    <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="UPDATE-PASSWORD"></div>
+                                    <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="UPLOAD-CAR"></div>
+                                    <div id="submission"><input type="submit" id="submit" name="submit"></div>
+                                </div>
+                            </div>
+                        </form>
+                        <form id="wheel-info" action="" novalidate>
+                            <div class="section">
+                                <div>
+                                    <div>
+                                        <label for="name">Name of prototype</label>
+                                        <input type="text" id="wheelname" name="name" placeholder="Deodorant 64">
+                                        <p class="label"></p>
+                                    </div>
+                                    <div>
+                                        <label for="date">Date created</label>
+                                        <input type="date" id="wheeldate" name="date">
+                                        <p class="label"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="section">
+                                <h3 class="section-title">Quantitative data</h3>
+                                <div>
+                                    <div>
+                                        <label for="moment-of-inertia">Moment of Inertia</label>
+                                        <input type="number" id="moment-of-inertia" name="moment-of-inertia" placeholder="676.76767">
+                                        <p class="label">g/mm²</p>
+                                    </div>
+                                    <div>
+                                        <label for="drag-coefficient">Factor of Safety</label>
+                                        <input type="number" id="factor-of-safety" name="factor-of-safety" placeholder="67.676767">
+                                        <p class="label">(dimensionless ratio)</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="section" id="features">
+                                <h3 class="section-title">Key Features</h3>
+                                <div>
+                                    <label for="features">What are its key features?</label>
+                                    <textarea id="features" name="features" placeholder="Enter all key features of this design; please separate each one by placing [BRK;] between each one" required></textarea>
+                                </div>
+                            </div>
+                            <div class="section">
+                                <h3 class="section-title">Qualitative CFD data</h3>
+                                <div>
+                                    <div class="upload-file">
+                                        <button type="button" id="fea-button" onclick="document.getElementById('fea').click()"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload FEA screenshot (.png)</button>
+                                        <input type="file" id="fea" name="fea" style="display: none;" accept="image/png">
+                                        <img class="img-preview" id="fea-preview-png">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="section" id="wheeladd-info">
+                                <h3 class="section-title">Additional information</h3>
+                                <div>
+                                    <div>
+                                        <label for="wheeladd-notes">Any additional details?</label>
+                                        <textarea id="wheeladd-notes" name="add-notes" placeholder="Enter any additional details"></textarea>
+                                    </div>
+                                    <div>
+                                        <label for="preview">Please upload either a .glb 3D model file or a .png screenshot of the design.</label>
+                                        <div class="upload-file">
+                                            <button type="button" id="wheelpreview-button" onclick="document.getElementById('wheelpreview').click()"><i class="fa-solid fa-arrow-up-from-bracket"></i>Upload wheel preview (.png/.glb)</button>
+                                            <input type="file" id="wheelpreview" name="wheelpreview" style="display: none;" accept="image/png,.glb,model/gltf-binary">
+                                            <img class="img-preview" id="wheelpreview-preview-png">
+                                            <model-viewer class="img-preview" id="wheelpreview-preview-glb" camera-controls></model-viewer>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="section">
+                                <div>
+                                    <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="UPLOAD-WHEEL"></div>
                                     <div id="submission"><input type="submit" id="submit" name="submit"></div>
                                 </div>
                             </div>

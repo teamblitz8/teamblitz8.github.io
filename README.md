@@ -67,7 +67,7 @@ This part of the site involved a lot of learning for me. It is designed to allow
 
 ### What doesn't work yet?
 
-- The light mode/dark mode slider, and the dashboard customisation does not work. It is UI only.
+- The dashboard customisation does not work. It is UI only.
 - If you use the site for a longer period of time, you may experience that some functions stop working, this is normal as Cloudflare limits my CPU time. Wait a few minutes, then try again and it should work.
 
 ![Screenshot of the portal dashboard, showing user's view of how a car uploaded to the portal would look.](https://github.com/teamblitz8/teamblitz8.github.io/blob/development-subdomain/imgs/misc/portal-dashboard.png?raw=true)

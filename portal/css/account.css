@@ -66,6 +66,12 @@
     text-align: center;
 }
 
+.light .session:last-of-type {
+    border: 0px;
+    background: transparent;
+    box-shadow: none;
+}
+
 .session h1 {
     font-weight: 600;
     font-size: 1.5em;
@@ -359,7 +365,7 @@ form#authentication div.question div.password-box {
 
 model-viewer {
     margin: 1em 0;
-    width: 90%;
+    width: 90% !important;
 }
 
 .x {

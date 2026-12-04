@@ -519,6 +519,10 @@ form div:first-of-type {
     margin-bottom: 0.5em;
 }
 
+.img-preview {
+    width: 50%;
+}
+
 .empty {
     grid-template-columns: repeat(1, auto);
     border: 0px;

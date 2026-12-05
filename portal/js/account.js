@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             add = '<h2>Name</h2><h2>Date created</h2><h2>Moment of Inertia</h2><h2>Factor of Safety</h2><h2>Options</h2>';
 
             for (let i of wheels) {
-                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class"fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button wheel"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class"edit-button wheel"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}', this)" class="delete-button wheel"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class"fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button wheel"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class"edit-button wheel"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleteWheel('${i.iteration}', this)" class="delete-button wheel"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
             if (wheels.length === 0) {
@@ -343,7 +343,36 @@ const deleete = async (iterationNumber) => {
         toggleLoading('Fetching details..', true);
         const data = await getData('text', iterationNumber);
         document.querySelector('#deletion-carname').innerText = `Are you sure you would like to delete ${data.data['car_name']}?`;
-        document.querySelector('#authentication').parentElement.id = `b${data.data.carid}`;
+        document.querySelector('#authentication').parentElement.id = `bwheel${data.data.carid}`;
+        document.querySelector('.delete').classList.add(`i${data.data.iteration}`);
+
+        toggleFullScreen();
+        toggleLoading('', false);
+        if (window.innerWidth >= 1000) {
+            document.querySelector('.popup-container').style.height = 'fit-content';
+            document.querySelector('.popup-container').style.width = 'fit-content';
+        }
+        else {
+            document.querySelector('.popup-container').style.height = 'fit-content';
+            document.querySelector('.popup-container').style.width = '90%';
+        }
+        document.querySelector('.popup-shroud').style.display = 'flex';
+        document.querySelector('.delete').style.display = 'block';
+    }
+    catch (error) {
+        toggleFullScreen();
+        toggleLoading('', false);
+        showError(error, false);
+    }
+}
+
+const deleteWheel = async (iterationNumber) => {
+    try {
+        toggleFullScreen();
+        toggleLoading('Fetching details..', true);
+        const data = await getWheelData('metadata', iterationNumber);
+        document.querySelector('#deletion-carname').innerText = `Are you sure you would like to delete ${data.data['wheel_name']}?`;
+        document.querySelector('#authentication').parentElement.id = `wb${data.data.wheelid}`;
         document.querySelector('.delete').classList.add(`i${data.data.iteration}`);
 
         toggleFullScreen();
@@ -681,7 +710,7 @@ editForm.addEventListener('submit', async (e) => {
     const planes = document.querySelector('#planes-edit').files;
     const preview = document.querySelector('#preview').files;
     const submit = document.querySelector('#edit-submit');
-    const carid = document.querySelector('.car.edit').id.replace('i', '');
+    const carid = document.querySelector('.car.edit').id.slice(1);
     const captchaToken = grecaptcha.enterprise.getResponse(1);
 
     try {
@@ -781,7 +810,7 @@ wheelEditForm.addEventListener('submit', async (e) => {
     const fea = document.querySelector('#fea-edit').files;
     const preview = document.querySelector('#wheelpreview').files;
     const submit = document.querySelector('#edit-submit');
-    const wheelid = document.querySelector('.wheel.edit').id.replace('i', '');
+    const wheelid = document.querySelector('.wheel.edit').id.slice(1);
     const captchaToken = grecaptcha.enterprise.getResponse(2);
 
     try {
@@ -963,14 +992,19 @@ deleteForm.addEventListener('submit', async (e) => {
     const password = document.getElementById('password');
     const confirm = document.getElementById('confirm');
     const submit = document.querySelector('#deletion-submit');
-    const carid = deleteForm.parentElement.id.replace('b', '');
+    let id = deleteForm.parentElement.id.slice(1);
+    let type = 'car';
+    if (id.startsWith('wheel')) {
+        type = 'wheel';
+        id = id.slice(5);
+    }
     const captchaToken = grecaptcha.enterprise.getResponse(3);
 
     try {
         if (!confirm.value || !password.value) throw new Error('You must fill in all fields.');
         if (confirm.value !== password.value) throw new Error('Password and confirm password must match.');
         if (password.value.length > 25 || password.value.length > 128) throw new Error('Invalid username or password.');
-        if (!carid) throw new Error('There was an unexpected error. Please refresh the page.');
+        if (!id) throw new Error('There was an unexpected error. Please refresh the page.');
         throw new Error();
     }
     catch (error) {
@@ -980,8 +1014,14 @@ deleteForm.addEventListener('submit', async (e) => {
             toggleLoading('Processing..', true);
             submit.disabled = true;
             try {
-                const url = new URL('https://back.teamblitz.workers.dev/api/delete-car');
-                url.search = new URLSearchParams({ carid: carid })
+                let url = new URL('https://back.teamblitz.workers.dev/api/delete-car');
+                if (type === 'wheel') {
+                    url = new URL('https://back.teamblitz.workers.dev/api/delete-wheel');
+                    url.search = new URLSearchParams({ wheelid: id });
+                }
+                else if (type === 'car') {
+                    url.search = new URLSearchParams({ carid: id });
+                }
                 const response = await fetch(url, {
                     method: 'POST',
                     body: JSON.stringify({ username: username, password: password.value, captcha: captchaToken }),
@@ -999,7 +1039,7 @@ deleteForm.addEventListener('submit', async (e) => {
                 else {
                     toggleFullScreen();
                     toggleLoading('', false);
-                    showError('Successfully deleted car!', false, false, false, false, true, '#auth-error');
+                    showError('Successfully deleted design!', false, false, false, false, true, '#auth-error');
                     setTimeout(() => {
                         hidePopup();
                         const tableValues = document.querySelectorAll(`.${document.querySelector('.delete').classList.values()[2]}`);

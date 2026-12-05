@@ -65,10 +65,10 @@ const sortAndCategorise = (criteria, array, categorisedObject, categories, type)
     return obj;
 }
 
-const fetchLowestDrag = (carArray, userArray) => {
+const fetchLowestDrag = (carArray, userArray, wheelArray) => {
     const users = [];
     for (let user of userArray) {
-        users.push({ ...user, lowestDrag: 10 });
+        users.push({ ...user, lowestDrag: 10, lowestMOI: 1000 });
     }
     for (let car of carArray) {
         for (let user of users) {
@@ -79,9 +79,21 @@ const fetchLowestDrag = (carArray, userArray) => {
             }
         }
     }
+    for (let wheel of wheelArray) {
+        for (let user of users) {
+            if (user.userid === wheel.creatorid) {
+                if (user.lowestMOI > wheel['moment_of_inertia']) {
+                    user.lowestMOI = wheel['moment_of_inertia'];
+                }
+            }
+        }
+    }
     for (let user of users) {
         if (!user.lowestDrag || user.lowestDrag === 10) user.lowestDrag = 'N/A';
         else user.lowestDrag = `${user.lowestDrag}N`;
+
+        if (!user.lowestMOI || user.lowestMOI === 1000) user.lowestMOI = 'N/A';
+        else user.lowestMOI = `${user.lowestMOI}g/mm2`;
     }
     return users;
 }
@@ -112,7 +124,7 @@ window.addEventListener('load', async () => {
 
         if (!response.ok) throw new Error(await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
         else {
-            let data = await parseJSON(response, ['cars', 'users']);
+            let data = await parseJSON(response, ['cars', 'users', 'wheels']);
             if (!data) throw new Error(await showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
 
             const container = document.querySelector('#leaderboard-container');
@@ -120,9 +132,10 @@ window.addEventListener('load', async () => {
 
             let add = '<div class="people all leaderboard shown"><h2></h2><h2>Stinky person</h2><h2>Cars created</h2><h2>Cars scrutineered</h2><h2>Lowest drag achieved</h2><h2>Wheels created</h2><h2>Lowest MoI achieved</h2>';
             let increment = 1;
-            data.users = fetchLowestDrag(data.cars, data.users);
+            data.users = fetchLowestDrag(data.cars, data.users, data.wheels);
+
             for (let i of data.users) {
-                add += `<p class="number">${increment}</p><div class="person a${i.userid}"><img src="${pfpMapping[i.userid]}"><p>${i.name}</p></div><p class="cars-created a${i.userid}">${i.iterations || '0'}</p><p class="cars-scrutineered a${i.userid}">${i.scrutineers || '0'}</p><p class="lowest-drag a${i.userid}">${i.lowestDrag || 'N/A'}</p><p class="wheels-created a${i.userid}">TBC</p><p class="lowest-moi a${i.userid}">TBC</p>`;
+                add += `<p class="number">${increment}</p><div class="person a${i.userid}"><img src="${pfpMapping[i.userid]}"><p>${i.name}</p></div><p class="cars-created a${i.userid}">${i.iterations || '0'}</p><p class="cars-scrutineered a${i.userid}">${i.scrutineers || '0'}</p><p class="lowest-drag a${i.userid}">${i.lowestDrag || 'N/A'}</p><p class="wheels-created a${i.userid}">${i['wheel_iterations']}</p><p class="lowest-moi a${i.userid}">${i.lowestMOI}</p>`;
                 increment++;
             }
             container.innerHTML += `${add}</div>`;

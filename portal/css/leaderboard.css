@@ -74,7 +74,7 @@
     line-height: 2em;
 }
 
-.leaderboard.all {
+.leaderboard.all, .leaderboard.wheels {
     grid-template-columns: repeat(7, auto);
 }
 
@@ -310,7 +310,7 @@ model-viewer {
         padding-left: 0.5em;
     }
 
-    #leaderboard-container .leaderboard.all {
+    #leaderboard-container .leaderboard.all, #leaderboard-container .leaderboard.wheels {
         grid-template-columns: repeat(7, max-content);
     }
 

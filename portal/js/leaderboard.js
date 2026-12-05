@@ -209,21 +209,16 @@ window.addEventListener('load', async () => {
 
                 data.wheels = sortBy(data.wheels, order, j);
                 increment = 1;
-                /*
 
-                add += `<div class="cars ${i} leaderboard"><h2></h2><h2>Design</h2><h2>Creator</h2><h2>Scrutineer</h2><h2>Date created</h2><h2>Legality</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Options</h2>`;
-                for (let j of data.cars) {
-                    let legality;
-                    if (j.legal === 0) legality = 'No';
-                    if (j.legal === 1) legality = 'Yes';
-                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><div class="creator person a${j.creatorid}"><img src="${pfpMapping[j.creatorid]}"><p>${j.creatorName}</p></div><div class="scrutineer person a${j.scrutineerid}"><img src="${pfpMapping[j.scrutineerid]}"><p>${j.scrutineerName}</p></div><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid}">${legality}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><button class="download car a${j.carid}" onclick="viewMore('${j.iteration}')"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
+                add += `<div class="wheels ${i} leaderboard"><h2></h2><h2>Design</h2><h2>Creator</h2><h2>Date created</h2><h2>Factor of Safety</h2><h2>Moment of Inertia</h2><h2>Options</h2>`;
+                for (let j of data.wheels) {
+                    add += `<p class="number">${increment}</p><p class="name wheel a${j.wheelid}">${j['wheel_name']}</p><div class="creator person a${j.creatorid}"><img src="${pfpMapping[j.creatorid]}"><p>${j.creatorName}</p></div><p class="date wheel a${j.wheelid}">${new Date(j['date_created']).toDateString()}</p><p class="factor-of-safety wheel a${j.wheelid}">${j['factor_of_safety']}</p><p class="moi wheel a${j.wheelid}">${j['moment_of_inertia']}g/mm2</p><button class="download wheel a${j.wheelid}" onclick="viewMore('${j.iteration}', this)"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
                     increment++;
                 }
-                add += '</div>'; */
+                add += '</div>';
             }
 
             container.innerHTML += add;
-
 
             document.getElementById('options').style.display = 'flex';
 

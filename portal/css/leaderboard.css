@@ -182,6 +182,10 @@ model-viewer {
     width: 90% !important;
 }
 
+#model {
+    margin-bottom: 1em;
+}
+
 #x {
     position: absolute;
     top: 1.5em;
@@ -202,7 +206,7 @@ model-viewer {
 
 .chips {
     display: flex;
-    justify-content: space-between;
+    justify-content: space-evenly;
     width: 90%;
     margin-bottom: 1em;
 }

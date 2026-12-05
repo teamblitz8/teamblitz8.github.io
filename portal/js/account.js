@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (!response.ok) throw new Error(await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
         else {
-            let data = await parseJSON(response, ['cars', 'users']);
+            let data = await parseJSON(response, ['cars', 'users', 'wheels']);
             if (!data) throw new Error(await showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
                     
             let user;
@@ -191,12 +191,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             for (let i of data.cars) {
                 if (i.creatorid === user.userid) unsortedCars.push(i);
             }
+            const unsortedWheels = [];
+            for (let i of data.wheels) {
+                if (i.creatorid === user.userid) unsortedWheels.push(i);
+            }
 
             const cars = sortBy(unsortedCars, 'ascending', 'drag_force');
             let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
 
             for (let i of cars) {
-                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}')" class="view-button"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
             if (cars.length === 0) {
@@ -207,6 +211,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.querySelector('#designs-container').innerHTML = add;
             document.querySelector('#frontal_area').addEventListener('change', () => container.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
             document.querySelector('#drag_coefficient').addEventListener('change', () => container.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
+
+            const wheels = sortBy(unsortedWheels, 'ascending', 'moment_of_inertia');
+            add = '<h2>Name</h2><h2>Date created</h2><h2>Moment of Inertia</h2><h2>Factor of Safety</h2><h2>Options</h2>';
+
+            for (let i of wheels) {
+                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class"fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
+            }
+
+            if (wheels.length === 0) {
+                add = '<div class="error" id="empty-error">There appears to be no data. Try uploading a set of wheels!</div>';
+                document.querySelector('#wheeldesigns-container').classList.add('empty');
+            }
+
+            document.querySelector('#wheeldesigns-container').innerHTML = add;
 
             toggleFullScreen();
             toggleLoading('', false);
@@ -401,65 +419,129 @@ const logoutAll = async () => {
     }
 }
 
-const viewMore = async (iterationNumber) => {
-    try {
-        toggleFullScreen();
-        toggleLoading('Fetching data...', true);
-        const data = await getData('fullworks', iterationNumber);
-        const container = document.querySelector('.view');
-        container.querySelector('#car-name').innerText = `${data['car_name']} - iteration #${data.iteration}`;
-        container.querySelector('#download').href = data.model.data;
-        container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
-        if (data.preview.contentType === 'model/gltf-binary') {
-            container.querySelector('model-viewer').src = data.preview.data;
-            container.querySelector('model-viewer').style.display = 'block';
-            container.querySelector('#model').style.display = 'none';
+const viewMore = async (iterationNumber, button) => {
+    if (button.classList.contains('car')) {
+        try {
+            toggleFullScreen();
+            toggleLoading('Fetching data...', true);
+            const data = await getData('fullworks', iterationNumber);
+            const container = document.querySelector('.view');
+            container.querySelector('#car-name').innerText = `${data['car_name']} - iteration #${data.iteration}`;
+            container.querySelector('#download').href = data.model.data;
+            container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
+            if (data.preview.contentType === 'model/gltf-binary') {
+                console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget`);
+                container.querySelector('.view model-viewer').src = data.preview.data;
+                container.querySelector('.view model-viewer').style.display = 'block';
+                container.querySelector('#model').style.display = 'none';
+            }
+            else if (data.preview.contentType === 'image/png') {
+                container.querySelector('#model').src = data.preview.data;
+                container.querySelector('.view model-viewer').style.display = 'none';
+                container.querySelector('#model').style.display = 'block';
+            }
+            container.querySelector('#changes').innerHTML = '';
+            container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
+            container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
+            container.querySelector('#scrutineer').innerText = `Scrutineered by ${data.scrutineerName}`;
+            container.querySelector('#frontal-area').innerText = `Frontal area: ${data['frontal_area']}mm²`;
+            container.querySelector('#drag-coefficient').innerText = `Drag coefficient: ${data['drag_coefficient']}`;
+            container.querySelector('#drag-force').innerText = `Drag: ${data['drag_force']}N`;
+            container.querySelector('#iso').src = data.iso.data;
+            container.querySelector('#planes').src = data.planes.data;
+
+            let legal = '';
+            if (data.legal === 1) legal = 'Legal';
+            else if (data.legal === 0) legal = 'Illegal';
+
+            container.querySelector('#legality').innerText = legal;
+
+            if (data['derived_carid'] !== null) container.querySelector('#derived').innerText = `This car was derived from ${data.derivedCarName}, iteration #${data.derivedCarIteration}. Changes include:`;
+            else container.querySelector('#derived').innerText = `Key features include:`;
+
+            for (let i of data.changelog) {
+                container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
+            }
+            if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
+            else {
+                container.querySelector('#notes').innerText = data['additional_notes'];
+                container.querySelector('#notes-title').style.display = 'inline';
+            }
+
+            document.querySelector('#scrutineer').parentElement.style.display = 'inline';
+            document.querySelector('#legality').parentElement.style.display = 'inline';
+            document.querySelector('#planes-title').style.display = 'inline';
+            document.querySelector('#planes').style.display = 'block';
+            document.querySelector('#changes-title').innerText = 'Changes';
+
+            document.querySelector('.popup-shroud').style.display = 'flex';
+            document.querySelector('.view').style.display = 'block';
+            document.querySelector('.view model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+
+            toggleFullScreen();
+            toggleLoading('', false);
         }
-        else if (data.preview.contentType === 'image/png') {
-            container.querySelector('#model').src = data.preview.data;
-            container.querySelector('model-viewer').style.display = 'none';
-            container.querySelector('#model').style.display = 'block';
+        catch (error) {
+            toggleLoading('', false);
+            await showError(error, false, false, undefined, undefined, false, '#main-error');
         }
-        container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
-        container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
-        container.querySelector('#scrutineer').innerText = `Scrutineered by ${data.scrutineerName}`;
-
-        let legal = '';
-        if (data.legal === 1) legal = 'Legal';
-        else if (data.legal === 0) legal = 'Illegal';
-
-        container.querySelector('#legality').innerText = legal;
-
-        container.querySelector('#frontal-area').innerText = `Frontal area: ${data['frontal_area']}mm²`;
-        container.querySelector('#drag-coefficient').innerText = `Drag coefficient: ${data['drag_coefficient']}`;
-        container.querySelector('#drag-force').innerText = `Drag: ${data['drag_force']}N`;
-        container.querySelector('#iso').src = data.iso.data;
-        container.querySelector('#planes').src = data.planes.data;
-        if (data['derived_carid'] !== null) container.querySelector('#derived').innerText = `This car was derived from ${data.derivedCarName}, iteration #${data.derivedCarIteration}. Changes include:`;
-        else container.querySelector('#derived').innerText = `Key features include:`;
-
-        for (let i of data.changelog) {
-            container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
-        }
-        if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
-        else container.querySelector('#notes').innerText = data['additional_notes']
-
-        document.querySelector('.popup-shroud').style.display = 'flex';
-        if (window.innerWidth >= 1000) document.querySelector('.popup-container').style.width = '60vw';
-        else document.querySelector('.popup-container').style.width = '90%';
-        document.querySelector('.popup-container').style.height = '90vh';
-        
-        document.querySelector('.view').style.display = 'block';
-        document.querySelector('.edit').style.display = 'none';
-        if (window.innerWidth >= 1000) document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`);
-        else document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth}px`);
-
-        toggleFullScreen();
-        toggleLoading('', false);
     }
-    catch (error) {
-        toggleLoading('', false);
-        await showError(error, false, false, undefined, undefined, false, '#main-error');
+    else if (button.classList.contains('wheel')) {
+        try {
+            toggleFullScreen();
+            toggleLoading('Fetching data...', true);
+            const data = await getWheelData('fullworks', iterationNumber);
+            const container = document.querySelector('.view');
+            container.querySelector('#car-name').innerText = `${data['wheel_name']} - iteration #${data.iteration}`;
+            container.querySelector('#download').href = data.model.data;
+            if (data.preview.contentType === 'model/gltf-binary') {
+                console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget bomboclat wallahi`);
+                container.querySelector('.view model-viewer').src = data.preview.data;
+                container.querySelector('.view model-viewer').style.display = 'block';
+                container.querySelector('#model').style.display = 'none';
+            }
+            else if (data.preview.contentType === 'image/png') {
+                container.querySelector('#model').src = data.preview.data;
+                container.querySelector('.view model-viewer').style.display = 'none';
+                container.querySelector('#model').style.display = 'block';
+            }
+
+            container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
+            container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
+            container.querySelector('#frontal-area').innerText = `Factor of Safety: ${data['factor_of_safety']}`;
+            container.querySelector('#drag-coefficient').innerText = '';
+            container.querySelector('#drag-force').innerText = `Drag: ${data['moment_of_inertia']}g/mm2`;
+
+            document.querySelector('.popup-shroud').style.display = 'flex';
+            document.querySelector('.view').style.display = 'block';
+            document.querySelector('.view model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+
+            document.querySelector('#scrutineer').parentElement.style.display = 'none';
+            document.querySelector('#legality').parentElement.style.display = 'none';
+            document.querySelector('#planes-title').style.display = 'none';
+            document.querySelector('#planes').style.display = 'none';
+            document.querySelector('#iso-title').innerText = 'FEA';
+            document.querySelector('#iso').src = data.fea.data;
+            document.querySelector('#changes-title').innerText = 'Key Features';
+            document.querySelector('#derived').innerText = '';
+            container.querySelector('#changes').innerHTML = '';
+            for (let i of data.features) {
+                container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
+            }
+
+            if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
+            else {
+                container.querySelector('#notes').innerText = data['additional_notes'];
+                container.querySelector('#notes-title').style.display = 'inline';
+            }
+
+            toggleFullScreen();
+            toggleLoading('', false);
+        }
+        catch (error) {
+            toggleLoading('', false);
+            await showError(error, false, false, undefined, undefined, false, '#main-error');
+        }
     }
 }
 

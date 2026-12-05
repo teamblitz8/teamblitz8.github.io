@@ -39,6 +39,7 @@ textarea {
     width: 80%;
     resize: none;
     font-family: "Dubai", -apple-system, "Helvetica", sans-serif;
+    padding: 0.5em 0;
     background-color: #1f2121;
     border: 1px solid #f8ac29;
     font-size: 1.1em;

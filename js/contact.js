@@ -67,20 +67,19 @@ form.addEventListener('submit', async (e) => {
     submit.disabled = true;
     
     try {
-        const url = new URL('https://back.teamblitz.pages.dev/api/contact');
-        const response = await fetch(url, {
+        const response = await fetch('https://back.teamblitz.workers.dev/api/contact', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: {
+            body: JSON.stringify({
                 firstName: inputs['first-name'].value.trim(),
                 lastName: inputs['last-name'].value.trim(),
                 email: inputs['email'].value.trim(),
                 company: inputs['company'].value.trim(),
                 message: inputs['message'].value.trim(),
                 captcha: captchaToken
-            }
+            })
         });
 
         if (response.ok) {

@@ -182,7 +182,7 @@ window.addEventListener('load', async () => {
                     let legality;
                     if (j.legal === 0) legality = 'No';
                     if (j.legal === 1) legality = 'Yes';
-                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><div class="creator person a${j.creatorid}"><img src="${pfpMapping[j.creatorid]}"><p>${j.creatorName}</p></div><div class="scrutineer person a${j.scrutineerid}"><img src="${pfpMapping[j.scrutineerid]}"><p>${j.scrutineerName}</p></div><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid}">${legality}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><button class="download car a${j.carid}" onclick="viewMore('${j.iteration}')"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
+                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><div class="creator person a${j.creatorid}"><img src="${pfpMapping[j.creatorid]}"><p>${j.creatorName}</p></div><div class="scrutineer person a${j.scrutineerid}"><img src="${pfpMapping[j.scrutineerid]}"><p>${j.scrutineerName}</p></div><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid}">${legality}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><button class="download car a${j.carid}" onclick="viewMore('${j.iteration}', this)"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
                     increment++;
                 }
                 add += '</div>';
@@ -254,15 +254,16 @@ const viewMore = async (iterationNumber, button) => {
             container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
             if (data.preview.contentType === 'model/gltf-binary') {
                 console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget`);
-                container.querySelector('model-viewer').src = data.preview.data;
-                container.querySelector('model-viewer').style.display = 'block';
+                container.querySelector('.view model-viewer').src = data.preview.data;
+                container.querySelector('.view model-viewer').style.display = 'block';
                 container.querySelector('#model').style.display = 'none';
             }
             else if (data.preview.contentType === 'image/png') {
                 container.querySelector('#model').src = data.preview.data;
-                container.querySelector('model-viewer').style.display = 'none';
+                container.querySelector('.view model-viewer').style.display = 'none';
                 container.querySelector('#model').style.display = 'block';
             }
+            container.querySelector('#changes').innerHTML = '';
             container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
             container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
             container.querySelector('#scrutineer').innerText = `Scrutineered by ${data.scrutineerName}`;
@@ -285,11 +286,20 @@ const viewMore = async (iterationNumber, button) => {
                 container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
             }
             if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
-            else container.querySelector('#notes').innerText = data['additional_notes']
+            else {
+                container.querySelector('#notes').innerText = data['additional_notes'];
+                container.querySelector('#notes-title').style.display = 'inline';
+            }
+
+            document.querySelector('#scrutineer').parentElement.style.display = 'inline';
+            document.querySelector('#legality').parentElement.style.display = 'inline';
+            document.querySelector('#planes-title').style.display = 'inline';
+            document.querySelector('#planes').style.display = 'block';
+            document.querySelector('#changes-title').innerText = 'Changes';
 
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.view').style.display = 'block';
-            document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+            document.querySelector('.view model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
 
             toggleFullScreen();
             toggleLoading('', false);
@@ -303,13 +313,50 @@ const viewMore = async (iterationNumber, button) => {
         try {
             toggleFullScreen();
             toggleLoading('Fetching data...', true);
-            const data = await getWheelData('metadata', iterationNumber);
+            const data = await getWheelData('fullworks', iterationNumber);
             const container = document.querySelector('.view');
             container.querySelector('#car-name').innerText = `${data['wheel_name']} - iteration #${data.iteration}`;
+            container.querySelector('#download').href = data.model.data;
+            if (data.preview.contentType === 'model/gltf-binary') {
+                console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget bomboclat wallahi`);
+                container.querySelector('.view model-viewer').src = data.preview.data;
+                container.querySelector('.view model-viewer').style.display = 'block';
+                container.querySelector('#model').style.display = 'none';
+            }
+            else if (data.preview.contentType === 'image/png') {
+                container.querySelector('#model').src = data.preview.data;
+                container.querySelector('.view model-viewer').style.display = 'none';
+                container.querySelector('#model').style.display = 'block';
+            }
+
+            container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
+            container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
+            container.querySelector('#frontal-area').innerText = `Factor of Safety: ${data['factor_of_safety']}`;
+            container.querySelector('#drag-coefficient').innerText = '';
+            container.querySelector('#drag-force').innerText = `Drag: ${data['moment_of_inertia']}g/mm2`;
 
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.view').style.display = 'block';
-            document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+            document.querySelector('.view model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+
+            document.querySelector('#scrutineer').parentElement.style.display = 'none';
+            document.querySelector('#legality').parentElement.style.display = 'none';
+            document.querySelector('#planes-title').style.display = 'none';
+            document.querySelector('#planes').style.display = 'none';
+            document.querySelector('#iso-title').innerText = 'FEA';
+            document.querySelector('#iso').src = data.fea.data;
+            document.querySelector('#changes-title').innerText = 'Key Features';
+            document.querySelector('#derived').innerText = '';
+            container.querySelector('#changes').innerHTML = '';
+            for (let i of data.features) {
+                container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
+            }
+
+            if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
+            else {
+                container.querySelector('#notes').innerText = data['additional_notes'];
+                container.querySelector('#notes-title').style.display = 'inline';
+            }
 
             toggleFullScreen();
             toggleLoading('', false);

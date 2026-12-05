@@ -493,11 +493,11 @@ const loadMore = async (type) => {
 
     if (type === 'cars') {
         button.querySelector('#car-button').innerHTML = 'Fetching car..';
-        await processFullCar(nextIteration);
+        await processFullCar(nextIteration || 0);
     }
     else if (type === 'wheels') {
         button.querySelector('#wheel-button').innerHTML = 'Fetching wheel..';
-        await processFullWheel(nextWheelIteration);
+        await processFullWheel(nextWheelIteration || 0);
     }
 
     if (nextIteration === 0) button.querySelector('#car-button').style.display = 'none';

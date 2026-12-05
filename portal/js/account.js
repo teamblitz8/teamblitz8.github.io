@@ -665,12 +665,12 @@ const edit = async (iterationNumber, button) => {
             container.querySelector('#aname').innerText = `Editing ${data['wheel_name']}`;
             container.querySelector('#wheel_name').value = data['wheel_name'];
             const date = new Date(data['date_created']);
-            container.querySelector('#date_created').value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            container.querySelector('#wheeldate_created').value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
             container.querySelector('#factor_of_safety').value = data['factor_of_safety'];
             container.querySelector('#moment_of_inertia').value = data['moment_of_inertia'];
 
             container.querySelector('#features').value = data.features.join('[BRK;]');
-            container.querySelector('#additional_notes').value = data['additional_notes'];
+            container.querySelector('#wheeladditional_notes').value = data['additional_notes'];
             container.id = `i${data.wheelid}`;
 
             document.querySelector('.popup-shroud').style.display = 'flex';
@@ -1067,8 +1067,13 @@ customisation.addEventListener('submit', async (e) => {
     hideError('#custom-error');
     const selected = document.querySelector('input[name="dashboard"]:checked');
     if (selected) {
-        localStorage.setItem('dashboard', selected.value);
-        showError('Updated successfully', false, false, false, false, true, '#custom-error');
+        try {
+            localStorage.setItem('dashboard', selected.value);
+            showError('Updated successfully', false, false, false, false, true, '#custom-error');
+        }
+        catch (error) {
+            showError(error, false, false, false, false, false, '#custom-error');
+        }
     }
     else {
         document.querySelector('#custom-error').innerText = 'Select an option before pressing submit.';

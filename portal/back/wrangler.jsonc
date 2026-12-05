@@ -54,6 +54,21 @@
 			"bucket_name": "blitz",
 			"binding": "blitzr2"
 		}
+	],
+	"send_email": [
+		{
+			"name": "blitzemail"
+		},
+		{
+			"name": "SEND_MESSAGE",
+			"destination_address": "business@teamblitz.uk",
+		},
+		{
+			"name": "RESTRICTED_EMAIL",
+			"allowed_sender_addresses": [
+				"noreply@teamblitz.uk",
+			],
+		},
 	]
 	/**
 	 * Smart Placement

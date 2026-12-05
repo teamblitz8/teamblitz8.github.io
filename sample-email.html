@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <div id="header">
+            <img src="./imgs/blitzLogo_TransparentSquare.svg">
+        </div>
+        <div id="title">
+            <h1>There's been a new message from the website</h1>
+        </div>
+        <div id="main">
+            <div id="main-content">
+                <p>Hello all, someone has sent a message on the site.</p>
+                <p><span class="bold">Name:</span> John Smith</p>
+                <p><span class="bold">Email address:</span> johnsmith@gmail.com</p>
+                <p><span class="bold">Company:</span> John Smith Ltd</p>
+                <p><span class="bold">Message:</span></p>
+                <p class="italics">Wassup</p>
+            </div>
+            <div id="signoff">
+                <p>Follow up their message by sending an email to johnsmith@gmail.com.</p>
+                <p><span class="bold">Remember to attach the sponsorship prospectus with your email.</span></p>
+            </div>
+        </div>
+        <div id="footer">
+            <p>This is an automated email.</p>
+            <p>Replies to this email are not monitored.</p>
+            <br>
+            <p>Follow us on Instagram <a href="https://www.instagram.com/teamblitz.uk/">@teamblitz.uk</a></p>
+            <p>Visit our website <a href="https://teamblitz.uk">teamblitz.uk</a></p>
+        </div>
+        <div id="end">
+            <img src="./imgs/blitzLogo_TransparentSquare.svg">
+        </div>
+    </body>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            font-family: 'Dubai', -apple-system, 'Segoe UI', sans-serif;
+        }
+        html {
+            font-size: 1vw;
+        }
+        #main, #header, #title, #footer, #end {
+            text-align: center;
+            width: 33%;
+            margin: auto;
+            padding: 1em 3em;
+        }
+        #title, #footer {
+            background-color: #f5d53d;
+        }
+        #header, #end {
+            background-color: #1f2121;
+        }
+        #main {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
+        }
+        #header img, #end img {
+            width: 15%;
+        }
+        span.bold {
+            font-weight: 600;
+        }
+        h1 {
+            font-size: 1.7em;
+        }
+        p {
+            font-size: 1em;
+        }
+        p.italics {
+            font-style: italic;
+        }
+    </style>
+</html>

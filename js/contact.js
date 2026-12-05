@@ -43,17 +43,17 @@ form.addEventListener('submit', async (e) => {
         for (let [key, value] of Object.entries(inputs)) {
             if (!value.value) throw new Error('You must fill in all fields.');
             if (key === 'first-name' || key === 'last-name' || key === 'company') {
-                if (value.value.length > 40 || value.value.length < 3) throw new Error(`Please ensure that ${key.split('-').map(a => a[0].toUpperCase() + a.slice(1)).join(' ')} is between 3 and 40 characters long.`);
+                if (value.value.trim().length > 40 || value.value.trim().length < 3) throw new Error(`Please ensure that ${key.split('-').map(a => a[0].toUpperCase() + a.slice(1)).join(' ')} is between 3 and 40 characters long.`);
             }
             if (key === 'first-name' || key === 'last-name') {
                 if (/^[a-zA-Z]+$/.test(value.value)) throw new Error(`Please ensure that ${key.split('-').map(a => a[0].toUpperCase() + a.slice(1)).join(' ')} does not contain any numbers or symbols.`);
             }
             if (key === 'email') {
-                if (value.value.length > 254 || value.value.length < 3 || !value.value.includes('@') || !value.value.includes('.')) throw new Error('Please enter a valid email address.');
+                if (value.value.trim().length > 254 || value.value.trim().length < 3 || !value.value.includes('@') || !value.value.includes('.')) throw new Error('Please enter a valid email address.');
                 if (value.value.split('@')[0].length > 64 || !value.value.split('@')[1].includes('.') || (value.value.split('@')[1].split('.').length - 1) !== 1) throw new Error('Please enter a valid email address.');
             }
             if (key === 'message') {
-                if (value.value.length > 3000 || value.value.length < 3) throw new Error(`Please ensure that your message is between 3 and 3000 characters long.`); 
+                if (value.value.trim().length > 3000 || value.value.trim().length < 3) throw new Error(`Please ensure that your message is between 3 and 3000 characters long.`); 
             }
         }
     }
@@ -74,11 +74,11 @@ form.addEventListener('submit', async (e) => {
                 'Content-Type': 'application/json'
             },
             body: {
-                firstName: inputs['first-name'],
-                lastName: inputs['last-name'],
-                email: inputs['email'],
-                company: inputs['company'],
-                message: inputs['message'],
+                firstName: inputs['first-name'].value.trim(),
+                lastName: inputs['last-name'].value.trim(),
+                email: inputs['email'].value.trim(),
+                company: inputs['company'].value.trim(),
+                message: inputs['message'].value.trim(),
                 captcha: captchaToken
             }
         });

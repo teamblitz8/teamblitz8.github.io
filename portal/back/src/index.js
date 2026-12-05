@@ -1519,7 +1519,27 @@ export default {
 					return buildResponse('CAPTCHA failed.', 401, normalHeader);
 				}
 
-				// send an email
+				const formattedCompany = '';
+				for (let i of company.split(' ')) {
+					formattedCompany += `${i[0].toUpperCase()}${i.slice(1).toLowerCase()} `;
+				}
+
+				try {
+					await env.blitzemail.send({
+						to: 'business@teamblitz.uk',
+						from: 'noreply@teamblitz.uk',
+						subject: `New message from ${firstName[0].toUpperCase() + firstName.slice(1).toLowerCase()} ${lastName[0].toUpperCase() + lastName.slice(1).toLowerCase()} at ${formattedCompany.trim()}, sent from teamblitz.uk`,
+						html: `<!DOCTYPE html><html><body><div id="header"><img src="https://teamblitz.uk/imgs/blitzLogo_TransparentSquare.svg"></div><div id="title"><h1>There's been a new message from the website</h1></div><div id="main"><div id="main-content"><p>Hello all, someone has sent a message on the site.</p><p><span class="bold">Name:</span> ${firstName[0].toUpperCase() + firstName.slice(1).toLowerCase()} ${lastName[0].toUpperCase() + lastName.slice(1).toLowerCase()}</p><p><span class="bold">Email address:</span> ${email.toLowerCase()}</p><p><span class="bold">Company:</span> ${formattedCompany}</p><p><span class="bold">Message:</span></p><p class="italics">${message}</p></div><div id="signoff"><p>Follow up their message by sending an email to ${email.toLowerCase()}.</p><p><span class="bold">Remember to attach the sponsorship prospectus with your email.</span></p></div></div><div id="footer"><p>This is an automated email.</p><p>Replies to this email are not monitored.</p><br><p>Follow us on Instagram <a href="https://www.instagram.com/teamblitz.uk/">@teamblitz.uk</a></p><p>Visit our website <a href="https://teamblitz.uk">teamblitz.uk</a></p></div><div id="end"><img src="https://teamblitz.uk/imgs/blitzLogo_TransparentSquare.svg"></div></body><style>* {margin: 0;padding: 0;border: 0;font-family: 'Dubai', -apple-system, 'Segoe UI', sans-serif;}html {font-size: 1vw;}#main, #header, #title, #footer, #end {text-align: center;width: 33%;margin: auto;padding: 1em 3em;}#title, #footer {background-color: #f5d53d;}#header, #end {background-color: #1f2121;}#main {text-align: left;display: flex;flex-direction: column;gap: 1em;}#header img, #end img {width: 15%;}span.bold {font-weight: 600;}h1 {font-size: 1.7em;}p {font-size: 1em;}p.italics {font-style: italic;}</style></html>`
+					});
+					return buildResponse('Email sent successfully.', 200, normalHeader);
+				}
+				catch (error) {
+					const code =
+						error instanceof Error && "code" in error ? error.code : undefined;
+					const message = error instanceof Error ? error.message : String(error);
+					log('error', url.pathname, request, `Email sending failed with code ${code}.`, message);
+					return buildResponse('There was an unexpected error.', 500, normalHeader);
+				}
 			}
 
 			else return buildResponse('Not Found', 404, normalHeader);

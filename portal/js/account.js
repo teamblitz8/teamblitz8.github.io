@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
 
             for (let i of cars) {
-                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class"edit-button car"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}', this)" class="delete-button car"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
             if (cars.length === 0) {
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             add = '<h2>Name</h2><h2>Date created</h2><h2>Moment of Inertia</h2><h2>Factor of Safety</h2><h2>Options</h2>';
 
             for (let i of wheels) {
-                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class"fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}')" class"edit-button"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}')" class="delete-button"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class"fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button wheel"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class"edit-button wheel"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}', this)" class="delete-button wheel"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
             if (wheels.length === 0) {
@@ -245,6 +245,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const iso = document.querySelector('#iso-edit');
     const planes = document.querySelector('#planes-edit');
     const preview = document.querySelector('#preview');
+    const wheelModel = document.querySelector('#wheelf3d');
+    const wheelPreview = document.querySelector('#wheelpreview');
+    const fea = document.querySelector('#fea-edit');
 
     document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
     document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
@@ -254,11 +257,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         else document.querySelector('#funny').style.display = 'none';
     });
 
-    for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview })) {
+    for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview, wheelModel: wheelModel, fea: fea, wheelPreview: wheelPreview })) {
         value.addEventListener('change', () => {
             if (value.files.length !== 0) {
                 document.getElementById(`${key}-button`).innerText = `File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
-                if (key !== 'preview' && key !== 'carModel') {
+                if (key !== 'preview' && key !== 'carModel' && key !== 'wheelModel' && key !== 'wheelPreview') {
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                     document.querySelector(`#${key}-preview-png`).style.display = 'block';
                 }
@@ -273,6 +276,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                         document.querySelector(`#${key}-preview-glb`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-glb').style.display = 'block';
                         document.querySelector('#preview-preview-png').style.display = 'none';
+                    }
+                }
+                else if (key === 'wheelPreview') {
+                    const extension = value.files[0].name.split('.')[1];
+                    if (extension === 'png') {
+                        document.querySelector(`#wheelpreview-preview-png`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector('#wheelpreview-preview-png').style.display = 'block';
+                        document.querySelector('#wheelpreview-preview-glb').style.display = 'none';
+                    }
+                    else if (extension === 'glb') {
+                        document.querySelector(`#wheelpreview-preview-glb`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector('#wheelpreview-preview-glb').style.display = 'block';
+                        document.querySelector('#wheelpreview-preview-png').style.display = 'none';
                     }
                 }
             }
@@ -295,6 +311,20 @@ document.addEventListener('DOMContentLoaded', async () => {
                     document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)';
                     document.querySelector('#planes-preview-png').src = '';
                     document.querySelector('#planes-preview-png').style.display = 'none';
+                }
+                else if (key === 'wheelPreview') {
+                    document.getElementById(`wheelpreview-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)';
+                    document.querySelector('#wheelpreview-preview-png').src = '';
+                    document.querySelector('#wheelpreview-preview-glb').style.display = 'none';
+                    document.querySelector('#wheelpreview-preview-png').style.display = 'none';
+                }
+                else if (key === 'wheelModel') {
+                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)';
+                }
+                else if (key === 'fea') {
+                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload FEA screenshot (.png)';
+                    document.querySelector('#fea-preview-png').src = '';
+                    document.querySelector('#fea-preview-png').style.display = 'none';
                 }
             }
         })
@@ -510,7 +540,7 @@ const viewMore = async (iterationNumber, button) => {
             container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
             container.querySelector('#frontal-area').innerText = `Factor of Safety: ${data['factor_of_safety']}`;
             container.querySelector('#drag-coefficient').innerText = '';
-            container.querySelector('#drag-force').innerText = `Drag: ${data['moment_of_inertia']}g/mm2`;
+            container.querySelector('#drag-force').innerText = `Moment of Inertia: ${data['moment_of_inertia']}g/mm2`;
 
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.view').style.display = 'block';
@@ -545,54 +575,91 @@ const viewMore = async (iterationNumber, button) => {
     }
 }
 
-const edit = async (iterationNumber) => {
-    try {
-        toggleFullScreen();
-        toggleLoading('Fetching data...', true);
-        const { data } = await getData('text', iterationNumber);
-        const container = document.querySelector('.edit');
-        container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
-        container.querySelector('#car_name').value = data['car_name'];
-        const date = new Date(data['date_created']);
-        container.querySelector('#date_created').value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-        container.querySelector(`#${data.scrutineerName.toLowerCase()}`).checked = true;
-        container.querySelector('#frontal_area').value = data['frontal_area'];
-        container.querySelector('#drag_coefficient').value = data['drag_coefficient'];
+const edit = async (iterationNumber, button) => {
+    if (button.classList.contains('car')) {
+        try {
+            toggleFullScreen();
+            toggleLoading('Fetching data...', true);
+            const { data } = await getData('text', iterationNumber);
+            const container = document.querySelector('.edit.car');
+            container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
+            container.querySelector('#car_name').value = data['car_name'];
+            const date = new Date(data['date_created']);
+            container.querySelector('#date_created').value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            container.querySelector(`#${data.scrutineerName.toLowerCase()}`).checked = true;
+            container.querySelector('#frontal_area').value = data['frontal_area'];
+            container.querySelector('#drag_coefficient').value = data['drag_coefficient'];
 
-        let val;
-        if (data.legal === 1) val = 'yes';
-        else if (data.legal === 0) val = 'no';
+            let val;
+            if (data.legal === 1) val = 'yes';
+            else if (data.legal === 0) val = 'no';
 
-        container.querySelector(`#${val}`).checked = true;
+            container.querySelector(`#${val}`).checked = true;
 
-        for (let i of container.querySelector('#derivedCar').querySelectorAll('option')) {
-            if (Number(i.value) === data.iteration) i.remove();
-            if (Number(i.value) === data.derivedCarIteration) {
-                i.selected = true;
-                break;
+            for (let i of container.querySelector('#derivedCar').querySelectorAll('option')) {
+                if (Number(i.value) === data.iteration) i.remove();
+                if (Number(i.value) === data.derivedCarIteration) {
+                    i.selected = true;
+                    break;
+                }
             }
+
+            container.querySelector('#changelog').value = data.changelog.join('[BRK;]');
+            container.querySelector('#additional_notes').value = data['additional_notes'];
+            container.id = `i${data.carid}`;
+
+            document.querySelector('.popup-shroud').style.display = 'flex';
+            document.querySelector('.edit.car').style.display = 'block';
+            document.querySelector('.popup-container').style.height = '90vh';
+            if (window.innerWidth >= 1000) document.querySelector('.popup-container').style.width = '60vw';
+            else document.querySelector('.popup-container').style.width = '90%';
+            document.querySelector('.view').style.display = 'none';
+
+            if (window.innerWidth >= 1000) document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`);
+            else document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth}px`);
+
+            toggleFullScreen();
+            toggleLoading('', false);
         }
-
-        container.querySelector('#changelog').value = data.changelog.join('[BRK;]');
-        container.querySelector('#additional_notes').value = data['additional_notes'];
-        container.id = `i${data.carid}`;
-
-        document.querySelector('.popup-shroud').style.display = 'flex';
-        document.querySelector('.edit').style.display = 'block';
-        document.querySelector('.popup-container').style.height = '90vh';
-        if (window.innerWidth >= 1000) document.querySelector('.popup-container').style.width = '60vw';
-        else document.querySelector('.popup-container').style.width = '90%';
-        document.querySelector('.view').style.display = 'none';
-
-        if (window.innerWidth >= 1000) document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`);
-        else document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth}px`);
-
-        toggleFullScreen();
-        toggleLoading('', false);
+        catch (error) {
+            toggleLoading('', false);
+            await showError(error, false, false, undefined, undefined, false, '#main-error');
+        }
     }
-    catch (error) {
-        toggleLoading('', false);
-        await showError(error, false, false, undefined, undefined, false, '#main-error');
+    else if (button.classList.contains('wheel')) {
+        try {
+            toggleFullScreen();
+            toggleLoading('Fetching data...', true);
+            const { data } = await getWheelData('metadata', iterationNumber);
+            const container = document.querySelector('.edit.wheel');
+            container.querySelector('#aname').innerText = `Editing ${data['wheel_name']}`;
+            container.querySelector('#car_name').value = data['wheel_name'];
+            const date = new Date(data['date_created']);
+            container.querySelector('#date_created').value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            container.querySelector('#factor_of_safety').value = data['factor_of_safety'];
+            container.querySelector('#moment_of_inertia').value = data['moment_of_inertia'];
+
+            container.querySelector('#features').value = data.features.join('[BRK;]');
+            container.querySelector('#additional_notes').value = data['additional_notes'];
+            container.id = `i${data.wheelid}`;
+
+            document.querySelector('.popup-shroud').style.display = 'flex';
+            document.querySelector('.edit.wheel').style.display = 'block';
+            document.querySelector('.popup-container').style.height = '90vh';
+            if (window.innerWidth >= 1000) document.querySelector('.popup-container').style.width = '60vw';
+            else document.querySelector('.popup-container').style.width = '90%';
+            document.querySelector('.view').style.display = 'none';
+
+            if (window.innerWidth >= 1000) document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`);
+            else document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth}px`);
+
+            toggleFullScreen();
+            toggleLoading('', false);
+        }
+        catch (error) {
+            toggleLoading('', false);
+            await showError(error, false, false, undefined, undefined, false, '#main-error');
+        }
     }
 }
 

@@ -1161,20 +1161,6 @@ export default {
 				return carFetch.response;
 			}
 
-			else if (url.pathname === '/api/all-wheels') {
-				const requestCheck = await checkRequest(url.pathname, request, ['GET']);
-				if (!requestCheck.success) return requestCheck.response;
-
-				const handleIP = await handleIPBan(url.pathname, request, env);
-				if (!handleIP.allow) return handleIP.response;
-
-				const sessionCheck = await checkSession(request, url.pathname, env);
-				if (!sessionCheck.allow) return sessionCheck.response;
-
-				const wheelFetch = await fetchAllWheels(env, url.pathname, request);
-				return wheelFetch.response;
-			}
-
 			else if (url.pathname === '/api/leaderboard') {
 				const requestCheck = await checkRequest(url.pathname, request, ['GET']);
 				if (!requestCheck.success) return requestCheck.response;

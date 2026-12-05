@@ -257,19 +257,19 @@
     padding-bottom: 1em;
 }
 
-#designs-wrapper #designs-container, #wheeldesigns-wrapper #wheeldesigns-container h2 {
+#designs-wrapper #designs-container h2, #wheeldesigns-wrapper #wheeldesigns-container h2 {
     font-size: 1.25em;
 }
 
-#designs-wrapper #designs-container, #wheeldesigns-wrapper #wheeldesigns-container p {
+#designs-wrapper #designs-container p, #wheeldesigns-wrapper #wheeldesigns-container p {
     background: transparent;
 }
 
-#designs-wrapper #designs-container, #wheeldesigns-wrapper #wheeldesigns-container div.options button {
+#designs-wrapper #designs-container div.options button, #wheeldesigns-wrapper #wheeldesigns-container div.options button {
     border-radius: 100vh;
 }
 
-#designs-wrapper #designs-container, #wheeldesigns-wrapper #wheeldesigns-container div.options button i {
+#designs-wrapper #designs-container div.options button i, #wheeldesigns-wrapper #wheeldesigns-container div.options button i {
     padding: 0;
 }
 

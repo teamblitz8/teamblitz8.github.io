@@ -110,16 +110,16 @@
                                 <p class="yellow" id="drag-force"></p>
                                 <h2>Iso Surfaces</h2>
                                 <img src="" id="iso">
-                                <h2>Planes</h2>
+                                <h2 id="planes-title">Planes</h2>
                                 <img src="" id="planes">
-                                <h2>Changes</h2>
+                                <h2 id="changes-title">Changes</h2>
                                 <p id="derived"></p>
                                 <ul id="changes">
                                 </ul>
                                 <h2 id="notes-title">Notes</h2>
                                 <p id="notes"></p>
                             </div>
-                            <div class="popup edit" id="icarid">
+                            <div class="popup edit car" id="icarid">
                                 <button class="x" onclick="hidePopup()"><i class="fa-solid fa-x"></i></button>
                                 <h1>Edit a design</h1>
                                 <p id="aname"></p>
@@ -215,6 +215,71 @@
                                     </div>
                                     <div class="question" id="submit-container">
                                         <button type="submit" id="edit-submit">Submit</button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="popup edit wheel" id="iwheelid">
+                                <button class="x" onclick="hidePopup()"><i class="fa-solid fa-x"></i></button>
+                                <h1>Edit a design</h1>
+                                <p id="aname"></p>
+                                <div id="edit-wheel-error" class="error"></div>
+                                <form novalidate id="edit-wheel">
+                                    <div class="question" id="name-container">
+                                        <label for="wheel_name">Wheel name</label>
+                                        <br>
+                                        <input type="text" name="wheel_name" id="wheel_name">
+                                    </div>
+                                    <div class="question" id="wheeldate-container">
+                                        <label for="wheeldate_created">Date created</label>
+                                        <br>
+                                        <input type="date" name="wheeldate_created" id="wheeldate_created">
+                                    </div>
+                                    <h2>Quantitative CFD data</h2>
+                                    <div class="question" id="fos-container">
+                                        <label for="factor_of_safety">Factor of Safety</label>
+                                        <br>
+                                        <div class="sidebyside">
+                                            <input type="number" placeholder="67.67676767" name="factor_of_safety" id="factor_of_safety">
+                                            <p class="label">(dimensionless ratio)</p>
+                                        </div>
+                                    </div>
+                                    <div class="question" id="moi-container">
+                                        <label for="moment_of_inertia">Moment of Inertia</label>
+                                        <br>
+                                        <div class="sidebyside">
+                                            <input type="number" placeholder="6.7676767" name="moment_of_inertia" id="moment_of_inertia">
+                                            <p class="label">(dimensionless scalar)</p>
+                                        </div>
+                                    </div>
+                                    <h2>Features</h2>
+                                    <div class="question" id="features-container">
+                                        <label for="features">What changes have been made from the previous car, or what are its key features?</label>
+                                        <br>
+                                        <textarea id="features" placeholder="Enter all key features of this design; please separate each one by placing [BRK;] between each one."></textarea>
+                                    </div>
+                                    <h2>Additional information</h2>
+                                    <div class="question" id="wheeladditional_notes-container">
+                                        <label for="wheeladditional_notes">Any additional details?</label>
+                                        <br>
+                                        <textarea id="wheeladditional_notes" placeholder="Enter any additional information here."></textarea>
+                                    </div>
+                                    <h2>File uploads</h2>
+                                    <button type="button" onclick="document.getElementById('wheelf3d').click()" id="wheelModel-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)</button>
+                                    <br>
+                                    <button type="button" onclick="document.getElementById('wheelpreview').click()" id="wheelpreview-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)</button>
+                                    <img class="img-preview" id="wheelpreview-preview-png">
+                                    <model-viewer class="img-preview" id="wheelpreview-preview-glb" camera-controls></model-viewer>
+                                    <br>
+                                    <button type="button" onclick="document.getElementById('fea-edit').click()" id="fea-button"><i class="fa-solid fa-cloud-arrow-up"></i> Upload FEA screenshot (.png)</button>
+                                    <img class="img-preview" id="fea-preview-png">
+                                    <input type="file" id="wheelf3d" class="hidden" accept=".f3d,.f3z" name="wheel-model">
+                                    <input type="file" id="wheelpreview" class="hidden" name="preview" accept="image/png,.glb,model/gltf-binary">
+                                    <input type="file" id="fea-edit" class="hidden" accept="image/png" name="fea">
+                                    <div class="question" id="captcha-edit">
+                                        <div class="g-recaptcha" data-sitekey="6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD" data-action="EDIT-WHEEL"></div>
+                                    </div>
+                                    <div class="question" id="wheelsubmit-container">
+                                        <button type="submit" id="wheeledit-submit">Submit</button>
                                     </div>
                                 </form>
                             </div>

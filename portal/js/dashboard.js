@@ -51,9 +51,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const planes = document.querySelector('#planes');
     const preview = document.querySelector('#preview');
 
-    // await processFullCar(0);
-    // await processFullWheel(0);
-    showPopup();
+    await processFullCar(0);
+    await processFullWheel(0);
 
     await fetchSelects();
 

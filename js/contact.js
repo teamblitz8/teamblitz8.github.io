@@ -46,7 +46,7 @@ form.addEventListener('submit', async (e) => {
                 if (value.value.trim().length > 40 || value.value.trim().length < 3) throw new Error(`Please ensure that ${key.split('-').map(a => a[0].toUpperCase() + a.slice(1)).join(' ')} is between 3 and 40 characters long.`);
             }
             if (key === 'first-name' || key === 'last-name') {
-                if (/^[a-zA-Z]+$/.test(value.value)) throw new Error(`Please ensure that ${key.split('-').map(a => a[0].toUpperCase() + a.slice(1)).join(' ')} does not contain any numbers or symbols.`);
+                if (!/^[\p{L} '’-]+$/u.test(value.value.trim())) throw new Error(`Please ensure that ${key.split('-').map(a => a[0].toUpperCase() + a.slice(1)).join(' ')} does not contain any numbers or symbols.`);
             }
             if (key === 'email') {
                 if (value.value.trim().length > 254 || value.value.trim().length < 3 || !value.value.includes('@') || !value.value.includes('.')) throw new Error('Please enter a valid email address.');

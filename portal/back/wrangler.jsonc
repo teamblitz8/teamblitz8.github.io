@@ -57,17 +57,11 @@
 	],
 	"send_email": [
 		{
-			"name": "blitzemail"
-		},
-		{
-			"name": "SEND_MESSAGE",
-			"destination_address": "business@teamblitz.uk",
-		},
-		{
-			"name": "RESTRICTED_EMAIL",
+			"name": "blitzemail",
 			"allowed_sender_addresses": [
 				"noreply@teamblitz.uk",
 			],
+			"destination_address": "business@teamblitz.uk",
 		},
 	]
 	/**

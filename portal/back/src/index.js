@@ -1454,7 +1454,8 @@ export default {
 					requirements: {
 						dataType: 'string',
 						minLength: 3,
-						maxLength: 40
+						maxLength: 40,
+						symbolsAllowed: false
 					}
 				}, {
 					name: 'lastName',
@@ -1462,7 +1463,8 @@ export default {
 					requirements: {
 						dataType: 'string',
 						minLength: 3,
-						maxLength: 40
+						maxLength: 40,
+						symbolsAllowed: false
 					}
 				}, {
 					name: 'email',
@@ -1478,7 +1480,7 @@ export default {
 					requirements: {
 						dataType: 'string',
 						minLength: 3,
-						maxLength: 40
+						maxLength: 40,
 					}
 				}, {
 					name: 'message',
@@ -1486,7 +1488,8 @@ export default {
 					requirements: {
 						dataType: 'string',
 						minLength: 3,
-						maxLength: 1000
+						maxLength: 1000,
+						symbolsAllowed: false
 					}
 				}];
 
@@ -1519,7 +1522,7 @@ export default {
 					return buildResponse('CAPTCHA failed.', 401, normalHeader);
 				}
 
-				const formattedCompany = '';
+				let formattedCompany = '';
 				for (let i of company.split(' ')) {
 					formattedCompany += `${i[0].toUpperCase()}${i.slice(1).toLowerCase()} `;
 				}

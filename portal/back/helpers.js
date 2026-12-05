@@ -296,6 +296,7 @@ const parseRequestBlob = async (pathname, request, maxSize) => {
  * @property {boolean} [integer] Whether the input provided must be an integer (numbers only).
  * @property {Array<string>} [specificValues] The specific values that the input value must satisfy at least one of.
  * @property {dbCheck} [dbCheck] If applicable, the details of a database check to be conducted during validation.
+ * @property {boolean} [symbolsAllowed] If symbols are allowed (strings only).
  */
 
 /**
@@ -370,6 +371,12 @@ const validateInputs = async (pathname, request, inputs, env, delay) => {
                     errorMsg = `${i.name} does not match expected values; expected one of ${i.requirements.specificValues}, received ${i.input}`;
                 }
             }
+			if (!i.requirements.symbolsAllowed) {
+				if (!/^[\p{L} '’-]+$/u.text(i.input.trim())) {
+					success = false;
+					errorMsg = `${i.name} contains symbols; symbols are not allowed, received ${i.input}`;
+				}
+			}
         }
         else if (i.requirements.dataType === 'date') {
             if (Number.isNaN(i.input.getTime())) {

@@ -26,6 +26,7 @@ span.error {
     padding: 0 1em;
     margin: auto;
     display: none;
+    margin-bottom: 1em;
 }
 
 span.error.success {

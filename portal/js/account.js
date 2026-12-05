@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
 
             for (let i of cars) {
-                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class"edit-button car"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}', this)" class="delete-button car"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class="edit-button car"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}', this)" class="delete-button car"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
             if (cars.length === 0) {
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             add = '<h2>Name</h2><h2>Date created</h2><h2>Moment of Inertia</h2><h2>Factor of Safety</h2><h2>Options</h2>';
 
             for (let i of wheels) {
-                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class"fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button wheel"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class"edit-button wheel"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleteWheel('${i.iteration}', this)" class="delete-button wheel"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class="fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button wheel"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class="edit-button wheel"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleteWheel('${i.iteration}', this)" class="delete-button wheel"><i class="fa-solid fa-trash-can"></i></button></div>`;
             }
 
             if (wheels.length === 0) {

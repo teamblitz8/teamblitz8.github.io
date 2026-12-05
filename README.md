@@ -86,7 +86,6 @@ The portal can be accessed at https://teamblitz.pages.dev/portal.
 The portal is strictly for internal team use only. If you would like to see a demo of the portal, see the ship on Terra for sample login details
 
 ## To-do (in order of priority)
-- Finish wheel support: My Designs on My Account page
 - Finish the dashboard customisation
 - Complete the contact form on the main site
 - When editing, have the files pre-uploaded

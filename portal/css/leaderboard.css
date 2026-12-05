@@ -179,7 +179,7 @@ p {
 
 model-viewer {
     margin: 1em 0;
-    width: 90%;
+    width: 90% !important;
 }
 
 #x {

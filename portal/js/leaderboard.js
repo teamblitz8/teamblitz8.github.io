@@ -1,5 +1,3 @@
-// replace tbc
-
 const swap = (type, arg, dom) => {
     document.querySelector(`#${type}`).querySelector(`.enabled`).classList.remove('enabled');
     dom.classList.add('enabled');
@@ -244,59 +242,81 @@ const hidePopup = () => {
     document.querySelector('.view').style.display = 'none';
 }
 
-const viewMore = async (iterationNumber) => {
-    try {
-        toggleFullScreen();
-        toggleLoading('Fetching data...', true);
-        const data = await getData('fullworks', iterationNumber);
-        const container = document.querySelector('.view');
-        container.querySelector('#car-name').innerText = `${data['car_name']} - iteration #${data.iteration}`;
-        container.querySelector('#download').href = data.model.data;
-        container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
-        if (data.preview.contentType === 'model/gltf-binary') {
-            container.querySelector('model-viewer').src = data.preview.data;
-            console.log(data.preview);
-            container.querySelector('model-viewer').style.display = 'block';
-            container.querySelector('#model').style.display = 'none';
+const viewMore = async (iterationNumber, button) => {
+    if (button.classList.contains('car')) {
+        try {
+            toggleFullScreen();
+            toggleLoading('Fetching data...', true);
+            const data = await getData('fullworks', iterationNumber);
+            const container = document.querySelector('.view');
+            container.querySelector('#car-name').innerText = `${data['car_name']} - iteration #${data.iteration}`;
+            container.querySelector('#download').href = data.model.data;
+            container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
+            if (data.preview.contentType === 'model/gltf-binary') {
+                console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget`);
+                container.querySelector('model-viewer').src = data.preview.data;
+                container.querySelector('model-viewer').style.display = 'block';
+                container.querySelector('#model').style.display = 'none';
+            }
+            else if (data.preview.contentType === 'image/png') {
+                container.querySelector('#model').src = data.preview.data;
+                container.querySelector('model-viewer').style.display = 'none';
+                container.querySelector('#model').style.display = 'block';
+            }
+            container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
+            container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
+            container.querySelector('#scrutineer').innerText = `Scrutineered by ${data.scrutineerName}`;
+            container.querySelector('#frontal-area').innerText = `Frontal area: ${data['frontal_area']}mm²`;
+            container.querySelector('#drag-coefficient').innerText = `Drag coefficient: ${data['drag_coefficient']}`;
+            container.querySelector('#drag-force').innerText = `Drag: ${data['drag_force']}N`;
+            container.querySelector('#iso').src = data.iso.data;
+            container.querySelector('#planes').src = data.planes.data;
+
+            let legal = '';
+            if (data.legal === 1) legal = 'Legal';
+            else if (data.legal === 0) legal = 'Illegal';
+
+            container.querySelector('#legality').innerText = legal;
+
+            if (data['derived_carid'] !== null) container.querySelector('#derived').innerText = `This car was derived from ${data.derivedCarName}, iteration #${data.derivedCarIteration}. Changes include:`;
+            else container.querySelector('#derived').innerText = `Key features include:`;
+
+            for (let i of data.changelog) {
+                container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
+            }
+            if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
+            else container.querySelector('#notes').innerText = data['additional_notes']
+
+            document.querySelector('.popup-shroud').style.display = 'flex';
+            document.querySelector('.view').style.display = 'block';
+            document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+
+            toggleFullScreen();
+            toggleLoading('', false);
         }
-        else if (data.preview.contentType === 'image/png') {
-            container.querySelector('#model').src = data.preview.data;
-            container.querySelector('model-viewer').style.display = 'none';
-            container.querySelector('#model').style.display = 'block';
+        catch (error) {
+            toggleLoading('', false);
+            await showError(error, false, false, undefined, undefined, false, '#main-error');
         }
-        container.querySelector('#creator').innerText = `Created by ${data.creatorName}`;
-        container.querySelector('#creation').innerText = `Created ${new Date(data['date_created']).toDateString()}`;
-        container.querySelector('#scrutineer').innerText = `Scrutineered by ${data.scrutineerName}`;
-        container.querySelector('#frontal-area').innerText = `Frontal area: ${data['frontal_area']}mm²`;
-        container.querySelector('#drag-coefficient').innerText = `Drag coefficient: ${data['drag_coefficient']}`;
-        container.querySelector('#drag-force').innerText = `Drag: ${data['drag_force']}N`;
-        container.querySelector('#iso').src = data.iso.data;
-        container.querySelector('#planes').src = data.planes.data;
-
-        let legal = '';
-        if (data.legal === 1) legal = 'Legal';
-        else if (data.legal === 0) legal = 'Illegal';
-
-        container.querySelector('#legality').innerText = legal;
-
-        if (data['derived_carid'] !== null) container.querySelector('#derived').innerText = `This car was derived from ${data.derivedCarName}, iteration #${data.derivedCarIteration}. Changes include:`;
-        else container.querySelector('#derived').innerText = `Key features include:`;
-
-        for (let i of data.changelog) {
-            container.querySelector('#changes').innerHTML += `<li>${i}</li>`;
-        }
-        if (data['additional_notes'] === null) container.querySelector('#notes-title').style.display = 'none';
-        else container.querySelector('#notes').innerText = data['additional_notes']
-
-        document.querySelector('.popup-shroud').style.display = 'flex';
-        document.querySelector('.view').style.display = 'block';
-        document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
-
-        toggleFullScreen();
-        toggleLoading('', false);
     }
-    catch (error) {
-        toggleLoading('', false);
-        await showError(error, false, false, undefined, undefined, false, '#main-error');
+    else if (button.classList.contains('wheel')) {
+        try {
+            toggleFullScreen();
+            toggleLoading('Fetching data...', true);
+            const data = await getWheelData('metadata', iterationNumber);
+            const container = document.querySelector('.view');
+            container.querySelector('#car-name').innerText = `${data['wheel_name']} - iteration #${data.iteration}`;
+
+            document.querySelector('.popup-shroud').style.display = 'flex';
+            document.querySelector('.view').style.display = 'block';
+            document.querySelector('model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+
+            toggleFullScreen();
+            toggleLoading('', false);
+        }
+        catch (error) {
+            toggleLoading('', false);
+            await showError(error, false, false, undefined, undefined, false, '#main-error');
+        }
     }
 }

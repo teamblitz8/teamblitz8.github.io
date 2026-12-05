@@ -38,7 +38,7 @@ form.addEventListener('submit', async (e) => {
     const newPassword = document.querySelector('#new-password').value;
     const confirmPassword = document.querySelector('#confirm-password').value;
     const submit = document.querySelector('#submit');
-    const captchaToken = grecaptcha.enterprise.getResponse();
+    const captchaToken = grecaptcha.enterprise.getResponse(0);
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
@@ -532,7 +532,7 @@ editForm.addEventListener('submit', async (e) => {
     const preview = document.querySelector('#preview').files;
     const submit = document.querySelector('#edit-submit');
     const carid = document.querySelector('.edit').id.replace('i', '');
-    const captchaToken = grecaptcha.enterprise.getResponse();
+    const captchaToken = grecaptcha.enterprise.getResponse(1);
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
@@ -692,7 +692,7 @@ deleteForm.addEventListener('submit', async (e) => {
     const confirm = document.getElementById('confirm');
     const submit = document.querySelector('#deletion-submit');
     const carid = deleteForm.parentElement.id.replace('b', '');
-    const captchaToken = grecaptcha.enterprise.getResponse();
+    const captchaToken = grecaptcha.enterprise.getResponse(2);
 
     try {
         if (!confirm.value || !password.value) throw new Error('You must fill in all fields.');

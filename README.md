@@ -86,8 +86,7 @@ The portal can be accessed at https://teamblitz.pages.dev/portal.
 The portal is strictly for internal team use only. If you would like to see a demo of the portal, see the ship on Terra for sample login details
 
 ## To-do (in order of priority)
-- Add wheel support (incl replacing TBC on leaderboard for any wheel related stuff)
-- Multiple captcha issue needs to be fixed
+- Finish wheel support: My Designs on My Account page, leaderboard
 - Finish the dashboard customisation
 - Complete the contact form on the main site
 - decrease number of helpers e.g. fetchuserdata can do everything

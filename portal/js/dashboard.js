@@ -51,8 +51,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const planes = document.querySelector('#planes');
     const preview = document.querySelector('#preview');
 
-    await processFullCar(0);
-    await processFullWheel(0);
+    // await processFullCar(0);
+    // await processFullWheel(0);
+    showPopup();
 
     await fetchSelects();
 
@@ -136,7 +137,7 @@ form.addEventListener('submit', async (e) => {
     const planes = document.querySelector('#planes').files[0];
     const preview = document.querySelector('#preview').files[0];
     const submit = document.querySelector('#submit');
-    const captchaToken = grecaptcha.enterprise.getResponse();
+    const captchaToken = grecaptcha.enterprise.getResponse(0);
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
@@ -244,7 +245,7 @@ wheelForm.addEventListener('submit', async (e) => {
     const preview = document.querySelector('#wheelpreview').files[0];
     const fea = document.querySelector('#fea').files[0];
     const submit = document.querySelector('#submit');
-    const captchaToken = grecaptcha.enterprise.getResponse();
+    const captchaToken = grecaptcha.enterprise.getResponse(1);
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');

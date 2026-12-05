@@ -8,13 +8,14 @@
         <link rel="stylesheet" href="./css/home.css?v=0">
         <script src="https://kit.fontawesome.com/5de12ac90d.js"></script>
         <script type="text/javascript" src="dist/purify.min.js"></script>
-        <script src="./js/global.js" defer></script>
+        <!--<script src="./js/global.js" defer></script>-->
+        <link rel="stylesheet" href="./css/light-mode.css">
         <script src="./js/dashboard.js" defer></script>
         <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
         <script src="https://www.google.com/recaptcha/enterprise.js"></script>
     </head>
 
-    <body>
+    <body class="light">
         <div id="nav">
             <div id="profile">
                 <img>
@@ -41,13 +42,16 @@
                     </div>
                     <div class="info">
                         <h2>Tell us more about your design</h2>
-                        <div>
-                            <h3>Is this a car or wheel design?</h3>
-                            <input type="radio" name="designType" value="car" id="carDesign">
-                            <label for="carDesign">Car</label>
-                            <br>
-                            <input type="radio" name="designType" value="wheel" id="wheelDesign">
-                            <label for="wheelDesign">Wheel</label>
+                        <h3>Is this a car or wheel design?</h3>
+                        <div id="selector">
+                            <div>
+                                <input type="radio" name="designType" value="car" id="carDesign">
+                                <label for="carDesign">Car</label>
+                            </div>
+                            <div>
+                                <input type="radio" name="designType" value="wheel" id="wheelDesign">
+                                <label for="wheelDesign">Wheel</label>
+                            </div>
                         </div>
                         <form id="car-info" action="" novalidate>
                             <div class="section">
@@ -200,9 +204,9 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="section" id="features">
+                            <div class="section">
                                 <h3 class="section-title">Key Features</h3>
-                                <div>
+                                <div id="features-container">
                                     <label for="features">What are its key features?</label>
                                     <textarea id="features" name="features" placeholder="Enter all key features of this design; please separate each one by placing [BRK;] between each one" required></textarea>
                                 </div>

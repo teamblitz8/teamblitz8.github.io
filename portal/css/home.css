@@ -194,13 +194,17 @@ label {
     text-align: left;
 }
 
-.section div div {
+.section div div, #selector div {
     width: 75%;
     display: flex;
     gap: 1em;
     margin: auto;
     justify-content: center;
     flex-direction: row;
+}
+
+#selector div {
+    width: 100% !important;
 }
 
 #car-info {
@@ -211,7 +215,7 @@ label {
     display: none;
 }
 
-#car-info input, select, textarea {
+form input, select, textarea {
     width: 33%;
     margin-right: 0.5em;
 }
@@ -220,11 +224,29 @@ label {
     margin-bottom: 0.25em;
 }
 
-#scrutineer div {
-    width: 5%;
-    margin: auto;
+#scrutineer div, #selector div {
+    width: fit-content;
     text-align: left;
     gap: 0.4em;
+    margin-bottom: 0.1em;
+}
+
+#selector div {
+    gap: 0.6em;
+}
+
+#features-container label, label[for="wheeladd-notes"] {
+    text-align: center;
+}
+
+label[for="wheelpreview"] {
+    width: auto;
+}
+
+#selector {
+    display: block;
+    width: fit-content;
+    margin: auto;
 }
 
 #scrutineer div input, #legality div input {
@@ -290,7 +312,7 @@ body:has(.popup-open) {
     width: 100%;
 }
 
-#add-info div div {
+#add-info div div, #wheeladd-info div div {
     flex-direction: column;
     gap: 0.4em;
 }
@@ -300,8 +322,12 @@ body:has(.popup-open) {
     width: 100%;
 }
 
-#changelog, #add-notes {
+#changelog, #add-notes, #features, #wheeladd-notes {
     height: 15em;
+}
+
+#features-container {
+    width: 75%;
 }
 
 .upload-file button {
@@ -335,11 +361,15 @@ p.illegal {
     display: none;
 }
 
-#date {
+#date, #wheeldate {
     position: relative;
 }
 
-#date::-webkit-calendar-picker-indicator { 
+form {
+    margin-top: 1em;
+}
+
+::-webkit-calendar-picker-indicator { 
     background-color: #f8ac29;
     border-radius: 100vh;
     padding: 0.2em;
@@ -348,7 +378,7 @@ p.illegal {
     cursor: pointer;
 }
 
-.light #date::-webkit-calendar-picker-indicator {
+.light ::-webkit-calendar-picker-indicator {
     background-color: #b46900;
 }
 

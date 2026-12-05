@@ -341,6 +341,10 @@ span:empty {
     display: none;
 }
 
+.g-recaptcha div {
+    margin: auto;
+}
+
 @keyframes spin {
     0% { 
         transform: rotate(0deg); 

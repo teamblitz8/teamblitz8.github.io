@@ -51,6 +51,10 @@ p, label, li {
     font-size: 1em;
 }
 
+.g-recaptcha div {
+    margin: auto;
+}
+
 a {
     border: 1px solid #b46900;
 }

@@ -610,7 +610,7 @@ const edit = async (iterationNumber, button) => {
         try {
             toggleFullScreen();
             toggleLoading('Fetching data...', true);
-            const { data } = await getData('fullworks', iterationNumber);
+            const data = await getData('fullworks', iterationNumber);
             const container = document.querySelector('.edit.car');
             container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
             container.querySelector('#car_name').value = data['car_name'];
@@ -713,7 +713,7 @@ const edit = async (iterationNumber, button) => {
         try {
             toggleFullScreen();
             toggleLoading('Fetching data...', true);
-            const { data } = await getWheelData('fullworks', iterationNumber);
+            const data = await getWheelData('fullworks', iterationNumber);
             const container = document.querySelector('.edit.wheel');
             container.querySelector('#aname').innerText = `Editing ${data['wheel_name']}`;
             container.querySelector('#wheel_name').value = data['wheel_name'];

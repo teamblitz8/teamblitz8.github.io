@@ -17,6 +17,18 @@
     width: 100%;
 }
 
+#edit-wheel input {
+    width: 45% !important;
+}
+
+#edit-wheel button i {
+    margin-bottom: 0;
+}
+
+#edit-wheel button {
+    margin-bottom: 0.25em;
+}
+
 .question div {
     display: flex;
     gap: 1em;

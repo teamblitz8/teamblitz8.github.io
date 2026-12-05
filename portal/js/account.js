@@ -610,7 +610,7 @@ const edit = async (iterationNumber, button) => {
         try {
             toggleFullScreen();
             toggleLoading('Fetching data...', true);
-            const { data } = await getData('text', iterationNumber);
+            const { data } = await getData('fullworks', iterationNumber);
             const container = document.querySelector('.edit.car');
             container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
             container.querySelector('#car_name').value = data['car_name'];
@@ -638,6 +638,59 @@ const edit = async (iterationNumber, button) => {
             container.querySelector('#additional_notes').value = data['additional_notes'];
             container.id = `i${data.carid}`;
 
+            const fusion = document.querySelector('#f3d');
+            const iso = document.querySelector('#iso-edit');
+            const planes = document.querySelector('#planes-edit');
+            const preview = document.querySelector('#preview');
+
+            const fusionResponse = await fetch(data.model.data);
+            const fusionBlob = await fusionResponse.blob();
+            const fusionFile = new File([fusionBlob], `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
+                type: fusionBlob.type,
+                lastModified: Date.now()
+            });
+            const fusionTransfer = new DataTransfer();
+            fusionTransfer.items.add(fusionFile);
+            fusion.files = fusionTransfer;
+
+            fusion.dispatchEvent(new Event('change', { bubbles: true }));
+
+            const isoResponse = await fetch(data.iso.data);
+            const isoBlob = await isoResponse.blob();
+            const isoFile = new File([isoBlob], `${data['car_name']}.png`, {
+                type: 'image/png',
+                lastModified: Date.now()
+            });
+            const isoTransfer = new DataTransfer();
+            isoTransfer.items.add(isoFile);
+            iso.files = isoTransfer;
+
+            iso.dispatchEvent(new Event('change', { bubbles: true }));
+
+            const planesResponse = await fetch(data.planes.data);
+            const planesBlob = await planesResponse.blob();
+            const planesFile = new File([planesBlob], `${data['car_name']}.png`, {
+                type: 'image/png',
+                lastModified: Date.now()
+            });
+            const planesTransfer = new DataTransfer();
+            planesTransfer.items.add(planesFile);
+            planes.files = planesTransfer;
+
+            planes.dispatchEvent(new Event('change', { bubbles: true }));
+
+            const previewResponse = await fetch(data.preview.data);
+            const previewBlob = await previewResponse.blob();
+            const previewFile = new File([previewBlob], `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
+                type: previewBlob.type,
+                lastModified: Date.now()
+            });
+            const previewTransfer = new DataTransfer();
+            previewTransfer.items.add(previewFile);
+            preview.files = previewTransfer;
+
+            preview.dispatchEvent(new Event('change', { bubbles: true }));
+
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.edit.car').style.display = 'block';
             document.querySelector('.popup-container').style.height = '90vh';
@@ -660,7 +713,7 @@ const edit = async (iterationNumber, button) => {
         try {
             toggleFullScreen();
             toggleLoading('Fetching data...', true);
-            const { data } = await getWheelData('metadata', iterationNumber);
+            const { data } = await getWheelData('fullworks', iterationNumber);
             const container = document.querySelector('.edit.wheel');
             container.querySelector('#aname').innerText = `Editing ${data['wheel_name']}`;
             container.querySelector('#wheel_name').value = data['wheel_name'];
@@ -672,6 +725,46 @@ const edit = async (iterationNumber, button) => {
             container.querySelector('#features').value = data.features.join('[BRK;]');
             container.querySelector('#wheeladditional_notes').value = data['additional_notes'];
             container.id = `i${data.wheelid}`;
+
+            const fusion = document.querySelector('#wheelf3d');
+            const fea = document.querySelector('#fea-edit');
+            const preview = document.querySelector('#wheelpreview');
+
+            const fusionResponse = await fetch(data.model.data);
+            const fusionBlob = await fusionResponse.blob();
+            const fusionFile = new File([fusionBlob], `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
+                type: fusionBlob.type,
+                lastModified: Date.now()
+            });
+            const fusionTransfer = new DataTransfer();
+            fusionTransfer.items.add(fusionFile);
+            fusion.files = fusionTransfer;
+
+            fusion.dispatchEvent(new Event('change', { bubbles: true }));
+
+            const feaResponse = await fetch(data.fea.data);
+            const feaBlob = await feaResponse.blob();
+            const feaFile = new File([feaBlob], `${data['car_name']}.png`, {
+                type: 'image/png',
+                lastModified: Date.now()
+            });
+            const feaTransfer = new DataTransfer();
+            feaTransfer.items.add(feaFile);
+            fea.files = feaTransfer;
+
+            fea.dispatchEvent(new Event('change', { bubbles: true }));
+
+            const previewResponse = await fetch(data.preview.data);
+            const previewBlob = await previewResponse.blob();
+            const previewFile = new File([previewBlob], `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
+                type: previewBlob.type,
+                lastModified: Date.now()
+            });
+            const previewTransfer = new DataTransfer();
+            previewTransfer.items.add(previewFile);
+            preview.files = previewTransfer;
+
+            preview.dispatchEvent(new Event('change', { bubbles: true }));
 
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.edit.wheel').style.display = 'block';

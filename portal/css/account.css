@@ -394,7 +394,7 @@ form#authentication div.question div.password-box {
     width: calc(100% - 4em);
 }
 
-model-viewer {
+model-viewer, img#model {
     margin: 1em 0;
     width: 90% !important;
 }
@@ -571,6 +571,9 @@ iframe {
 }
 
 @media screen and (max-width: 1000px) {
+    .edit label {
+        width: calc(90% - 2.5em);
+    }
     #slider {
         height: 6em;
     }
@@ -593,7 +596,14 @@ iframe {
         padding: 2em 2.5em;
     }
 
-    #designs-wrapper #designs-container h2 {
+    #wheeldesigns-wrapper #wheeldesigns-container {
+        grid-template-columns: repeat(5, max-content);
+        overflow-x: auto;
+        column-gap: 2em;
+        padding: 2em 2.5em;
+    }
+
+    #designs-wrapper #designs-container h2, #wheeldesigns-wrapper #wheeldesigns-container h2 {
         font-size: 2em;
     }
 
@@ -703,7 +713,7 @@ iframe {
     }
 
     #edit input {
-        width: calc(100% - 4.5em);
+        width: calc(90% - 2.5em);
     }
 
     #edit input[type="radio"] {
@@ -751,7 +761,7 @@ iframe {
         font-size: 2.5em;
     }
 
-    p#frontal-area, p#drag-coefficient, p#drag-force {
+    p#frontal-area, p#drag-coefficient, p#drag-force, p#derived, ul#changes li, p#notes {
         font-size: 2.5em;
     }
 
@@ -761,6 +771,10 @@ iframe {
 
     ul#changes li {
         margin: 0;
+    }
+
+    .edit h2 {
+        font-size: 2em;
     }
 
     .delete h2 {
@@ -780,4 +794,13 @@ iframe {
     #confirm-buttons {
         margin: 1.5em 0;
     }
+
+    .edit button {
+        width: calc(90% - 2.5em);
+    }
+
+    #download {
+        margin-bottom: 0.5em;
+    }
+
 }

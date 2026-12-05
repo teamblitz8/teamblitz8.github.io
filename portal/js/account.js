@@ -239,7 +239,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!document.querySelector('#themesheet')) wait(100);
     switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
-    console.log(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
     switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
 
     const carModel = document.querySelector('#f3d');
@@ -268,6 +267,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 else if (key === 'preview') a = 'Preview';
                 else if (key === 'wheelModel') a = 'Fusion';
                 else if (key === 'wheelPreview') a = 'Preview';
+                else if (key === 'fea') a = 'FEA';
                 document.getElementById(`${key}-button`).innerText = `${a} file selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
                 if (key !== 'preview' && key !== 'carModel' && key !== 'wheelModel' && key !== 'wheelPreview') {
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
@@ -497,7 +497,6 @@ const viewMore = async (iterationNumber, button) => {
             container.querySelector('#download').href = data.model.data;
             container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
             if (data.preview.contentType === 'model/gltf-binary') {
-                console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget`);
                 container.querySelector('.view model-viewer').src = data.preview.data;
                 container.querySelector('.view model-viewer').style.display = 'block';
                 container.querySelector('#model').style.display = 'none';
@@ -518,10 +517,10 @@ const viewMore = async (iterationNumber, button) => {
             container.querySelector('#planes').src = data.planes.data;
 
             let legal = '';
-            if (data.legal === 1) legal = 'Legal';
-            else if (data.legal === 0) legal = 'Illegal';
+            if (data.legal === 1) legal = '<i class="fa-solid fa-circle-check"></i> Legal';
+            else if (data.legal === 0) legal = '<i class="fa-solid fa-circle-xmark"></i> Illegal';
 
-            container.querySelector('#legality').innerText = legal;
+            container.querySelector('#legality').innerHTML = legal;
 
             if (data['derived_carid'] !== null) container.querySelector('#derived').innerText = `This car was derived from ${data.derivedCarName}, iteration #${data.derivedCarIteration}. Changes include:`;
             else container.querySelector('#derived').innerText = `Key features include:`;
@@ -562,7 +561,6 @@ const viewMore = async (iterationNumber, button) => {
             container.querySelector('#car-name').innerText = `${data['wheel_name']} - iteration #${data.iteration}`;
             container.querySelector('#download').href = data.model.data;
             if (data.preview.contentType === 'model/gltf-binary') {
-                console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget bomboclat wallahi`);
                 container.querySelector('.view model-viewer').src = data.preview.data;
                 container.querySelector('.view model-viewer').style.display = 'block';
                 container.querySelector('#model').style.display = 'none';
@@ -688,7 +686,7 @@ const edit = async (iterationNumber, button) => {
 
             const previewResponse = await fetch(data.preview.data);
             const previewBlob = await previewResponse.blob();
-            const previewFile = new File([previewBlob], `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
+            const previewFile = new File([previewBlob], `${data['car_name']}.${data.preview.contentDisposition?.split('=')[1]}`, {
                 type: previewBlob.type,
                 lastModified: Date.now()
             });
@@ -764,7 +762,7 @@ const edit = async (iterationNumber, button) => {
             const previewResponse = await fetch(data.preview.data);
             console.log(data.preview);;
             const previewBlob = await previewResponse.blob();
-            const previewFile = new File([previewBlob], `${data['wheel_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
+            const previewFile = new File([previewBlob], `${data['wheel_name']}.${data.preview.contentDisposition?.split('=')[1]}`, {
                 type: previewBlob.type,
                 lastModified: Date.now()
             });
@@ -1180,4 +1178,4 @@ customisation.addEventListener('submit', async (e) => {
         document.querySelector('#custom-error').innerText = 'Select an option before pressing submit.';
         document.querySelector('#custom-error').style.display = 'block';
     }
-})
+});

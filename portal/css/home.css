@@ -94,7 +94,7 @@ body h1 {
     transition: opacity 0.5s ease, max-height 0.5s ease;
 }
 
-.hidden {
+.hiddenn {
     opacity: 0;
     overflow: hidden;
     max-height: 0;
@@ -254,7 +254,7 @@ label[for="wheelpreview"] {
 }
 
 #scrutineer div input, #legality div input {
-    width: auto;
+    width: auto !important;
 }
 
 #scrutineer p {
@@ -465,7 +465,7 @@ textarea {
         height: 12.5em;
     }
     p, a, button, h3, li, label, input, textarea {
-        font-size: 2.25em;
+        font-size: 2.25em !important;
     }
 
     .details div.buttons {
@@ -544,7 +544,7 @@ textarea {
     select {
         width: 100%;
         margin: 0;
-        font-size: 2.1em
+        font-size: 2.1em !important;
     }
 
     textarea {

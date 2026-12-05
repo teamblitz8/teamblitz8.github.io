@@ -1435,11 +1435,91 @@ export default {
 			}
 
 			else if (url.pathname === '/api/contact') {
-				const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/json']);
+				const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/json'])
 				if (!requestCheck.success) return requestCheck.response;
+
+				const parseRequest = await parseRequestJSON(url.pathname, request, ['firstName', 'lastName', 'email', 'company', 'message', 'captcha']);
+				if (!parseRequest.success) return parseRequest.response;
+
+				const firstName = parseRequest.json.firstName;
+				const lastName = parseRequest.json.lastName;
+				const email = parseRequest.json.email;
+				const company = parseRequest.json.company;
+				const message = parseRequest.json.message;
+				const captchaToken = parseRequest.json.captcha;
+
+				const inputs = [{
+					name: 'firstName',
+					input: firstName,
+					requirements: {
+						dataType: 'string',
+						minLength: 3,
+						maxLength: 40
+					}
+				}, {
+					name: 'lastName',
+					input: lastName,
+					requirements: {
+						dataType: 'string',
+						minLength: 3,
+						maxLength: 40
+					}
+				}, {
+					name: 'email',
+					input: email,
+					requirements: {
+						dataType: 'string',
+						minLength: 3,
+						maxLength: 255
+					}
+				}, {
+					name: 'company',
+					input: company,
+					requirements: {
+						dataType: 'string',
+						minLength: 3,
+						maxLength: 40
+					}
+				}, {
+					name: 'message',
+					input: message,
+					requirements: {
+						dataType: 'string',
+						minLength: 3,
+						maxLength: 1000
+					}
+				}];
+
+				const inputCheck = await validateInputs(url.pathname, request, inputs, env, true);
+				if (!inputCheck.success) return inputCheck.response;
+				if (email.length > 254 || email.length < 3 || !email.includes('@') || !email.includes('.') || email.split('@')[0].length > 64 || !email.split('@')[1].includes('.') || (email.split('@')[1].split('.').length - 1) !== 1) return buildResponse('There was an unexpected error.', 400, normalHeader);
 
 				const handleIP = await handleIPBan(url.pathname, request, env);
 				if (!handleIP.allow) return handleIP.response;
+
+				const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+					body: JSON.stringify({
+						event: {
+							token: captchaToken,
+							expectedAction: 'CONTACT',
+							siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+							userAgent: request.headers.get('User-Agent'),
+							userIpAddress: request.headers.get('cf-connecting-ip')
+						}
+					}),
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json; charset=UTF-8'
+					}
+				});
+				const parsedResponse = await processResponse(request, url.pathname, response);
+				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+				else if (parsedResponse.score < 0.7) {
+					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+					return buildResponse('CAPTCHA failed.', 401, normalHeader);
+				}
+
+				// send an email
 			}
 
 			else return buildResponse('Not Found', 404, normalHeader);

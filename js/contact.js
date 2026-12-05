@@ -28,15 +28,18 @@ window.addEventListener('resize', format);
 
 const form = document.querySelector("#contact-form");
 
-form.addEventListener(async (e) => {
+form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    document.querySelector('#overall').innerText = '';
+    document.querySelector('#overall').style.display = 'none';
     const inputs = {};
     for (let i of ['first-name', 'last-name', 'email', 'company', 'message']) {
         inputs[i] = document.querySelector(`#${i}`);
     }
 
+    const captchaToken = grecaptcha.enterprise.getResponse();
+
     try {
+        if (!captchaToken) throw new Error('Please prove that you are a human.');
         for (let [key, value] of Object.entries(inputs)) {
             if (!value.value) throw new Error('You must fill in all fields.');
             if (key === 'first-name' || key === 'last-name' || key === 'company') {
@@ -56,6 +59,7 @@ form.addEventListener(async (e) => {
     }
     catch (error) {
         document.querySelector('#overall').innerText = error.message;
+        document.querySelector('#overall').style.display = 'block';
         throw new Error();
     }
 
@@ -68,12 +72,21 @@ form.addEventListener(async (e) => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
+            },
+            body: {
+                firstName: inputs['first-name'],
+                lastName: inputs['last-name'],
+                email: inputs['email'],
+                company: inputs['company'],
+                message: inputs['message'],
+                captcha: captchaToken
             }
         });
 
         if (response.ok) {
             document.querySelector('#overall').classList.add('success');
             document.querySelector('#overall').innerText = 'Message sent successfully.';
+            document.querySelector('#overall').style.display = 'block';
         }
         else {
             let text;
@@ -100,6 +113,7 @@ form.addEventListener(async (e) => {
     catch (error) {
         console.error(error);
         document.querySelector('#overall').innerText = 'There was an unexpected error. Please try again.';
+        document.querySelector('#overall').style.display = 'block';
         submit.disabled = false;
     }
 });

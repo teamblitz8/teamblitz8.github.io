@@ -13,7 +13,25 @@ form {
     border: 1px solid #f8ac29;
     box-shadow: 0px 4px 20px rgba(248, 172, 41, 0.2);
     width: 75%;
-    padding: 1vh 0;
+    padding-top: 2vh;
+    padding-bottom: 1vh;
+}
+
+span.error {
+    background-color: #ff7777;
+    color: white;
+    border: 1px solid #ff4545;
+    border-radius: 100vh;
+    width: fit-content;
+    padding: 0 1em;
+    margin: auto;
+    display: none;
+}
+
+span.error.success {
+    background-color: #75ff75;
+    border: 1px solid #45ff45;
+    color: #1f2121;
 }
 
 textarea {
@@ -35,6 +53,7 @@ input {
     font-size: 1.1em;
     font-family: "Dubai", -apple-system, "Helvetica", sans-serif;
     border-radius: 100vh;
+    width: 80%;
     box-shadow:
         inset 0 1px 2px rgba(255,255,255,0.2),
         0 6px 16px rgba(0,0,0,0.35);
@@ -66,16 +85,26 @@ input {
     font-weight: 600;
     border-radius: 100vh;
     margin-bottom: 2.5vh;
+    cursor: pointer;
 }
 
 #flexed {
     display: flex;
     justify-content: center;
     gap: 3.5vh;
+    margin: 0;
+}
+
+#flexed div {
+    margin: 0;
 }
 
 form div {
     margin: 1vh 0;
+}
+
+.g-recaptcha div {
+    margin: auto;
 }
 
 @media screen and (max-width: 1000px) {

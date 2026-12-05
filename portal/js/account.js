@@ -651,7 +651,7 @@ const edit = async (iterationNumber, button) => {
             });
             const fusionTransfer = new DataTransfer();
             fusionTransfer.items.add(fusionFile);
-            fusion.files = fusionTransfer;
+            fusion.files = fusionTransfer.files;
 
             fusion.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -663,7 +663,7 @@ const edit = async (iterationNumber, button) => {
             });
             const isoTransfer = new DataTransfer();
             isoTransfer.items.add(isoFile);
-            iso.files = isoTransfer;
+            iso.files = isoTransfer.files;
 
             iso.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -675,7 +675,7 @@ const edit = async (iterationNumber, button) => {
             });
             const planesTransfer = new DataTransfer();
             planesTransfer.items.add(planesFile);
-            planes.files = planesTransfer;
+            planes.files = planesTransfer.files;
 
             planes.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -687,7 +687,7 @@ const edit = async (iterationNumber, button) => {
             });
             const previewTransfer = new DataTransfer();
             previewTransfer.items.add(previewFile);
-            preview.files = previewTransfer;
+            preview.files = previewTransfer.files;
 
             preview.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -738,7 +738,7 @@ const edit = async (iterationNumber, button) => {
             });
             const fusionTransfer = new DataTransfer();
             fusionTransfer.items.add(fusionFile);
-            fusion.files = fusionTransfer;
+            fusion.files = fusionTransfer.files;
 
             fusion.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -750,7 +750,7 @@ const edit = async (iterationNumber, button) => {
             });
             const feaTransfer = new DataTransfer();
             feaTransfer.items.add(feaFile);
-            fea.files = feaTransfer;
+            fea.files = feaTransfer.files;
 
             fea.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -762,7 +762,7 @@ const edit = async (iterationNumber, button) => {
             });
             const previewTransfer = new DataTransfer();
             previewTransfer.items.add(previewFile);
-            preview.files = previewTransfer;
+            preview.files = previewTransfer.files;
 
             preview.dispatchEvent(new Event('change', { bubbles: true }));
 

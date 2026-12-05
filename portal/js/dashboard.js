@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const preview = document.querySelector('#preview');
 
     if (setting === 'cars' || setting === 'both' || setting === 'null') await processFullCar(0);
-    if (setting === 'cars' || setting === 'both' || setting === 'null') await processFullWheel(0);
+    if (setting === 'wheels' || setting === 'both' || setting === 'null') await processFullWheel(0);
 
     await fetchSelects();
 

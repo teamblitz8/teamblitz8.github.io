@@ -1066,7 +1066,10 @@ customisation.addEventListener('submit', async (e) => {
     e.preventDefault();
     hideError('#custom-error');
     const selected = document.querySelector('input[name="dashboard"]:checked');
-    if (selected) localStorage.setItem('dashboard', selected.value);
+    if (selected) {
+        localStorage.setItem('dashboard', selected.value);
+        showError('Updated successfully', false, false, false, false, true, '#custom-error');
+    }
     else {
         document.querySelector('#custom-error').innerText = 'Select an option before pressing submit.';
         document.querySelector('#custom-error').style.display = 'block';

@@ -1434,6 +1434,14 @@ export default {
 				}
 			}
 
+			else if (url.pathname === '/api/contact') {
+				const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['application/json']);
+				if (!requestCheck.success) return requestCheck.response;
+
+				const handleIP = await handleIPBan(url.pathname, request, env);
+				if (!handleIP.allow) return handleIP.response;
+			}
+
 			else return buildResponse('Not Found', 404, normalHeader);
 		}
 		catch (error) {

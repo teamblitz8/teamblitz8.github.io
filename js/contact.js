@@ -1,1 +1,105 @@
-const format=()=>{const e=document.querySelector("embed"),t=document.querySelector("#company"),n=document.querySelector("textarea");if(e&&window.innerWidth>=1e3?e.style.width=.96*e.offsetHeight+"px":e&&(e.style.width="100%"),t&&n)if(window.innerWidth>=1e3){const e=t.offsetWidth;n.style.width=`${e}px`,document.querySelector("#submit").style.width=`${e}px`,document.querySelector("#first-name").style.width=`calc(${e/2}px - 1.75vh)`,document.querySelector("#last-name").style.width=`calc(${e/2}px - 1.75vh)`,n.style.minHeight=.25*e+"px"}else document.querySelector("#email").removeAttribute("size"),t.removeAttribute("size"),n.style.minHeight=.5*t.offsetWidth+"px"};window.addEventListener("load",format),window.addEventListener("resize",format);const form=document.querySelector("#contact-form"),inputValidation=e=>{e.preventDefault(),["first-name","last-name","email","company","message"].forEach(((e,t)=>{const n=document.querySelector(`#${e}`);n.validity.valid?(n.nextElementSibling.style.display="none",n.className=""):error(t+1)}))};form&&form.addEventListener("submit",inputValidation);const error=e=>{const t=document.querySelector(`#${["first-name","last-name","email","company","message"][e-1]}`);if(t)return t.validity.valueMissing?t.nextElementSibling.textContent="This is required.":t.validity.typeMismatch?t.nextElementSibling.textContent="Please enter a valid email address.":t.validity.tooShort?t.nextElementSibling.textContent=`This should be at least ${t.minLength} characters long.`:t.validity.tooLong&&(t.nextElementSibling.textContent=`This should be less than ${t.maxLength} characters long.`),t.nextElementSibling.className="error active",t.className="invalid",document.querySelector("#overall").textContent="Please inspect and correct any errors below.",!1};
+const format = () => {
+    const embed = document.querySelector("embed");
+    const company = document.querySelector("#company");
+    const textarea = document.querySelector("textarea");
+
+    if (embed && window.innerWidth >= 1000) embed.style.width = `${embed.offsetHeight * 0.96}px`;
+    else if (embed) embed.style.width = "100%";
+
+    if (!company || !textarea) return;
+
+    if (window.innerWidth >= 1000) {
+        const companyWidth = company.offsetWidth;
+        textarea.style.width = `${companyWidth}px`;
+        document.querySelector("#submit").style.width = `${companyWidth}px`;
+        document.querySelector("#first-name").style.width = `calc(${companyWidth / 2}px - 1.75vh)`;
+        document.querySelector("#last-name").style.width = `calc(${companyWidth / 2}px - 1.75vh)`;
+        textarea.style.minHeight = `${companyWidth * 0.25}px`;
+    }
+    else {
+        document.querySelector("#email").removeAttribute("size");
+        company.removeAttribute("size");
+        textarea.style.minHeight = `${company.offsetWidth * 0.5}px`;
+    }
+}
+
+window.addEventListener('load', format);
+window.addEventListener('resize', format);
+
+const form = document.querySelector("#contact-form");
+
+form.addEventListener(async (e) => {
+    e.preventDefault();
+    document.querySelector('#overall').innerText = '';
+    const inputs = {};
+    for (let i of ['first-name', 'last-name', 'email', 'company', 'message']) {
+        inputs[i] = document.querySelector(`#${i}`);
+    }
+
+    try {
+        for (let [key, value] of Object.entries(inputs)) {
+            if (!value.value) throw new Error('You must fill in all fields.');
+            if (key === 'first-name' || key === 'last-name' || key === 'company') {
+                if (value.value.length > 40 || value.value.length < 3) throw new Error(`Please ensure that ${key.split('-').map(a => a[0].toUpperCase() + a.slice(1)).join(' ')} is between 3 and 40 characters long.`);
+            }
+            if (key === 'first-name' || key === 'last-name') {
+                if (/^[a-zA-Z]+$/.test(value.value)) throw new Error(`Please ensure that ${key.split('-').map(a => a[0].toUpperCase() + a.slice(1)).join(' ')} does not contain any numbers or symbols.`);
+            }
+            if (key === 'email') {
+                if (value.value.length > 254 || value.value.length < 3 || !value.value.includes('@') || !value.value.includes('.')) throw new Error('Please enter a valid email address.');
+                if (value.value.split('@')[0].length > 64 || !value.value.split('@')[1].includes('.') || (value.value.split('@')[1].split('.').length - 1) !== 1) throw new Error('Please enter a valid email address.');
+            }
+            if (key === 'message') {
+                if (value.value.length > 3000 || value.value.length < 3) throw new Error(`Please ensure that your message is between 3 and 3000 characters long.`); 
+            }
+        }
+    }
+    catch (error) {
+        document.querySelector('#overall').innerText = error.message;
+        throw new Error();
+    }
+
+    const submit = document.querySelector('#submit');
+    submit.disabled = true;
+    
+    try {
+        const url = new URL('https://back.teamblitz.pages.dev/api/contact');
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            document.querySelector('#overall').classList.add('success');
+            document.querySelector('#overall').innerText = 'Message sent successfully.';
+        }
+        else {
+            let text;
+            try {
+                if (response.headers.get('Content-Type') === null) throw new Error('No Content-Type header');
+                if (!response.headers.get('Content-Type').startsWith('application/json')) throw new Error('Content-Type header mismatch');
+                if (Number(response.headers.get('Content-Length')) > 25000000) throw new Error('Content-Length header exceeds 25MB');
+                text = await response.json();
+                if (text === null) throw new Error('.json() returned null');
+                if (typeof text !== 'object') throw new Error(".json() didn't return an object");
+                if (Array.isArray(text)) throw new Error('.json() returned an object');
+                if (!Object.hasOwn(text, 'message')) throw new Error('.json() does not have the message property');
+                if (!text.message) throw new Error('Message property is falsy');
+                if (typeof text.message !== 'string') throw new Error('Message property is not a string')
+                if (text.message.length === 0) throw new Error('Message property is an empty string');
+                if (text.message.length > 100) throw new Error('Message property exceeds 100 characters');
+            }
+            catch (error) {
+                throw new Error(`JSON parsing failed: ${error.message}`);
+            }
+            throw new Error(`${response.status}: ${text}`);
+        }
+    }
+    catch (error) {
+        console.error(error);
+        document.querySelector('#overall').innerText = 'There was an unexpected error. Please try again.';
+        submit.disabled = false;
+    }
+});

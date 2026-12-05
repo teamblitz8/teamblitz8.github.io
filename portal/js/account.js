@@ -663,7 +663,7 @@ const edit = async (iterationNumber, button) => {
             const { data } = await getWheelData('metadata', iterationNumber);
             const container = document.querySelector('.edit.wheel');
             container.querySelector('#aname').innerText = `Editing ${data['wheel_name']}`;
-            container.querySelector('#car_name').value = data['wheel_name'];
+            container.querySelector('#wheel_name').value = data['wheel_name'];
             const date = new Date(data['date_created']);
             container.querySelector('#date_created').value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
             container.querySelector('#factor_of_safety').value = data['factor_of_safety'];
@@ -1059,3 +1059,16 @@ deleteForm.addEventListener('submit', async (e) => {
         }
     }
 });
+
+const customisation = document.querySelector('#carwheel-form');
+
+customisation.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError('#custom-error');
+    const selected = document.querySelector('input[name="dashboard"]:checked');
+    if (selected) localStorage.setItem('dashboard', selected.value);
+    else {
+        document.querySelector('#custom-error').innerText = 'Select an option before pressing submit.';
+        document.querySelector('#custom-error').style.display = 'block';
+    }
+})

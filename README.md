@@ -68,6 +68,7 @@ This part of the site involved a lot of learning for me. It is designed to allow
 ### What doesn't work yet?
 
 - The dashboard customisation does not work. It is UI only.
+- For some reason, the active indicator on the dark/light mode switcher does not initialise. Your settings will save though, this is purely a UI bug
 - If you use the site for a longer period of time, you may experience that some functions stop working, this is normal as Cloudflare limits my CPU time. Wait a few minutes, then try again and it should work.
 
 ![Screenshot of the portal dashboard, showing user's view of how a car uploaded to the portal would look.](https://github.com/teamblitz8/teamblitz8.github.io/blob/development-subdomain/imgs/misc/portal-dashboard.png?raw=true)
@@ -85,7 +86,7 @@ The portal can be accessed at https://teamblitz.pages.dev/portal.
 
 The portal is strictly for internal team use only. If you would like to see a demo of the portal, see the ship on Terra for sample login details
 
-## To-do (in order of priority)
+## To-do (in order of priority, and not definite, this is a dump of fun features i could add if i have time to kill)
 - Finish the dashboard customisation
 - Complete the contact form on the main site
 - When editing, have the files pre-uploaded

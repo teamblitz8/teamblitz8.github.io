@@ -567,6 +567,7 @@ iframe {
 
 .edit .g-recaptcha div, .delete .g-recaptcha div {
     margin-left: 0;
+    margin-bottom: 0 !important;
 }
 
 @media screen and (max-width: 1000px) {

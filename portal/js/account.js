@@ -261,7 +261,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview, wheelModel: wheelModel, fea: fea, wheelPreview: wheelPreview })) {
         value.addEventListener('change', () => {
             if (value.files.length !== 0) {
-                document.getElementById(`${key}-button`).innerText = `${key} File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
+                let a;
+                if (key === 'carModel') a = 'Fusion';
+                else if (key === 'iso') a = 'Iso surfaces screenshot';
+                else if (key === 'planes') a = 'Planes screenshot';
+                else if (key === 'preview') a = 'Preview';
+                else if (key === 'wheelModel') a = 'Fusion';
+                else if (key === 'wheelPreview') a = 'Preview';
+                document.getElementById(`${key}-button`).innerText = `${a} file selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
                 if (key !== 'preview' && key !== 'carModel' && key !== 'wheelModel' && key !== 'wheelPreview') {
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                     document.querySelector(`#${key}-preview-png`).style.display = 'block';
@@ -755,6 +762,7 @@ const edit = async (iterationNumber, button) => {
             fea.dispatchEvent(new Event('change', { bubbles: true }));
 
             const previewResponse = await fetch(data.preview.data);
+            console.log(data.preview);;
             const previewBlob = await previewResponse.blob();
             const previewFile = new File([previewBlob], `${data['wheel_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
                 type: previewBlob.type,

@@ -19,6 +19,11 @@
 
 #edit-wheel input {
     width: 45% !important;
+    margin-bottom: 0 !important;
+}
+
+.edit .question {
+    margin: 0;
 }
 
 #edit-wheel button i {
@@ -554,6 +559,14 @@ form div:first-of-type {
 
 iframe {
     margin-bottom: 0 !important;
+}
+
+.edit label {
+    font-weight: 600;
+}
+
+.edit .g-recaptcha div, .delete .g-recaptcha div {
+    margin-left: 0;
 }
 
 @media screen and (max-width: 1000px) {

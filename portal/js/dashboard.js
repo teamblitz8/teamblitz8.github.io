@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview })) {
         value.addEventListener('change', () => {
             if (value.files.length !== 0) {
-                document.getElementById(`${key}-button`).innerText = `File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
+                document.getElementById(`${key}-button`).innerText = `${key} File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
                 if (key !== 'preview' && key !== 'carModel') {
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                     document.querySelector(`#${key}-preview-png`).style.display = 'block';

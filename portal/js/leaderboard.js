@@ -15,7 +15,7 @@ const swap = (type, arg, dom) => {
         document.querySelector(`#${arg}`).classList.add('active');
         document.querySelector(`#${arg}`).parentElement.classList.remove('hidden');
 
-        switchActive(document.querySelector(`#${arg}`).querySelector('button'), document.querySelector(`#${arg}`));
+        switchActive(document.querySelector(`#${arg}`).querySelector('.enabled'), document.querySelector(`#${arg}`));
 
         m = arg;
         n = document.querySelector(`#${arg}`).querySelector('.enabled').id
@@ -157,7 +157,7 @@ window.addEventListener('load', async () => {
                     let legality = 'N/A';
                     if (j.legal === 0) legality = 'No';
                     else if (j.legal === 1) legality = 'Yes';
-                    add += `<p class="number">${increment}</p><p class="name car a${j.carid || j.wheelid}">${j['car_name'] || j['wheel_name']}</p><p class="date car a${j.carid || j.wheelid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid || j.wheelid}">${legality}</p><p class="frontal-area car a${j.carid || j.wheelid}">${j['frontal_area'] + 'mm²' || 'N/A'}</p><p class="cd car a${j.carid || j.wheelid}">${j['drag_coefficient'] || 'N/A'}</p><p class="drag car a${j.carid || j.wheelid}">${j['drag_force'] + 'N' || 'N/A'}</p><p class="moi car a${j.carid || j.wheelid}">${j['moment_of_inertia'] + 'g/mm2' || 'N/A'}</p><p class="fos car a${j.carid || j.wheelid}">${j['factor_of_safety' || 'N/A']}</p><button class="download car a${j.carid || j.wheelid}" onclick="viewMore('${j.iteration}', this)"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
+                    add += `<p class="number">${increment}</p><p class="name car a${j.carid || j.wheelid}">${j['car_name'] || j['wheel_name']}</p><p class="date car a${j.carid || j.wheelid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid || j.wheelid}">${legality}</p><p class="frontal-area car a${j.carid || j.wheelid}">${j['frontal_area'] ? `${j['frontal_area']}mm²` : 'N/A'}</p><p class="cd car a${j.carid || j.wheelid}">${j['drag_coefficient'] || 'N/A'}</p><p class="drag car a${j.carid || j.wheelid}">${j['drag_force'] ? `${j['drag_force']}N` : 'N/A'}</p><p class="moi car a${j.carid || j.wheelid}">${j['moment_of_inertia'] ? `${j['moment_of_inertia']}g/mm²` : 'N/A'}</p><p class="fos car a${j.carid || j.wheelid}">${j['factor_of_safety'] || 'N/A'}</p><button class="download car a${j.carid || j.wheelid}" onclick="viewMore('${j.iteration}', this)"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
                     increment++;
                 }
                 add += '</div>';

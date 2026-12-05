@@ -46,15 +46,27 @@ const fetchSelects = async () => {
 const showPopup = () => document.querySelector('.popup-shroud').classList.toggle('popup-open');
 
 document.addEventListener('DOMContentLoaded', async () => {
+    const setting = localStorage.getItem('dashboard');
+
     const carModel = document.querySelector('#car-model');
     const iso = document.querySelector('#iso');
     const planes = document.querySelector('#planes');
     const preview = document.querySelector('#preview');
 
-    await processFullCar(0);
-    await processFullWheel(0);
+    if (setting === 'cars' || setting === 'both' || setting === 'null') await processFullCar(0);
+    if (setting === 'cars' || setting === 'both' || setting === 'null') await processFullWheel(0);
 
     await fetchSelects();
+
+    document.querySelector('#development-container').style.display = 'block';
+    document.getElementById('upload').style.display = 'inline-block';
+    document.getElementById('title').innerText = 'Latest Designs';
+    document.getElementById('loadMore').innerHTML = '<button onclick="loadMore(\'cars\')" id="car-button"><i class="fa-solid fa-chevron-down"></i> Load more cars</button><button id="wheel-button" onclick="loadMore(\'wheels\')"><i class="fa-solid fa-chevron-down"></i> Load more wheels</button>';
+    document.getElementById('loadMore').style.display = 'flex';
+
+    document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '100%');
+    document.querySelectorAll('.model-viewer').forEach(x => x.style.height = `${document.querySelector('.model-viewer').offsetHeight}px`);
+    if (window.innerWidth < 1000) document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '50vh');
 
     document.querySelector('#drag-coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
     document.querySelector('#frontal-area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);

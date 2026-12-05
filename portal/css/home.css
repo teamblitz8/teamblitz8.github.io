@@ -235,6 +235,10 @@ form input, select, textarea {
     gap: 0.6em;
 }
 
+#development-container {
+    display: none;
+}
+
 #features-container label, label[for="wheeladd-notes"] {
     text-align: center;
 }

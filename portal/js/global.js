@@ -587,15 +587,6 @@ const processFullWheel = async (iterationNumber) => {
 
         devContainer.innerHTML += `<div class="car"><div class="details"><h3>${wheel['wheel_name']} - Wheel Iteration #${wheel.iteration}</h3><div class="creator"><img src="${creatorProfileURL}" class="portrait"><div class="person"><h3>${wheel.creatorName}</h3><p class="date"><i class="fa-solid fa-calendar"></i> Created ${new Date(wheel['date_created']).toDateString()}</p></div></div><p>Moment of Inertia: ${wheel['moment_of_inertia']}</p><p>Factor of safety: ${wheel['factor_of_safety']}</p><div class="buttons"><div class="download"><a href="${wheel.model.data}" download="${wheel['wheel_name']}.${carModelType}"><i class="fa-solid fa-file-arrow-down"></i>  Download .f3z/.f3d file</a></div><div class="button"><button onclick="unfurl(${wheel.iteration}, 'w')"><i class="fa-solid fa-caret-down"></i> See more details</button></div></div><div class="w${wheel.iteration} hidden more-details"><div class="fea"><h3>FEA</h3><img src="${wheel.fea.data}"></div><div class="features"><h3>Key Features</h3><ul>${changelog}</ul></div>${addNotes}</div></div><div class="image">${preview}</div>`;
         hideError('#main-error');
-
-        document.getElementById('upload').style.display = 'inline-block';
-        document.getElementById('title').innerText = 'Latest Designs';
-        document.getElementById('loadMore').innerHTML = '<button onclick="loadMore(\'cars\')" id="car-button"><i class="fa-solid fa-chevron-down"></i> Load more cars</button><button id="wheel-button" onclick="loadMore(\'wheels\')"><i class="fa-solid fa-chevron-down"></i> Load more wheels</button>';
-        document.getElementById('loadMore').style.display = 'flex';
-
-        document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '100%');
-        document.querySelectorAll('.model-viewer').forEach(x => x.style.height = `${document.querySelector('.model-viewer').offsetHeight}px`);
-        if (window.innerWidth < 1000) document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '50vh');
         await toggleLoading('', false);
         await toggleFullScreen();
     }

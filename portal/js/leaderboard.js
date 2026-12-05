@@ -157,7 +157,7 @@ window.addEventListener('load', async () => {
                     let legality = 'N/A';
                     if (j.legal === 0) legality = 'No';
                     else if (j.legal === 1) legality = 'Yes';
-                    add += `<p class="number">${increment}</p><p class="name car a${j.carid || j.wheelid}">${j['car_name'] || j['wheel_name']}</p><p class="date car a${j.carid || j.wheelid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid || j.wheelid}">${legality}</p><p class="frontal-area car a${j.carid || j.wheelid}">${j['frontal_area'] + 'mm²' || 'N/A'}</p><p class="cd car a${j.carid || j.wheelid}">${j['drag_coefficient'] || N/A}</p><p class="drag car a${j.carid || j.wheelid}">${j['drag_force'] + 'N' || 'N/A'}</p><p class="moi car a${j.carid || j.wheelid}">${j['moment_of_inertia'] + 'g/mm2' || 'N/A'}</p><p class="fos car a${j.carid || j.wheelid}">${j['factor_of_safety' || 'N/A']}</p><button class="download car a${j.carid || j.wheelid}" onclick="viewMore('${j.iteration}', this)"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
+                    add += `<p class="number">${increment}</p><p class="name car a${j.carid || j.wheelid}">${j['car_name'] || j['wheel_name']}</p><p class="date car a${j.carid || j.wheelid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid || j.wheelid}">${legality}</p><p class="frontal-area car a${j.carid || j.wheelid}">${j['frontal_area'] + 'mm²' || 'N/A'}</p><p class="cd car a${j.carid || j.wheelid}">${j['drag_coefficient'] || 'N/A'}</p><p class="drag car a${j.carid || j.wheelid}">${j['drag_force'] + 'N' || 'N/A'}</p><p class="moi car a${j.carid || j.wheelid}">${j['moment_of_inertia'] + 'g/mm2' || 'N/A'}</p><p class="fos car a${j.carid || j.wheelid}">${j['factor_of_safety' || 'N/A']}</p><button class="download car a${j.carid || j.wheelid}" onclick="viewMore('${j.iteration}', this)"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
                     increment++;
                 }
                 add += '</div>';
@@ -191,6 +191,40 @@ window.addEventListener('load', async () => {
             }
 
             container.innerHTML += add;
+
+            // down
+            add = '';
+            for (let i of ['fos', 'moi', 'wheel-date']) {
+                let j;
+                let order = 'ascending'
+                if (i === 'fos') {
+                    j = 'factor_of_safety';
+                    order = 'descending';
+                }
+                else if (i === 'moi') j = 'moment_of_inertia';
+                else if (i === 'wheel-date') {
+                    order = 'descending';
+                    j = 'date_created';
+                }
+
+                data.wheels = sortBy(data.wheels, order, j);
+                increment = 1;
+                /*
+
+                add += `<div class="cars ${i} leaderboard"><h2></h2><h2>Design</h2><h2>Creator</h2><h2>Scrutineer</h2><h2>Date created</h2><h2>Legality</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Options</h2>`;
+                for (let j of data.cars) {
+                    let legality;
+                    if (j.legal === 0) legality = 'No';
+                    if (j.legal === 1) legality = 'Yes';
+                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><div class="creator person a${j.creatorid}"><img src="${pfpMapping[j.creatorid]}"><p>${j.creatorName}</p></div><div class="scrutineer person a${j.scrutineerid}"><img src="${pfpMapping[j.scrutineerid]}"><p>${j.scrutineerName}</p></div><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid}">${legality}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><button class="download car a${j.carid}" onclick="viewMore('${j.iteration}')"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
+                    increment++;
+                }
+                add += '</div>'; */
+            }
+
+            container.innerHTML += add;
+
+
             document.getElementById('options').style.display = 'flex';
 
             if (!document.querySelector('#themesheet')) wait(100);

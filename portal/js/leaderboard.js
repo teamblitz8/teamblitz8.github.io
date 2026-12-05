@@ -57,7 +57,12 @@ const sortAndCategorise = (criteria, array, categorisedObject, categories, type)
 
     for (let i of arr) {
         const creator = categories[categories.findIndex(a => a.userid === i.creatorid)];
-        if (creator.lowestDrag > i['drag_force']) creator.lowestDrag = i['drag_force'];
+        if (i['drag_force']) {
+            if (creator.lowestDrag > i['drag_force']) creator.lowestDrag = i['drag_force'];
+        }
+        else if (i['moment_of_inertia']) {
+            if (creator.lowestMOI > i['moment_of_inertia']) creator.lowestMOI = i['moment_of_inertia'];
+        }
 
         obj[i.creatorid].push(i);
     }
@@ -141,17 +146,18 @@ window.addEventListener('load', async () => {
             container.innerHTML += `${add}</div>`;
 
             add = '';
+            const merged = [...data.cars, ...data.wheels];
             const initialisedUserObject = initialiseLeaderboard(data.users);
-            const userCars = sortAndCategorise('date_created', data.cars, initialisedUserObject, data.users, 'descending');
+            const userCars = sortAndCategorise('date_created', merged, initialisedUserObject, data.users, 'descending');
             for (let i of data.users) {
                 increment = 1;
-                if (userCars[i.userid].length === 0) add += `<div class="people ${i.name.toLowerCase().split(' ').join('')} leaderboard empty"><div class="error" id="empty-error">There appears to be no data. Try changing some of the filters.</div></div>`
-                add += `<div class="people ${i.name.toLowerCase().split(' ').join('')} leaderboard"><h2></h2><h2>Design</h2><h2>Date created</h2><h2>Legality</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Moment of inertia</h2><h2>Factor of safety</h2><h2>Options</h2>`
+                if (userCars[i.userid].length === 0) add += `<div class="people ${i.name.toLowerCase().split(' ').join('')} leaderboard empty"><div class="error" id="empty-error">There appears to be no data. Try changing some of the filters.</div></div>`;
+                add += `<div class="people ${i.name.toLowerCase().split(' ').join('')} leaderboard"><h2></h2><h2>Design</h2><h2>Date created</h2><h2>Legality</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Moment of inertia</h2><h2>Factor of safety</h2><h2>Options</h2>`;
                 for (let j of userCars[i.userid]) {
-                    let legality;
+                    let legality = 'N/A';
                     if (j.legal === 0) legality = 'No';
-                    if (j.legal === 1) legality = 'Yes';
-                    add += `<p class="number">${increment}</p><p class="name car a${j.carid}">${j['car_name']}</p><p class="date car a${j.carid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid}">${legality}</p><p class="frontal-area car a${j.carid}">${j['frontal_area']}mm²</p><p class="cd car a${j.carid}">${j['drag_coefficient']}</p><p class="drag car a${j.carid}">${j['drag_force']}N</p><p class="moi car a${j.carid}">TBC</p><p class="fos car a${j.carid}">TBC</p><button class="download car a${j.carid}" onclick="viewMore('${j.iteration}')"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
+                    else if (j.legal === 1) legality = 'Yes';
+                    add += `<p class="number">${increment}</p><p class="name car a${j.carid || j.wheelid}">${j['car_name'] || j['wheel_name']}</p><p class="date car a${j.carid || j.wheelid}">${new Date(j['date_created']).toDateString()}</p><p class="legality car a${j.carid || j.wheelid}">${legality}</p><p class="frontal-area car a${j.carid || j.wheelid}">${j['frontal_area'] + 'mm²' || 'N/A'}</p><p class="cd car a${j.carid || j.wheelid}">${j['drag_coefficient'] || N/A}</p><p class="drag car a${j.carid || j.wheelid}">${j['drag_force'] + 'N' || 'N/A'}</p><p class="moi car a${j.carid || j.wheelid}">${j['moment_of_inertia'] + 'g/mm2' || 'N/A'}</p><p class="fos car a${j.carid || j.wheelid}">${j['factor_of_safety' || 'N/A']}</p><button class="download car a${j.carid || j.wheelid}" onclick="viewMore('${j.iteration}', this)"><i class="fa-solid fa-circle-info"></i> See more info</button>`;
                     increment++;
                 }
                 add += '</div>';

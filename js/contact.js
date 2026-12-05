@@ -110,7 +110,7 @@ form.addEventListener('submit', async (e) => {
         }
     }
     catch (error) {
-        console.error(error);
+        console.error(error.message);
         document.querySelector('#overall').innerText = 'There was an unexpected error. Please try again.';
         document.querySelector('#overall').style.display = 'block';
         submit.disabled = false;

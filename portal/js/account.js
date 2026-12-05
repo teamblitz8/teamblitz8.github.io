@@ -6,6 +6,7 @@ const switchActive = (newButton, parentDOM) => {
 }
 
 const editForm = document.querySelector('#edit');
+const wheelEditForm = document.querySelector('#edit-wheel');
 
 const switchMode = (type) => {
     const themesheet = document.querySelector('#themesheet');
@@ -680,7 +681,7 @@ editForm.addEventListener('submit', async (e) => {
     const planes = document.querySelector('#planes-edit').files;
     const preview = document.querySelector('#preview').files;
     const submit = document.querySelector('#edit-submit');
-    const carid = document.querySelector('.edit').id.replace('i', '');
+    const carid = document.querySelector('.car.edit').id.replace('i', '');
     const captchaToken = grecaptcha.enterprise.getResponse(1);
 
     try {
@@ -767,6 +768,94 @@ editForm.addEventListener('submit', async (e) => {
     }
 });
 
+wheelEditForm.addEventListener('submit', async (e) => {
+    hideError('#edit-wheel-error');
+    e.preventDefault();
+    const wheelName = document.querySelector('#wheel_name').value?.trim();
+    const dateCreated = new Date(document.querySelector('#wheeldate_created').value);
+    const features = document.querySelector('#features').value?.trim();
+    const addDetails = document.querySelector('#wheeladditional_notes').value?.trim();
+    const fos = document.querySelector('#factor_of_safety').valueAsNumber;
+    const moi = document.querySelector('#moment_of_inertia').valueAsNumber;
+    const wheelModel = document.querySelector('#wheelf3d').files;
+    const fea = document.querySelector('#fea-edit').files;
+    const preview = document.querySelector('#wheelpreview').files;
+    const submit = document.querySelector('#edit-submit');
+    const wheelid = document.querySelector('.wheel.edit').id.replace('i', '');
+    const captchaToken = grecaptcha.enterprise.getResponse(2);
+
+    try {
+        if (!captchaToken) throw new Error('Please verify that you are a human.');
+        for (let i of [wheelName, dateCreated, features, addDetails, fos, moi]) {
+            if (!i || i === '' || i === null) throw new Error('Please ensure all fields are filled in.');
+        }
+
+        const upperBound = new Date('2028-01-01');
+        const lowerBound = new Date('2026-10-01');
+
+        if (wheelName.length > 50 || (wheelName.length < 3 && wheelName.length > 0)) throw new Error('Please enter a wheel name between 3 and 50 characters long.');
+        if (Number.isNaN(dateCreated.getTime())) throw new Error('There was an unexpected error. Please refresh the page.');
+        if (dateCreated > upperBound || dateCreated < lowerBound) throw new Error('Please enter a valid date.');
+        if (fos > 50 || fos < 0) throw new Error('Please enter a valid factor of safety.');
+        if (moi > 1000 || moi < 1) throw new Error('Please enter a valid moment of inertia.');
+        if (features.length < 10 || features.length > 1000) throw new Error('Please ensure any written key features are between 10 and 1000 characters long.');  
+        if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
+        if (wheelModel.length !== 0) {
+            if (wheelModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && wheelModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your wheel model file is either a .f3z or a .f3d file.');
+            if (wheelModel[0].size > 100000000) throw new Error('Please ensure your wheel model file does not exceed 100MB.');
+        }
+        if (fea.length !== 0) {
+            if (fea[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your FEA file is a .png file.');
+            if (fea[0].size > 5000000) throw new Error('Please ensure your FEA file does not exceed 5MB.');
+        }
+        if (preview.length !== 0) {
+            if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
+            if (preview[0].size > 100000000) throw new Error('Please ensure your wheel preview file does not exceed 100MB.');
+        }
+    }
+    catch (error) {
+        await showError(error.message, false, false, undefined, undefined, false, '#edit-wheel-error');
+        throw new Error();
+    }
+
+    submit.disabled = true;
+    await showError('Uploading data..', false, false, false, false, true, '#main-error');
+
+    try {
+        await toggleFullScreen();
+        toggleLoading('Uploading data..', true);
+
+        const metadata = {
+            wheelName: wheelName,
+            dateCreated: dateCreated.toISOString(),
+            factorOfSafety: fos,
+            momentOfInertia: moi,
+            features: features,
+            addDetails: addDetails,
+            captcha: captchaToken,
+        };
+        let feas;
+        let previews;
+        let fusions;
+
+        if (wheelModel.length !== 0) fusions = { file: wheelModel[0], extension: wheelModel[0].name.split('.')[1].toLowerCase() };
+        if (preview.length !== 0) previews = { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() };
+        if (fea.length !== 0) feas = fea[0];
+
+        await sendWheelEdit('fullworks', wheelid, metadata, fusions, feas, previews);
+
+        await showError('Upload successful!', false, false, false, false, true, '#main-error');
+        setTimeout(() => {
+            window.location.replace('https://teamblitz.pages.dev/portal/account');
+        }, 1000);
+    }
+    catch (error) {
+        submit.disabled = false;
+        toggleLoading('', false);
+        await showError(error.message, false, false, undefined, undefined, false, '#main-error');
+    }
+});
+
 let contentHeader;
 
 const sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => {
@@ -784,6 +873,40 @@ const sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => 
         try {
             const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/${type}`);
             url.search = new URLSearchParams({ carid: carid, type: 'edit', fileType: metadata.extension });
+            const response = await fetch(url, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': fusion
+                },
+                body: JSON.stringify(metadata)
+            });
+
+            if (!response.ok) {
+                const err = await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+                throw new Error(err);
+            }
+        }
+        catch (error) {
+            throw new Error(error.message);
+        }
+    }
+}
+
+const sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => {
+    if (type === 'fullworks') {
+        await sendEdit('metadata', wheelid, metadata, 'application/json');
+        if (fusion) await sendEdit('f3d', wheelid, fusion, 'application/octet-stream');
+        if (iso) await sendEdit('fea', wheelid, fea, 'image/png');
+        if (preview) {
+            if (preview.extension === 'glb') await sendEdit('previews', wheelid, preview, 'model/gltf-binary');
+            else if (preview.extension === 'png') await sendEdit('previews', wheelid, preview, 'image/png');
+        }
+    }
+    else {
+        try {
+            const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/wheels/${type}`);
+            url.search = new URLSearchParams({ wheelid: wheelid, type: 'edit', fileType: metadata.extension });
             const response = await fetch(url, {
                 method: 'POST',
                 credentials: 'include',
@@ -841,7 +964,7 @@ deleteForm.addEventListener('submit', async (e) => {
     const confirm = document.getElementById('confirm');
     const submit = document.querySelector('#deletion-submit');
     const carid = deleteForm.parentElement.id.replace('b', '');
-    const captchaToken = grecaptcha.enterprise.getResponse(2);
+    const captchaToken = grecaptcha.enterprise.getResponse(3);
 
     try {
         if (!confirm.value || !password.value) throw new Error('You must fill in all fields.');

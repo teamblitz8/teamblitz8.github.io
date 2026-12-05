@@ -732,7 +732,7 @@ const edit = async (iterationNumber, button) => {
 
             const fusionResponse = await fetch(data.model.data);
             const fusionBlob = await fusionResponse.blob();
-            const fusionFile = new File([fusionBlob], `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
+            const fusionFile = new File([fusionBlob], `${data['wheel_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
                 type: fusionBlob.type,
                 lastModified: Date.now()
             });
@@ -744,7 +744,7 @@ const edit = async (iterationNumber, button) => {
 
             const feaResponse = await fetch(data.fea.data);
             const feaBlob = await feaResponse.blob();
-            const feaFile = new File([feaBlob], `${data['car_name']}.png`, {
+            const feaFile = new File([feaBlob], `${data['wheel_name']}.png`, {
                 type: 'image/png',
                 lastModified: Date.now()
             });
@@ -756,7 +756,7 @@ const edit = async (iterationNumber, button) => {
 
             const previewResponse = await fetch(data.preview.data);
             const previewBlob = await previewResponse.blob();
-            const previewFile = new File([previewBlob], `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
+            const previewFile = new File([previewBlob], `${data['wheel_name']}.${data.model.contentDisposition?.split('=')[1]}`, {
                 type: previewBlob.type,
                 lastModified: Date.now()
             });

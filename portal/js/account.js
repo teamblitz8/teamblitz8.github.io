@@ -1045,14 +1045,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                 else if (key === 'wheelModel') a = 'Fusion';
                 else if (key === 'wheelPreview') a = 'Preview';
                 else if (key === 'fea') a = 'FEA';
-                document.getElementById(`${key}-button`).innerText = `${a} file selected: ${value.files[0].name}, ${window.bytesToNormal(value.files[0].size)}`;
+
+                let name = value.files[0].name;
+                if (name.length > 30) name = name.slice(0, 30);
+                document.getElementById(`${key}-button`).innerText = `${a} file selected: ${name}, ${window.bytesToNormal(value.files[0].size)}`;
                 if (key !== 'preview' && key !== 'carModel' && key !== 'wheelModel' && key !== 'wheelPreview') {
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                     document.querySelector(`#${key}-preview-png`).style.display = 'block';
                 }
                 else if (key === 'preview') {
                     const extension = value.files[0].name.split('.').at(-1);
-                    console.log(extension);
                     if (extension === 'png') {
                         document.querySelector(`#preview-preview-png`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-png').style.display = 'block';
@@ -1062,6 +1064,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         document.querySelector(`#preview-preview-glb`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-glb').style.display = 'block';
                         document.querySelector('#preview-preview-png').style.display = 'none';
+                        document.querySelector('#preview-preview-glb').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
                     }
                 }
                 else if (key === 'wheelPreview') {
@@ -1075,6 +1078,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         document.querySelector(`#wheelpreview-preview-glb`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#wheelpreview-preview-glb').style.display = 'block';
                         document.querySelector('#wheelpreview-preview-png').style.display = 'none';
+                        document.querySelector('#preview-preview-glb').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
                     }
                 }
             }

@@ -278,11 +278,27 @@ const checkFileMagicBytes = async (file, expectedExtension) => {
 	else return false;
 };
 
+/**
+ * Cleans a string so that it is safe to pass into DOM.
+ * @param {string} content The content to be cleaned.
+ * @returns {string} Content that has been cleaned and is save to pass into DOM.
+ */
+const cleanHTML = async (content) => {
+    return String(content).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+    })[character]);
+};
+
 module.exports = {
     parseRequestJSON,
     parseRequestBlob,
     validateInputs,
-    checkFileMagicBytes
+    checkFileMagicBytes,
+    cleanHTML
 };
 
 const { buildResponse, log } = require('./http.js');

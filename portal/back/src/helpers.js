@@ -1,6 +1,6 @@
 const { convertBufferToString, hash, compare, handleIPBan, checkIPBanned, banIP, authenticate, updatePassword, checkPerms } = require('./helpers/auth.js');
 const { buildResponse, log, checkRequest, parseCookies, processResponse } = require('./helpers/http.js');
-const { parseRequestJSON, parseRequestBlob, validateInputs, checkFileMagicBytes } = require('./helpers/validation.js');
+const { parseRequestJSON, parseRequestBlob, validateInputs, checkFileMagicBytes, cleanHTML } = require('./helpers/validation.js');
 const { checkUsername, updateLastLogin, checkIfActive, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchCurrentSessions } = require('./helpers/users.js');
 const { addNewSessionToken, checkSessionToken, checkSession, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens } = require('./helpers/sessions.js');
 const { fetchFromR2 } = require('./helpers/files.js');
@@ -58,5 +58,6 @@ module.exports = {
 	pullWheelFile,
 	uploadWheelFile,
 	fetchAllWheels,
-	deleteWheel
+	deleteWheel,
+    cleanHTML
 };

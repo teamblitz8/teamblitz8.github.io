@@ -497,7 +497,7 @@ textarea {
     }
 
     #X {
-        font-size: 4em;
+        font-size: 4em !important;
     }
 
     #popup-title {

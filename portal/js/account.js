@@ -352,8 +352,7 @@ window.edit = async (iterationNumber, button) => {
 
             for (let i of options) {
                 i.style.display = 'inline';
-                console.log(`${Number(i.className.replace('an'))} or ${iterationNumber}`);
-                if (Number(i.className.replace('an')) >= iterationNumber) i.style.display = 'none';
+                if (Number(i.className.replace('an', '')) >= iterationNumber) i.style.display = 'none';
             }
 
             container.querySelector('#changelog').value = data.changelog.join('[BRK;]');
@@ -1053,7 +1052,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 else if (key === 'preview') {
                     const extension = value.files[0].name.split('.')[-1];
-                    console.log(extension);
+                    console.log(`${value}, ${value.files}, ${value.files[0]}, ${value.files[0].name}, ${value.files[0].name.split('.')[-1]}`);
                     if (extension === 'png') {
                         document.querySelector(`#preview-preview-png`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-png').style.display = 'block';
@@ -1067,8 +1066,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 else if (key === 'wheelPreview') {
                     const extension = value.files[0].name.split('.')[-1];
-                    console.log('wp');
-                    console.log(extension);
                     if (extension === 'png') {
                         document.querySelector(`#wheelpreview-preview-png`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#wheelpreview-preview-png').style.display = 'block';

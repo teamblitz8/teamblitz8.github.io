@@ -330,6 +330,10 @@ i {
     line-height: 2vh;
 }
 
+.orange {
+    color: #f8ac29;
+}
+
 @media screen and (max-width: 1000px) {
     .forward:active {
         opacity: 0;

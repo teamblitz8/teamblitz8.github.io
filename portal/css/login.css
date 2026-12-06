@@ -147,6 +147,23 @@ body div {
     border: 1px #E5E7EB solid;
 }
 
+#sign-in-with-microsoft {
+    display: flex;
+    justify-content: center;
+}
+
+#sign-in-with-microsoft button {
+    padding: 0;
+    border-radius: 0;
+    transform: scale(1.15);
+    z-index: 1;
+}
+
+#sign-in-with-microsoft img {
+    display: block;
+    z-index: 0;
+}
+
 @media screen and (max-width: 1000px) {
     #login-box {
         width: 90%;

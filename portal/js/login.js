@@ -62,4 +62,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (params.get('redirect') === 'true') window.showError('Please log in again.', false, false, undefined, undefined, false, '#main-error');
     const cookies = localStorage.getItem('cookies');
     if (cookies === 'agreed') document.querySelector('#cookie-notice-box').style.display = 'none';
+
+    const theme = localStorage.getItem('theme');
+    if (theme === 'light') document.querySelector('#sign-in-with-microsoft img').src = './imgs/ms-symbollockup_signin_light.svg';
+    else document.querySelector('#sign-in-with-microsoft img').src = './imgs/ms-symbollockup_signin_dark.svg';
 });

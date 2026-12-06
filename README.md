@@ -82,12 +82,15 @@ The portal can be accessed at https://teamblitz.pages.dev/portal.
 
 The portal is strictly for internal team use only. If you would like to see a demo of the portal, see the ship on Terra for sample login details
 
-## To-do (in order of priority, and not definite, this is a dump of fun features i could add if i have time to kill)
+## Previous To-do
 - decrease number of helpers e.g. fetchuserdata can do everything
 - Transfer the site from being hosted on GitHub Pages to Cloudflare on custom domain.
 - 2FA lol
 - Log in with Microsoft
 - Complete input validation for files, by parsing and reencoding files.
+
+## The Future
+I am planning to stop working on this project. I have added all the features we will need as a team, and will likely only return to do maintenance should something not work. Should Cloudflare allow people on the Free plan to send emails to unverified destination addresses I'll add 2FA. Until Next Time™
 
 ## Enquiries
 If you have any sponsorship enquiries for my team, please contact us at business@teamblitz.uk.

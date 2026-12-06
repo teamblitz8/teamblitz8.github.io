@@ -184,6 +184,7 @@ model-viewer {
 
 #model {
     margin-bottom: 1em;
+    width: 100%;
 }
 
 #x {

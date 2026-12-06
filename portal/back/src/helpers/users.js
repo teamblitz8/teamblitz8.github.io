@@ -51,6 +51,7 @@ const checkUsername = async (username, env, pathname, request) => {
 const updateLastLogin = async (pathname, request, env, enteredUsername, sessionToken, rememberMe) => {
     const currentDate = (new Date()).toISOString();
     const statement = 'UPDATE users SET last_login = ? WHERE username = ?';
+    const response = buildResponse('Logging in...', 200, normalHeader);
 
     try {
         const query = env.blitz.prepare(statement).bind(currentDate, enteredUsername);
@@ -69,10 +70,8 @@ const updateLastLogin = async (pathname, request, env, enteredUsername, sessionT
         }
     }
 
-    const response = buildResponse('Logging in...', 200, normalHeader);
-    let time;
+    let time = 86400;
     if (rememberMe) time = 604800;
-    else time = 86400;
     response.headers.append('Set-Cookie', `session_token=${sessionToken}; HttpOnly; Max-Age=${time}; Path=/; SameSite=None; Secure; Partitioned;`);
 
     return response;

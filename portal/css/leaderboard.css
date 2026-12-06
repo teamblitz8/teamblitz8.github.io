@@ -330,4 +330,36 @@ model-viewer {
     #leaderboard-container .leaderboard.empty #empty-error {
         overflow-wrap: anywhere;
     }
+
+    .popup-container {
+        width: 90%;
+        border-radius: 2.5em;
+    }
+
+    .x {
+        right: 4.5em;
+        width: fit-content;
+    }
+
+    .popup {
+        flex-direction: column;
+    }
+
+    .popup h1 {
+        margin: 0.25em 0;
+    }
+
+    .chips {
+        flex-direction: column;
+        gap: 1em;
+    }
+
+    .chips p.metadata {
+        font-size: 1em;
+        padding: 1em 2em
+    }
+
+    .chips p span, .chips p i, .chips span i {
+        font-size: 2.5em;
+    }
 }

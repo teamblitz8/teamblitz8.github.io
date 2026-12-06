@@ -421,7 +421,7 @@ model-viewer, img#model {
     position: relative;
 }
 
-#date_created::-webkit-calendar-picker-indicator { 
+::-webkit-calendar-picker-indicator { 
     background-color: #f8ac29;
     border-radius: 100vh;
     padding: 0.2em;
@@ -704,7 +704,11 @@ iframe {
     }
 
     .x {
-        top: 2em;
+        right: 4.5em;
+        width: fit-content;
+    }
+
+    .view .x {
         right: 2.5em;
     }
 
@@ -737,13 +741,13 @@ iframe {
     }
 
     select, option {
-        font-size: 2.3em;
+        font-size: 2.3em !important;
         margin-bottom: 1em !important;
     }
 
     textarea {
-        font-size: 2.5em;
-        width: calc(100% - 4.5em);
+        font-size: 2.5em !important;
+        width: calc(90% - 2.5em);
     }
 
     #edit button {
@@ -752,7 +756,7 @@ iframe {
 
     .popup a {
         font-size: 2.5em;
-        width: calc(100% - 4.5em);
+        width: calc(90% - 2.5em);
     }
 
     .popup a i {
@@ -769,7 +773,7 @@ iframe {
         padding: 1em 2em
     }
 
-    .chips p span, .chips p i {
+    .chips p span, .chips p i, .chips span i {
         font-size: 2.5em;
     }
 
@@ -808,7 +812,7 @@ iframe {
     }
 
     .edit button {
-        width: calc(90% - 2.5em);
+        width: calc(100% - 2.5em);
     }
 
     #download {

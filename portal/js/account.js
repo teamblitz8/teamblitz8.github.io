@@ -352,7 +352,7 @@ window.edit = async (iterationNumber, button) => {
 
             for (let i of options) {
                 i.style.display = 'inline';
-                console.log(i.className);
+                console.log(`${Number(i.className.replace('an'))} or ${iterationNumber}`);
                 if (Number(i.className.replace('an')) >= iterationNumber) i.style.display = 'none';
             }
 
@@ -1053,19 +1053,22 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 else if (key === 'preview') {
                     const extension = value.files[0].name.split('.')[-1];
+                    console.log(extension);
                     if (extension === 'png') {
-                        document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector(`#preview-preview-png`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-png').style.display = 'block';
                         document.querySelector('#preview-preview-glb').style.display = 'none';
                     }
                     else if (extension === 'glb') {
-                        document.querySelector(`#${key}-preview-glb`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector(`#preview-preview-glb`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-glb').style.display = 'block';
                         document.querySelector('#preview-preview-png').style.display = 'none';
                     }
                 }
                 else if (key === 'wheelPreview') {
                     const extension = value.files[0].name.split('.')[-1];
+                    console.log('wp');
+                    console.log(extension);
                     if (extension === 'png') {
                         document.querySelector(`#wheelpreview-preview-png`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#wheelpreview-preview-png').style.display = 'block';

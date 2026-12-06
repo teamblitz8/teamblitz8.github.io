@@ -212,8 +212,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             document.querySelector('#designs-container').innerHTML = add;
-            document.querySelector('#frontal_area').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
-            document.querySelector('#drag_coefficient').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
+            document.querySelector('#frontal_area').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
+            document.querySelector('#drag_coefficient').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
 
             const wheels = window.sortBy(unsortedWheels, 'ascending', 'moment_of_inertia');
             add = '<h2>Name</h2><h2>Date created</h2><h2>Moment of Inertia</h2><h2>Factor of Safety</h2><h2>Options</h2>';
@@ -633,12 +633,11 @@ window.edit = async (iterationNumber, button) => {
 
             container.querySelector(`#${val}`).checked = true;
 
-            for (let i of container.querySelector('#derivedCar').querySelectorAll('option')) {
-                if (Number(i.value) === data.iteration) i.remove();
-                if (Number(i.value) === data.derivedCarIteration) {
-                    i.selected = true;
-                    break;
-                }
+            const options = document.querySelector('#derivedCar').children;
+
+            for (let i of options) {
+                i.style.display = 'inline';
+                if (Number(i.className.replace('an')) >= iterationNumber) i.style.display = 'none';
             }
 
             container.querySelector('#changelog').value = data.changelog.join('[BRK;]');
@@ -775,12 +774,6 @@ window.edit = async (iterationNumber, button) => {
 
             preview.dispatchEvent(new Event('change', { bubbles: true }));
 
-            const options = document.querySelector('#derivedCar').children;
-
-            for (let i of options) {
-                if (Number(i.className.replace('an')) >= iterationNumber) i.remove();
-            }
-
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.edit.wheel').style.display = 'block';
             document.querySelector('.popup-container').style.height = '90vh';
@@ -839,13 +832,13 @@ editForm.addEventListener('submit', async (e) => {
         if (!['0', '1'].includes(legality)) throw new Error('There was an unexpected error. Please refresh the page.');
         if (changelog.length < 10 || changelog.length > 1000) throw new Error('Please ensure your changelog is between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
-        if (carModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && carModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
+        if (carModel[0].name.split('.')[-1].toLowerCase() !== 'f3d' && carModel.name.split('.')[-1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
         if (carModel[0].size > 100000000) throw new Error('Please ensure your car model file does not exceed 100MB.');
-        if (iso[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
+        if (iso[0].name.split('.')[-1].toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
         if (iso[0].size > 5000000) throw new Error('Please ensure your iso surfaces file does not exceed 5MB.');
-        if (planes[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
+        if (planes[0].name.split('.')[-1].toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
         if (planes[0].size > 5000000) throw new Error('Please ensure your planes file does not exceed 5MB.');
-        if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
+        if (preview[0].name.split('.')[-1].toLowerCase() !== 'png' && preview.name.split('.')[-1].toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
         if (preview[0].size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
         if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
     }
@@ -874,7 +867,7 @@ editForm.addEventListener('submit', async (e) => {
             legal: legality
         };
 
-        await window.sendEdit('fullworks', carid, metadata, { file: carModel[0], extension: carModel[0].name.split('.')[1].toLowerCase() }, iso[0], planes[0], { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() });
+        await window.sendEdit('fullworks', carid, metadata, { file: carModel[0], extension: carModel[0].name.split('.')[-1].toLowerCase() }, iso[0], planes[0], { file: preview[0], extension: preview[0].name.split('.')[-1].toLowerCase() });
 
         await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
@@ -920,11 +913,11 @@ wheelEditForm.addEventListener('submit', async (e) => {
         if (moi > 1000 || moi < 1) throw new Error('Please enter a valid moment of inertia.');
         if (features.length < 10 || features.length > 1000) throw new Error('Please ensure any written key features are between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
-        if (wheelModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && wheelModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your wheel model file is either a .f3z or a .f3d file.');
+        if (wheelModel[0].name.split('.')[-1].toLowerCase() !== 'f3d' && wheelModel.name.split('.')[-1].toLowerCase() !== 'f3z') throw new Error('Please ensure your wheel model file is either a .f3z or a .f3d file.');
         if (wheelModel[0].size > 100000000) throw new Error('Please ensure your wheel model file does not exceed 100MB.');
-        if (fea[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your FEA file is a .png file.');
+        if (fea[0].name.split('.')[-1].toLowerCase() !== 'png') throw new Error('Please ensure your FEA file is a .png file.');
         if (fea[0].size > 5000000) throw new Error('Please ensure your FEA file does not exceed 5MB.');
-        if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
+        if (preview[0].name.split('.')[-1].toLowerCase() !== 'png' && preview.name.split('.')[-1].toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
         if (preview[0].size > 100000000) throw new Error('Please ensure your wheel preview file does not exceed 100MB.');
     }
     catch (error) {
@@ -949,7 +942,7 @@ wheelEditForm.addEventListener('submit', async (e) => {
             captcha: captchaToken,
         };
 
-        await window.sendWheelEdit('fullworks', wheelid, metadata, { file: wheelModel[0], extension: wheelModel[0].name.split('.')[1].toLowerCase() }, fea[0], { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() });
+        await window.sendWheelEdit('fullworks', wheelid, metadata, { file: wheelModel[0], extension: wheelModel[0].name.split('.')[-1].toLowerCase() }, fea[0], { file: preview[0], extension: preview[0].name.split('.')[-1].toLowerCase() });
 
         await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {

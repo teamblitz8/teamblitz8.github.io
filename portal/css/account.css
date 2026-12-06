@@ -570,6 +570,8 @@ iframe {
     margin-bottom: 0 !important;
 }
 
+#derivedCar option {
+    margin-bottom: 0;
 }
 
 @media screen and (max-width: 1000px) {

@@ -407,7 +407,7 @@ const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => 
     }
 
     try {
-        env.blitzr2.delete(f3dKey);
+        await env.blitzr2.delete(f3dKey);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete fusion file for wheel ID ${wheelid}`, error);

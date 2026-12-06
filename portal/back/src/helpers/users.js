@@ -25,7 +25,7 @@ const checkUsername = async (username, env, pathname, request) => {
     }
 
     if (!result) {
-        const fakeHash = hash('676767676767').hash;
+        const fakeHash = hash('676767676767', undefined, 'pbkdf2').hash;
         compare(fakeHash, fakeHash);
         return {
             allow: false,

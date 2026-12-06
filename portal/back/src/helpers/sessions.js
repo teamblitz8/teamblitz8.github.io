@@ -43,7 +43,7 @@ const addNewSessionToken = async (sessionToken, env, enteredUsername, pathname, 
 	const expiry = date.toISOString();
 
 	const tokenSalt = Buffer.from(env.sessionTokenSalt, 'hex');
-	const hashedToken = hash(sessionToken, tokenSalt);
+	const hashedToken = hash(sessionToken, tokenSalt, 'hmac-sha256');
 	const tokenHash = hashedToken.hash;
 	const useragent = new UAParser(request.headers.get('User-Agent')).getResult();
 	const uuid = crypto.randomUUID();
@@ -89,7 +89,7 @@ const addNewSessionToken = async (sessionToken, env, enteredUsername, pathname, 
  */
 const checkSessionToken = async (sessionToken, env, pathname, request) => {
     const theSalt = Buffer.from(env.sessionTokenSalt, 'hex');
-    const attemptedHash = hash(sessionToken, theSalt).hash;
+    const attemptedHash = hash(sessionToken, theSalt, 'hmac-sha256').hash;
     const currentDate = (new Date()).toISOString();
 
     const statement = 'SELECT session_token_hash, userid, token_id FROM sessiontokens WHERE session_token_hash = ? AND expiration_date > ?';
@@ -191,7 +191,7 @@ const checkSession = async (request, pathname, env) => {
  */
 const deleteSessionTokenFromSessionToken = async (sessionToken, env, pathname, request) => {
     const theSalt = Buffer.from(env.sessionTokenSalt, 'hex');
-    const hashed = hash(sessionToken, theSalt).hash;
+    const hashed = hash(sessionToken, theSalt, 'hmac-sha256').hash;
 
     const statement = 'DELETE FROM sessiontokens WHERE session_token_hash = ?';
     try {

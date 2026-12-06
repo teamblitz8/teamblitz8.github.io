@@ -8,15 +8,14 @@ const convertBufferToString = (buffer) => {
 };
 
 /**
- * Hashes a password using a provided salt or randomly generated salt using the HMAC-PBKDF2-SHA512 hashing algorithm.
+ * Hashes a password using a provided salt or randomly generated salt using either the PBKDF2 hashing algorithm or HMAC-SHA-256.
  * @param {string} password The password to be hashed.
  * @param {string} [salt] Optional salt to hash with. If undefined, a randomly generated salt is used.
+ * @param {'pbkdf2' | 'hmac-sha256'} type The type of hashing to be happening.
  * @returns {{ hash: string, salt: string }} The hashed password and the salt used, in an object.
  */
-const hash = (password, salt) => {
+const hash = (password, salt, type) => {
     const iterations = 100000;
-    const digest = 'sha512';
-
     let salted;
     if (!salt) {
         salted = crypto.randomBytes(16);
@@ -25,14 +24,26 @@ const hash = (password, salt) => {
         salted = salt;
     }
 
-    const buffer = crypto.pbkdf2Sync(password, salted, iterations, 64, digest);
-    salted = convertBufferToString(salted);
+    if (type === 'pbkdf2') {
+        const digest = 'sha512';
 
-    const output = {
-        hash: convertBufferToString(buffer),
-        salt: salted
-    };
-    return output;
+        const buffer = crypto.pbkdf2Sync(password, salted, iterations, 64, digest);
+        salted = convertBufferToString(salted);
+
+        return {
+            hash: convertBufferToString(buffer),
+            salt: salted
+        };
+    }
+    else if (type === 'hmac-sha256') {
+        const hmac = crypto.createHmac('sha256', salted);
+        hmac.update(password);
+        const hash = hmac.digest();
+        return {
+            hash: convertBufferToString(hash),
+            salt: salted
+        };
+    }
 };
 
 /**
@@ -218,7 +229,7 @@ const authenticate = async (username, enteredPassword, env, pathname, request) =
     const trueHash = result['password_hash'];
     const trueSalt = Buffer.from(result['password_salt'], 'hex');
 
-    const hashAttempt = hash(enteredPassword, trueSalt).hash;
+    const hashAttempt = hash(enteredPassword, trueSalt, 'pbkdf2').hash;
     const hashesMatch = compare(trueHash, hashAttempt);
 
     if (hashesMatch) {
@@ -252,7 +263,7 @@ const updatePassword = async (userid, env, newPassword, pathname, request, usern
             response: buildResponse('Your new password must not be the same as your old password.', 400, normalHeader)
         };
     }
-    const hashAndSalt = hash(newPassword);
+    const hashAndSalt = hash(newPassword, undefined, 'pbkdf2');
     const statement = 'UPDATE users SET password_hash = ?, password_salt = ?, force_password_change = ? WHERE userid = ?';
 
     try {

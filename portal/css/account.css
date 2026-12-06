@@ -574,6 +574,14 @@ iframe {
     margin-bottom: 0;
 }
 
+#legality {
+    gap: 0;
+}
+
+#legality div {
+    margin-bottom: 0 !important;
+}
+
 @media screen and (max-width: 1000px) {
     .edit label {
         width: calc(90% - 2.5em);

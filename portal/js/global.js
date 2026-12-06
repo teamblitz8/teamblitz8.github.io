@@ -1,9 +1,13 @@
 /* global DOMPurify */
-
 window.waitFor = (varName) => new Promise((resolve) => {
     const check = () => (window[varName] !== undefined ? resolve(window[varName]) : setTimeout(check, 50));
     check();
 });
+
+window.hidePopup = () => {
+    document.querySelector('.popup-shroud').style.display = 'none';
+    document.querySelectorAll('.popup').forEach(a => a.style.display = 'none');
+};
 
 window.fetchProfile = async (username) => {
     const endpoint = new URL('https://back.teamblitz.workers.dev/api/profile');
@@ -52,51 +56,6 @@ window.fetchSelects = async () => {
         await window.showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 };
-
-document.addEventListener('DOMContentLoaded', async () => {
-    let theme = localStorage.getItem('theme');
-    if (!theme) {
-        theme = 'dark';
-        localStorage.setItem('theme', 'dark');
-    }
-    document.querySelector('head').innerHTML += `<link rel="stylesheet" href="./css/${theme}-mode.css?v=0" id="themesheet">`;
-    document.querySelector('body').classList.add(theme);
-    if (window.location.href.startsWith('https://teamblitz.pages.dev/portal/login') || window.location.href.startsWith('http://127.0.0.1:3000/portal/login')) return;
-    try {
-        const response = await fetch('https://back.teamblitz.workers.dev/api/account', {
-            method: 'GET',
-            credentials: 'include'
-        });
-
-        let data;
-
-        if (response.ok) {
-            data = await window.parseJSON(response, ['username', 'name', 'tokenid']);
-            if (!data) return await window.showError('There was an unexpected error.', response, false, undefined, undefined, false, '#main-error');
-
-            window.username = await data.username;
-            window.name = await data.name;
-            window.tokenid = await data.tokenid;
-
-            const profileURL = await window.fetchProfile(window.username);
-            document.querySelector('#profile p').innerText = await window.username;
-            document.querySelector('#profile img').src = await profileURL;
-            await window.waitForUsername();
-        }
-        else {
-            await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
-            if (!window.location.href.startsWith('https://teamblitz.pages.dev/portal/account')) {
-                const url = 'https://teamblitz.pages.dev/portal/account';
-                url.search = new URLSearchParams({ redirect: true });
-                await window.showError(undefined, response, true, url, 403, false, '#main-error');
-            }
-        }
-    }
-    catch (error) {
-        console.error(error);
-        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
-    }
-});
 
 window.wait = (milliseconds) => new Promise(resolve => setTimeout(resolve, milliseconds));
 
@@ -689,3 +648,48 @@ window.uploadWheel = async (type, data, filetype) => {
         }
     }
 };
+
+document.addEventListener('DOMContentLoaded', async () => {
+    let theme = localStorage.getItem('theme');
+    if (!theme) {
+        theme = 'dark';
+        localStorage.setItem('theme', 'dark');
+    }
+    document.querySelector('head').innerHTML += `<link rel="stylesheet" href="./css/${theme}-mode.css?v=0" id="themesheet">`;
+    document.querySelector('body').classList.add(theme);
+    if (window.location.href.startsWith('https://teamblitz.pages.dev/portal/login') || window.location.href.startsWith('http://127.0.0.1:3000/portal/login')) return;
+    try {
+        const response = await fetch('https://back.teamblitz.workers.dev/api/account', {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        let data;
+
+        if (response.ok) {
+            data = await window.parseJSON(response, ['username', 'name', 'tokenid']);
+            if (!data) return await window.showError('There was an unexpected error.', response, false, undefined, undefined, false, '#main-error');
+
+            window.username = await data.username;
+            window.name = await data.name;
+            window.tokenid = await data.tokenid;
+
+            const profileURL = await window.fetchProfile(window.username);
+            document.querySelector('#profile p').innerText = await window.username;
+            document.querySelector('#profile img').src = await profileURL;
+            await window.waitForUsername();
+        }
+        else {
+            await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+            if (!window.location.href.startsWith('https://teamblitz.pages.dev/portal/account')) {
+                const url = 'https://teamblitz.pages.dev/portal/account';
+                url.search = new URLSearchParams({ redirect: true });
+                await window.showError(undefined, response, true, url, 403, false, '#main-error');
+            }
+        }
+    }
+    catch (error) {
+        console.error(error);
+        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
+    }
+});

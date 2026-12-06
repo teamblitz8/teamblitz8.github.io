@@ -240,11 +240,6 @@ window.addEventListener('load', async () => {
     }
 });
 
-window.hidePopup = () => {
-    document.querySelector('.popup-shroud').style.display = 'none';
-    document.querySelector('.view').style.display = 'none';
-};
-
 window.viewMore = async (iterationNumber, button) => {
     if (button.classList.contains('car')) {
         try {

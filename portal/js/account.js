@@ -1,4 +1,9 @@
 /* global grecaptcha */
+const editForm = document.querySelector('#edit');
+const wheelEditForm = document.querySelector('#edit-wheel');
+const form = document.querySelector('#formz');
+const customisation = document.querySelector('#carwheel-form');
+const deleteForm = document.querySelector('#authentication');
 
 window.switchActive = (newButton, parentDOM) => {
     const bg = parentDOM.querySelector('.active-indicator');
@@ -6,9 +11,6 @@ window.switchActive = (newButton, parentDOM) => {
     bg.style.height = `${newButton.offsetHeight}px`;
     bg.style.transform = `translate(${newButton.offsetLeft}px, ${newButton.offsetTop}px)`;
 };
-
-const editForm = document.querySelector('#edit');
-const wheelEditForm = document.querySelector('#edit-wheel');
 
 window.switchMode = (type) => {
     const themesheet = document.querySelector('#themesheet');
@@ -30,76 +32,6 @@ window.switchMode = (type) => {
     document.querySelector('#dark-mode').classList.toggle('picked');
     document.querySelector('#light-mode').classList.toggle('picked');
 };
-
-const form = document.querySelector('#formz');
-
-form.addEventListener('submit', async (e) => {
-    window.hideError('#password-error');
-    e.preventDefault();
-
-    const currentPassword = document.querySelector('#current-password').value;
-    const newPassword = document.querySelector('#new-password').value;
-    const confirmPassword = document.querySelector('#confirm-password').value;
-    const submit = document.querySelector('#submit');
-    const captchaToken = grecaptcha.enterprise.getResponse(0);
-
-    try {
-        if (!captchaToken) throw new Error('Please verify that you are a human.');
-        for (let i of [currentPassword, newPassword, confirmPassword]) {
-            if (!i || i === '' || i === null) throw new Error('Please fill in all required fields. ');
-        }
-
-        if (currentPassword.length > 128) throw new Error('Incorrect current password.');
-        if (newPassword.length < 10 || newPassword.length > 128) throw new Error('Please ensure your new password is between 10 and 128 characters long.');
-        if (newPassword.toLowerCase() === newPassword) throw new Error('Please ensure your new password contains at least one uppercase letter.');
-        if (newPassword.toUpperCase() === newPassword) throw new Error('Please ensure your new password contains at least one lowercase letter.');
-        if (!/\d/.test(newPassword)) throw new Error('Please ensure your new password contains at least one number.');
-        if (!/^[a-zA-Z0-9!@#$%^&*)(+=._-]+$/g.test(newPassword)) throw new Error('Please ensure your new password contains at least one special character.');
-        if (newPassword.includes('password') || newPassword.includes('abc') || newPassword.includes('qwerty') || newPassword.includes('admin') || newPassword.includes('welcome') || newPassword.includes('letmein') || newPassword.includes('blitz') || newPassword.includes('login') || newPassword.includes('test')) throw new Error('Please ensure your password does not contain any easily guessable words or phrases.');
-        if (newPassword !== confirmPassword) throw new Error('Please ensure your new password and confirm password fields match.');
-    }
-    catch (error) {
-        await window.showError(error.message, false, false, undefined, undefined, false, '#password-error');
-        throw new Error('', { cause: error });
-    }
-
-    submit.disabled = true;
-    window.showError('Updating password..', false, false, undefined, undefined, true, '#password-error');
-
-    try {
-        await window.toggleFullScreen();
-        await window.toggleLoading('Processing..', true);
-        const response = await fetch('https://back.teamblitz.workers.dev/api/change-password', {
-            method: 'POST',
-            body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword, captcha: captchaToken }),
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            credentials: 'include'
-        });
-
-        if (!response.ok) {
-            submit.disabled = false;
-            await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#password-error');
-            window.toggleFullScreen();
-            window.toggleLoading('', false);
-        }
-        else {
-            await window.toggleLoading('', false);
-            await window.toggleFullScreen();
-            await window.showError('Password change successful.', false, false, undefined, undefined, true, '#password-error');
-            setTimeout(() => {
-                window.location.replace('https://teamblitz.pages.dev/portal/');
-            }, 1000);
-        }
-    }
-    catch (error) {
-        await window.toggleLoading('', false);
-        await window.toggleFullScreen();
-        submit.disabled = false;
-        await window.showError(error.message, false, false, undefined, undefined, false, '#password-error');
-    }
-});
 
 window.switchMenu = (menu, dom) => {
     for (let i of ['security', 'designs', 'settings']) {
@@ -123,223 +55,6 @@ window.sortBy = (array, type, criteria) => {
 
     return arr;
 };
-
-window.hidePopup = () => {
-    document.querySelector('.popup-shroud').style.display = 'none';
-    document.querySelectorAll('.popup').forEach(a => a.style.display = 'none');
-};
-
-document.addEventListener('DOMContentLoaded', async () => {
-    try {
-        await window.toggleFullScreen();
-        await window.toggleLoading('Fetching account data..', true);
-        const response = await fetch('https://back.teamblitz.workers.dev/api/sessions', {
-            method: 'GET',
-            credentials: 'include'
-        });
-
-        if (!response.ok) {
-            const msg = await window.showError(undefined, response, false, undefined, undefined, false, '#main-error');
-            throw new Error(msg);
-        }
-        else {
-            let data;
-            data = await window.parseJSON(response, ['message', 'array']);
-
-            if (!data) {
-                const msg = await window.showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error');
-                throw new Error(msg);
-            }
-            else {
-                const box = document.querySelector('#sessions');
-                for (let session of data.array) {
-                    const id = await window.waitFor('tokenid');
-                    if (id === session['token_id']) box.innerHTML += `<div class="session a${session['token_id']}"><h1>${session.browser || 'Unknown device'}</h1><p class="current-session success">Your device</p><p><i class="fa-solid fa-location-dot"></i> ${session.geolocation || 'Location not available'}</p><p><i class="fa-solid fa-mobile-screen-button"></i> ${session.ip || 'IP address not available'}</p><p><i class="fa-solid fa-calendar-days"></i> Last accessed ${session['last_accessed'] || 'on an unknown day'}</p></div>`;
-                    else box.innerHTML += `<div class="session a${session['token_id']}"><h1>${session.browser || 'Unknown device'}</h1><p><i class="fa-solid fa-location-dot"></i> ${session.geolocation || 'Location not available'}</p><p><i class="fa-solid fa-mobile-screen-button"></i> ${session.ip || 'IP address not available'}</p><p><i class="fa-solid fa-calendar-days"></i> Last accessed ${session['last_accessed'] || 'on an unknown day'}</p><button onclick="logoutDevice('${session['token_id']}')" class="kick">Log out of this device</button></div>`;
-                }
-                box.innerHTML += '<div class="session"><button onclick="logoutAll()"><i class="fa-solid fa-right-from-bracket"></i> Log out of all devices (causes sign-out)</button></div>';
-            }
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('redirect') === 'true') window.showError('Your password has expired; please change it.', false, false, undefined, undefined, false, '#password-error');
-
-            window.switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
-        }
-    }
-    catch (error) {
-        await window.toggleLoading('', false);
-        window.showError(error, false, false, undefined, undefined, false, '#main-error');
-    }
-    try {
-        window.toggleLoading('Fetching designs data...', true);
-        await window.fetchSelects();
-                
-        const response = await fetch('https://back.teamblitz.workers.dev/api/leaderboard', {
-            method: 'GET',
-            credentials: 'include'
-        });
-
-        if (!response.ok) throw new Error(await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
-        else {
-            let data = await window.parseJSON(response, ['cars', 'users', 'wheels']);
-            if (!data) throw new Error(await window.showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
-                    
-            let user;
-            for (let i of data.users) {
-                if (i.username === window.username) {
-                    user = i;
-                    break;
-                }
-            }
-            const unsortedCars = [];
-            for (let i of data.cars) {
-                if (i.creatorid === user.userid) unsortedCars.push(i);
-            }
-            const unsortedWheels = [];
-            for (let i of data.wheels) {
-                if (i.creatorid === user.userid) unsortedWheels.push(i);
-            }
-
-            const cars = window.sortBy(unsortedCars, 'ascending', 'drag_force');
-            let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
-
-            for (let i of cars) {
-                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class="edit-button car"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}', this)" class="delete-button car"><i class="fa-solid fa-trash-can"></i></button></div>`;
-            }
-
-            if (cars.length === 0) {
-                add = '<div class="error" id="empty-error">There appears to be no data. Try uploading a car!</div>';
-                document.querySelector('#designs-container').classList.add('empty');
-            }
-
-            document.querySelector('#designs-container').innerHTML = add;
-            document.querySelector('#frontal_area').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
-            document.querySelector('#drag_coefficient').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
-
-            const wheels = window.sortBy(unsortedWheels, 'ascending', 'moment_of_inertia');
-            add = '<h2>Name</h2><h2>Date created</h2><h2>Moment of Inertia</h2><h2>Factor of Safety</h2><h2>Options</h2>';
-
-            for (let i of wheels) {
-                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class="fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button wheel"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class="edit-button wheel"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleteWheel('${i.iteration}', this)" class="delete-button wheel"><i class="fa-solid fa-trash-can"></i></button></div>`;
-            }
-
-            if (wheels.length === 0) {
-                add = '<div class="error" id="empty-error">There appears to be no data. Try uploading a set of wheels!</div>';
-                document.querySelector('#wheeldesigns-container').classList.add('empty');
-            }
-
-            document.querySelector('#wheeldesigns-container').innerHTML = add;
-
-            window.toggleFullScreen();
-            window.toggleLoading('', false);
-        }
-    }
-    catch (error) {
-        await window.toggleLoading('', false);
-        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
-    }
-    const theme = localStorage.getItem('theme');
-
-    if (!document.querySelector('#themesheet')) window.wait(100);
-    window.switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
-    window.switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
-
-    const carModel = document.querySelector('#f3d');
-    const iso = document.querySelector('#iso-edit');
-    const planes = document.querySelector('#planes-edit');
-    const preview = document.querySelector('#preview');
-    const wheelModel = document.querySelector('#wheelf3d');
-    const wheelPreview = document.querySelector('#wheelPreview');
-    const fea = document.querySelector('#fea-edit');
-
-    document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
-    document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
-    editForm.addEventListener('change', () => {
-        const currentValue = editForm.elements['scrutineerName'].value;
-        if (currentValue !== 'chen' && currentValue) document.querySelector('#funny').style.display = 'inline';
-        else document.querySelector('#funny').style.display = 'none';
-    });
-
-    for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview, wheelModel: wheelModel, fea: fea, wheelPreview: wheelPreview })) {
-        value.addEventListener('change', () => {
-            if (value.files.length !== 0) {
-                let a;
-                if (key === 'carModel') a = 'Fusion';
-                else if (key === 'iso') a = 'Iso surfaces screenshot';
-                else if (key === 'planes') a = 'Planes screenshot';
-                else if (key === 'preview') a = 'Preview';
-                else if (key === 'wheelModel') a = 'Fusion';
-                else if (key === 'wheelPreview') a = 'Preview';
-                else if (key === 'fea') a = 'FEA';
-                document.getElementById(`${key}-button`).innerText = `${a} file selected: ${value.files[0].name}, ${window.bytesToNormal(value.files[0].size)}`;
-                if (key !== 'preview' && key !== 'carModel' && key !== 'wheelModel' && key !== 'wheelPreview') {
-                    document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
-                    document.querySelector(`#${key}-preview-png`).style.display = 'block';
-                }
-                else if (key === 'preview') {
-                    const extension = value.files[0].name.split('.')[-1];
-                    if (extension === 'png') {
-                        document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
-                        document.querySelector('#preview-preview-png').style.display = 'block';
-                        document.querySelector('#preview-preview-glb').style.display = 'none';
-                    }
-                    else if (extension === 'glb') {
-                        document.querySelector(`#${key}-preview-glb`).src = URL.createObjectURL(value.files[0]);
-                        document.querySelector('#preview-preview-glb').style.display = 'block';
-                        document.querySelector('#preview-preview-png').style.display = 'none';
-                    }
-                }
-                else if (key === 'wheelPreview') {
-                    const extension = value.files[0].name.split('.')[-1];
-                    if (extension === 'png') {
-                        document.querySelector(`#wheelpreview-preview-png`).src = URL.createObjectURL(value.files[0]);
-                        document.querySelector('#wheelpreview-preview-png').style.display = 'block';
-                        document.querySelector('#wheelpreview-preview-glb').style.display = 'none';
-                    }
-                    else if (extension === 'glb') {
-                        document.querySelector(`#wheelpreview-preview-glb`).src = URL.createObjectURL(value.files[0]);
-                        document.querySelector('#wheelpreview-preview-glb').style.display = 'block';
-                        document.querySelector('#wheelpreview-preview-png').style.display = 'none';
-                    }
-                }
-            }
-            else {
-                if (key === 'carModel') {
-                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)';
-                }
-                else if (key === 'preview') {
-                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)';
-                    document.querySelector('#preview-preview-png').src = '';
-                    document.querySelector('#preview-preview-glb').style.display = 'none';
-                    document.querySelector('#preview-preview-png').style.display = 'none';
-                }
-                else if (key === 'iso') {
-                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload iso surfaces screenshot (.png)';
-                    document.querySelector('#iso-preview-png').src = '';
-                    document.querySelector('#iso-preview-png').style.display = 'none';
-                }
-                else if (key === 'planes') {
-                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)';
-                    document.querySelector('#planes-preview-png').src = '';
-                    document.querySelector('#planes-preview-png').style.display = 'none';
-                }
-                else if (key === 'wheelPreview') {
-                    document.getElementById(`wheelPreview-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)';
-                    document.querySelector('#wheelpreview-preview-png').src = '';
-                    document.querySelector('#wheelpreview-preview-glb').style.display = 'none';
-                    document.querySelector('#wheelpreview-preview-png').style.display = 'none';
-                }
-                else if (key === 'wheelModel') {
-                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)';
-                }
-                else if (key === 'fea') {
-                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload FEA screenshot (.png)';
-                    document.querySelector('#fea-preview-png').src = '';
-                    document.querySelector('#fea-preview-png').style.display = 'none';
-                }
-            }
-        });
-    }
-});
 
 window.showAuth = () => {
     document.querySelector('#authentication').parentElement.style.display = 'block';
@@ -637,6 +352,7 @@ window.edit = async (iterationNumber, button) => {
 
             for (let i of options) {
                 i.style.display = 'inline';
+                console.log(i.className);
                 if (Number(i.className.replace('an')) >= iterationNumber) i.style.display = 'none';
             }
 
@@ -790,6 +506,79 @@ window.edit = async (iterationNumber, button) => {
         catch (error) {
             window.toggleLoading('', false);
             await window.showError(error, false, false, undefined, undefined, false, '#main-error');
+        }
+    }
+};
+
+window.sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => {
+    if (type === 'fullworks') {
+        await window.sendEdit('text', carid, metadata, 'application/json');
+        await window.sendEdit('f3d', carid, fusion, 'application/octet-stream');
+        await window.sendEdit('iso', carid, iso, 'image/png');
+        await window.sendEdit('planes', carid, planes, 'image/png');
+        if (preview.extension === 'glb') await window.sendEdit('previews', carid, preview, 'model/gltf-binary');
+        else if (preview.extension === 'png') await window.sendEdit('previews', carid, preview, 'image/png');
+    }
+    else {
+        try {
+            const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/${type}`);
+            url.search = new URLSearchParams({ carid: carid, type: 'edit', fileType: metadata.extension });
+            let body;
+            if (type === 'text') body = JSON.stringify(metadata);
+            else if (type === 'f3d' || type === 'preview') body = metadata.file;
+            else if (type === 'iso' || type === 'planes') body = metadata;
+            const response = await fetch(url, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': fusion
+                },
+                body: body
+            });
+
+            if (!response.ok) {
+                const err = await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+                throw new Error(err);
+            }
+        }
+        catch (error) {
+            throw new Error(error.message, { cause: error });
+        }
+    }
+};
+
+window.sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => {
+    if (type === 'fullworks') {
+        await window.sendWheelEdit('metadata', wheelid, metadata, 'application/json');
+        await window.sendWheelEdit('f3d', wheelid, fusion, 'application/octet-stream');
+        await window.sendWheelEdit('fea', wheelid, fea, 'image/png');
+        if (preview.extension === 'glb') await window.sendWheelEdit('previews', wheelid, preview, 'model/gltf-binary');
+        else if (preview.extension === 'png') await window.sendWheelEdit('previews', wheelid, preview, 'image/png');
+    }
+    else {
+        try {
+            const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/wheels/${type}`);
+            url.search = new URLSearchParams({ wheelid: wheelid, type: 'edit', fileType: metadata.extension });
+            let body;
+            if (type === 'text') body = JSON.stringify(metadata);
+            else if (type === 'f3d' || type === 'preview') body = metadata.file;
+            else if (type === 'fea') body = metadata;
+            const response = await fetch(url, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': fusion
+                },
+                body: body
+            });
+
+            if (!response.ok) {
+                const err = await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+                throw new Error(err);
+            }
+        }
+        catch (error) {
+            throw new Error(error.message, { cause: error });
         }
     }
 };
@@ -956,81 +745,6 @@ wheelEditForm.addEventListener('submit', async (e) => {
     }
 });
 
-window.sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => {
-    if (type === 'fullworks') {
-        await window.sendEdit('text', carid, metadata, 'application/json');
-        await window.sendEdit('f3d', carid, fusion, 'application/octet-stream');
-        await window.sendEdit('iso', carid, iso, 'image/png');
-        await window.sendEdit('planes', carid, planes, 'image/png');
-        if (preview.extension === 'glb') await window.sendEdit('previews', carid, preview, 'model/gltf-binary');
-        else if (preview.extension === 'png') await window.sendEdit('previews', carid, preview, 'image/png');
-    }
-    else {
-        try {
-            const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/${type}`);
-            url.search = new URLSearchParams({ carid: carid, type: 'edit', fileType: metadata.extension });
-            let body;
-            if (type === 'text') body = JSON.stringify(metadata);
-            else if (type === 'f3d' || type === 'preview') body = metadata.file;
-            else if (type === 'iso' || type === 'planes') body = metadata;
-            const response = await fetch(url, {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': fusion
-                },
-                body: body
-            });
-
-            if (!response.ok) {
-                const err = await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
-                throw new Error(err);
-            }
-        }
-        catch (error) {
-            throw new Error(error.message, { cause: error });
-        }
-    }
-};
-
-window.sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => {
-    if (type === 'fullworks') {
-        await window.sendWheelEdit('metadata', wheelid, metadata, 'application/json');
-        await window.sendWheelEdit('f3d', wheelid, fusion, 'application/octet-stream');
-        await window.sendWheelEdit('fea', wheelid, fea, 'image/png');
-        if (preview.extension === 'glb') await window.sendWheelEdit('previews', wheelid, preview, 'model/gltf-binary');
-        else if (preview.extension === 'png') await window.sendWheelEdit('previews', wheelid, preview, 'image/png');
-    }
-    else {
-        try {
-            const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/wheels/${type}`);
-            url.search = new URLSearchParams({ wheelid: wheelid, type: 'edit', fileType: metadata.extension });
-            let body;
-            if (type === 'text') body = JSON.stringify(metadata);
-            else if (type === 'f3d' || type === 'preview') body = metadata.file;
-            else if (type === 'fea') body = metadata;
-            const response = await fetch(url, {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': fusion
-                },
-                body: body
-            });
-
-            if (!response.ok) {
-                const err = await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
-                throw new Error(err);
-            }
-        }
-        catch (error) {
-            throw new Error(error.message, { cause: error });
-        }
-    }
-};
-
-const deleteForm = document.querySelector('#authentication');
-
 deleteForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const password = document.getElementById('password');
@@ -1104,8 +818,6 @@ deleteForm.addEventListener('submit', async (e) => {
     }
 });
 
-const customisation = document.querySelector('#carwheel-form');
-
 customisation.addEventListener('submit', async (e) => {
     e.preventDefault();
     window.hideError('#custom-error');
@@ -1122,5 +834,285 @@ customisation.addEventListener('submit', async (e) => {
     else {
         document.querySelector('#custom-error').innerText = 'Select an option before pressing submit.';
         document.querySelector('#custom-error').style.display = 'block';
+    }
+});
+
+form.addEventListener('submit', async (e) => {
+    window.hideError('#password-error');
+    e.preventDefault();
+
+    const currentPassword = document.querySelector('#current-password').value;
+    const newPassword = document.querySelector('#new-password').value;
+    const confirmPassword = document.querySelector('#confirm-password').value;
+    const submit = document.querySelector('#submit');
+    const captchaToken = grecaptcha.enterprise.getResponse(0);
+
+    try {
+        if (!captchaToken) throw new Error('Please verify that you are a human.');
+        for (let i of [currentPassword, newPassword, confirmPassword]) {
+            if (!i || i === '' || i === null) throw new Error('Please fill in all required fields. ');
+        }
+
+        if (currentPassword.length > 128) throw new Error('Incorrect current password.');
+        if (newPassword.length < 10 || newPassword.length > 128) throw new Error('Please ensure your new password is between 10 and 128 characters long.');
+        if (newPassword.toLowerCase() === newPassword) throw new Error('Please ensure your new password contains at least one uppercase letter.');
+        if (newPassword.toUpperCase() === newPassword) throw new Error('Please ensure your new password contains at least one lowercase letter.');
+        if (!/\d/.test(newPassword)) throw new Error('Please ensure your new password contains at least one number.');
+        if (!/^[a-zA-Z0-9!@#$%^&*)(+=._-]+$/g.test(newPassword)) throw new Error('Please ensure your new password contains at least one special character.');
+        if (newPassword.includes('password') || newPassword.includes('abc') || newPassword.includes('qwerty') || newPassword.includes('admin') || newPassword.includes('welcome') || newPassword.includes('letmein') || newPassword.includes('blitz') || newPassword.includes('login') || newPassword.includes('test')) throw new Error('Please ensure your password does not contain any easily guessable words or phrases.');
+        if (newPassword !== confirmPassword) throw new Error('Please ensure your new password and confirm password fields match.');
+    }
+    catch (error) {
+        await window.showError(error.message, false, false, undefined, undefined, false, '#password-error');
+        throw new Error('', { cause: error });
+    }
+
+    submit.disabled = true;
+    window.showError('Updating password..', false, false, undefined, undefined, true, '#password-error');
+
+    try {
+        await window.toggleFullScreen();
+        await window.toggleLoading('Processing..', true);
+        const response = await fetch('https://back.teamblitz.workers.dev/api/change-password', {
+            method: 'POST',
+            body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword, captcha: captchaToken }),
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            submit.disabled = false;
+            await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#password-error');
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
+        }
+        else {
+            await window.toggleLoading('', false);
+            await window.toggleFullScreen();
+            await window.showError('Password change successful.', false, false, undefined, undefined, true, '#password-error');
+            setTimeout(() => {
+                window.location.replace('https://teamblitz.pages.dev/portal/');
+            }, 1000);
+        }
+    }
+    catch (error) {
+        await window.toggleLoading('', false);
+        await window.toggleFullScreen();
+        submit.disabled = false;
+        await window.showError(error.message, false, false, undefined, undefined, false, '#password-error');
+    }
+});
+
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        await window.toggleFullScreen();
+        await window.toggleLoading('Fetching account data..', true);
+        const response = await fetch('https://back.teamblitz.workers.dev/api/sessions', {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            const msg = await window.showError(undefined, response, false, undefined, undefined, false, '#main-error');
+            throw new Error(msg);
+        }
+        else {
+            let data;
+            data = await window.parseJSON(response, ['message', 'array']);
+
+            if (!data) {
+                const msg = await window.showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error');
+                throw new Error(msg);
+            }
+            else {
+                const box = document.querySelector('#sessions');
+                for (let session of data.array) {
+                    const id = await window.waitFor('tokenid');
+                    if (id === session['token_id']) box.innerHTML += `<div class="session a${session['token_id']}"><h1>${session.browser || 'Unknown device'}</h1><p class="current-session success">Your device</p><p><i class="fa-solid fa-location-dot"></i> ${session.geolocation || 'Location not available'}</p><p><i class="fa-solid fa-mobile-screen-button"></i> ${session.ip || 'IP address not available'}</p><p><i class="fa-solid fa-calendar-days"></i> Last accessed ${session['last_accessed'] || 'on an unknown day'}</p></div>`;
+                    else box.innerHTML += `<div class="session a${session['token_id']}"><h1>${session.browser || 'Unknown device'}</h1><p><i class="fa-solid fa-location-dot"></i> ${session.geolocation || 'Location not available'}</p><p><i class="fa-solid fa-mobile-screen-button"></i> ${session.ip || 'IP address not available'}</p><p><i class="fa-solid fa-calendar-days"></i> Last accessed ${session['last_accessed'] || 'on an unknown day'}</p><button onclick="logoutDevice('${session['token_id']}')" class="kick">Log out of this device</button></div>`;
+                }
+                box.innerHTML += '<div class="session"><button onclick="logoutAll()"><i class="fa-solid fa-right-from-bracket"></i> Log out of all devices (causes sign-out)</button></div>';
+            }
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('redirect') === 'true') window.showError('Your password has expired; please change it.', false, false, undefined, undefined, false, '#password-error');
+
+            window.switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
+        }
+    }
+    catch (error) {
+        await window.toggleLoading('', false);
+        window.showError(error, false, false, undefined, undefined, false, '#main-error');
+    }
+    try {
+        window.toggleLoading('Fetching designs data...', true);
+        await window.fetchSelects();
+                
+        const response = await fetch('https://back.teamblitz.workers.dev/api/leaderboard', {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        if (!response.ok) throw new Error(await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
+        else {
+            let data = await window.parseJSON(response, ['cars', 'users', 'wheels']);
+            if (!data) throw new Error(await window.showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
+                    
+            let user;
+            for (let i of data.users) {
+                if (i.username === window.username) {
+                    user = i;
+                    break;
+                }
+            }
+            const unsortedCars = [];
+            for (let i of data.cars) {
+                if (i.creatorid === user.userid) unsortedCars.push(i);
+            }
+            const unsortedWheels = [];
+            for (let i of data.wheels) {
+                if (i.creatorid === user.userid) unsortedWheels.push(i);
+            }
+
+            const cars = window.sortBy(unsortedCars, 'ascending', 'drag_force');
+            let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
+
+            for (let i of cars) {
+                add += `<p class="name i${i.iteration}">${i['car_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="drag i${i.iteration}">${i['drag_force']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button car"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class="edit-button car"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleete('${i.iteration}', this)" class="delete-button car"><i class="fa-solid fa-trash-can"></i></button></div>`;
+            }
+
+            if (cars.length === 0) {
+                add = '<div class="error" id="empty-error">There appears to be no data. Try uploading a car!</div>';
+                document.querySelector('#designs-container').classList.add('empty');
+            }
+
+            document.querySelector('#designs-container').innerHTML = add;
+            document.querySelector('#frontal_area').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
+            document.querySelector('#drag_coefficient').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
+
+            const wheels = window.sortBy(unsortedWheels, 'ascending', 'moment_of_inertia');
+            add = '<h2>Name</h2><h2>Date created</h2><h2>Moment of Inertia</h2><h2>Factor of Safety</h2><h2>Options</h2>';
+
+            for (let i of wheels) {
+                add += `<p class="name i${i.iteration}">${i['wheel_name']}</p><p class="date i${i.iteration}">${new Date(i['date_created']).toDateString()}</p><p class="moi i${i.iteration}">${i['moment_of_inertia']}g/mm2</p><p class="fos i${i.iteration}">${i['factor_of_safety']}</p><div class="options i${i.iteration}"><button onclick="viewMore('${i.iteration}', this)" class="view-button wheel"><i class="fa-solid fa-eye"></i></button><button onclick="edit('${i.iteration}', this)" class="edit-button wheel"><i class="fa-solid fa-pen-to-square"></i></button><button onclick="deleteWheel('${i.iteration}', this)" class="delete-button wheel"><i class="fa-solid fa-trash-can"></i></button></div>`;
+            }
+
+            if (wheels.length === 0) {
+                add = '<div class="error" id="empty-error">There appears to be no data. Try uploading a set of wheels!</div>';
+                document.querySelector('#wheeldesigns-container').classList.add('empty');
+            }
+
+            document.querySelector('#wheeldesigns-container').innerHTML = add;
+
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
+        }
+    }
+    catch (error) {
+        await window.toggleLoading('', false);
+        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
+    }
+    const theme = localStorage.getItem('theme');
+
+    if (!document.querySelector('#themesheet')) window.wait(100);
+    window.switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
+    window.switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
+
+    const carModel = document.querySelector('#f3d');
+    const iso = document.querySelector('#iso-edit');
+    const planes = document.querySelector('#planes-edit');
+    const preview = document.querySelector('#preview');
+    const wheelModel = document.querySelector('#wheelf3d');
+    const wheelPreview = document.querySelector('#wheelPreview');
+    const fea = document.querySelector('#fea-edit');
+
+    document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
+    document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
+    editForm.addEventListener('change', () => {
+        const currentValue = editForm.elements['scrutineerName'].value;
+        if (currentValue !== 'chen' && currentValue) document.querySelector('#funny').style.display = 'inline';
+        else document.querySelector('#funny').style.display = 'none';
+    });
+
+    for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview, wheelModel: wheelModel, fea: fea, wheelPreview: wheelPreview })) {
+        value.addEventListener('change', () => {
+            if (value.files.length !== 0) {
+                let a;
+                if (key === 'carModel') a = 'Fusion';
+                else if (key === 'iso') a = 'Iso surfaces screenshot';
+                else if (key === 'planes') a = 'Planes screenshot';
+                else if (key === 'preview') a = 'Preview';
+                else if (key === 'wheelModel') a = 'Fusion';
+                else if (key === 'wheelPreview') a = 'Preview';
+                else if (key === 'fea') a = 'FEA';
+                document.getElementById(`${key}-button`).innerText = `${a} file selected: ${value.files[0].name}, ${window.bytesToNormal(value.files[0].size)}`;
+                if (key !== 'preview' && key !== 'carModel' && key !== 'wheelModel' && key !== 'wheelPreview') {
+                    document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
+                    document.querySelector(`#${key}-preview-png`).style.display = 'block';
+                }
+                else if (key === 'preview') {
+                    const extension = value.files[0].name.split('.')[-1];
+                    if (extension === 'png') {
+                        document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector('#preview-preview-png').style.display = 'block';
+                        document.querySelector('#preview-preview-glb').style.display = 'none';
+                    }
+                    else if (extension === 'glb') {
+                        document.querySelector(`#${key}-preview-glb`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector('#preview-preview-glb').style.display = 'block';
+                        document.querySelector('#preview-preview-png').style.display = 'none';
+                    }
+                }
+                else if (key === 'wheelPreview') {
+                    const extension = value.files[0].name.split('.')[-1];
+                    if (extension === 'png') {
+                        document.querySelector(`#wheelpreview-preview-png`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector('#wheelpreview-preview-png').style.display = 'block';
+                        document.querySelector('#wheelpreview-preview-glb').style.display = 'none';
+                    }
+                    else if (extension === 'glb') {
+                        document.querySelector(`#wheelpreview-preview-glb`).src = URL.createObjectURL(value.files[0]);
+                        document.querySelector('#wheelpreview-preview-glb').style.display = 'block';
+                        document.querySelector('#wheelpreview-preview-png').style.display = 'none';
+                    }
+                }
+            }
+            else {
+                if (key === 'carModel') {
+                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)';
+                }
+                else if (key === 'preview') {
+                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)';
+                    document.querySelector('#preview-preview-png').src = '';
+                    document.querySelector('#preview-preview-glb').style.display = 'none';
+                    document.querySelector('#preview-preview-png').style.display = 'none';
+                }
+                else if (key === 'iso') {
+                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload iso surfaces screenshot (.png)';
+                    document.querySelector('#iso-preview-png').src = '';
+                    document.querySelector('#iso-preview-png').style.display = 'none';
+                }
+                else if (key === 'planes') {
+                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload planes screenshot (.png)';
+                    document.querySelector('#planes-preview-png').src = '';
+                    document.querySelector('#planes-preview-png').style.display = 'none';
+                }
+                else if (key === 'wheelPreview') {
+                    document.getElementById(`wheelPreview-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)';
+                    document.querySelector('#wheelpreview-preview-png').src = '';
+                    document.querySelector('#wheelpreview-preview-glb').style.display = 'none';
+                    document.querySelector('#wheelpreview-preview-png').style.display = 'none';
+                }
+                else if (key === 'wheelModel') {
+                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload Fusion file (.f3d/f3z)';
+                }
+                else if (key === 'fea') {
+                    document.getElementById(`${key}-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload FEA screenshot (.png)';
+                    document.querySelector('#fea-preview-png').src = '';
+                    document.querySelector('#fea-preview-png').style.display = 'none';
+                }
+            }
+        });
     }
 });

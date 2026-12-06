@@ -1,6 +1,6 @@
 /* global grecaptcha */
-
 const form = document.querySelector('#car-info');
+const wheelForm = document.querySelector('#wheel-info');
 
 window.unfurl = async (iteration, type) => {
     const details = document.querySelector(`.${type}${iteration}`);
@@ -94,6 +94,21 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
     }
+
+    document.querySelectorAll('input[name="designType"]').forEach(a => {
+        a.addEventListener('change', () => {
+            if (document.querySelector('input[name="designType"]:checked')) {
+                if (document.querySelector('input[name="designType"]:checked').value === 'wheel') {
+                    document.querySelector('#car-info').style.display = 'none';
+                    document.querySelector('#wheel-info').style.display = 'block';
+                }
+                else if (document.querySelector('input[name="designType"]:checked').value === 'car') {
+                    document.querySelector('#car-info').style.display = 'block';
+                    document.querySelector('#wheel-info').style.display = 'none';
+                }
+            }
+        });
+    });
 
     window.hideError('#metadata-error');
 
@@ -194,23 +209,6 @@ form.addEventListener('submit', async (e) => {
         await window.showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
 });
-
-document.querySelectorAll('input[name="designType"]').forEach(a => {
-    a.addEventListener('change', () => {
-        if (document.querySelector('input[name="designType"]:checked')) {
-            if (document.querySelector('input[name="designType"]:checked').value === 'wheel') {
-                document.querySelector('#car-info').style.display = 'none';
-                document.querySelector('#wheel-info').style.display = 'block';
-            }
-            else if (document.querySelector('input[name="designType"]:checked').value === 'car') {
-                document.querySelector('#car-info').style.display = 'block';
-                document.querySelector('#wheel-info').style.display = 'none';
-            }
-        }
-    });
-});
-
-const wheelForm = document.querySelector('#wheel-info');
 
 wheelForm.addEventListener('submit', async (e) => {
     e.preventDefault();

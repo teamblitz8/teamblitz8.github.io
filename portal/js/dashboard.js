@@ -1,11 +1,8 @@
-const form = document.querySelector('#car-info');
-let nextIteration;
-let nextWheelIteration;
-let newCarID;
-let newWheelID;
-let locked;
+/* global grecaptcha */
 
-const unfurl = async (iteration, type) => {
+const form = document.querySelector('#car-info');
+
+window.unfurl = async (iteration, type) => {
     const details = document.querySelector(`.${type}${iteration}`);
     const button = details.parentNode.querySelector('.buttons .button button');
     const expanded = !details.classList.toggle('hidden');
@@ -13,9 +10,9 @@ const unfurl = async (iteration, type) => {
 
     button.lastChild.textContent = expanded ? ' See fewer details' : ' See more details';
     icon.className = expanded ? 'fa-solid fa-caret-up' : 'fa-solid fa-caret-down';
-}
+};
 
-const fetchSelects = async () => {
+window.fetchSelects = async () => {
     try {
         const response = await fetch('https://back.teamblitz.workers.dev/api/all-cars', {
             method: 'GET',
@@ -23,7 +20,7 @@ const fetchSelects = async () => {
         });
 
         if (response.ok) {
-            const data = await parseJSON(response, ['message', 'cars']);
+            const data = await window.parseJSON(response, ['message', 'cars']);
             const select = document.querySelector('#derived-car');
             for (let i of data.cars) {
                 const newOption = document.createElement('option');
@@ -35,15 +32,15 @@ const fetchSelects = async () => {
                 select.appendChild(newOption);
             }
         }
-        else await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+        else await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
     }
     catch (error) {
         console.error(error);
-        await showError(error, false, false, undefined, undefined, false, '#main-error');
+        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
     }
-}
+};
 
-const showPopup = () => document.querySelector('.popup-shroud').classList.toggle('popup-open');
+window.showPopup = () => document.querySelector('.popup-shroud').classList.toggle('popup-open');
 
 document.addEventListener('DOMContentLoaded', async () => {
     const setting = localStorage.getItem('dashboard');
@@ -53,10 +50,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const planes = document.querySelector('#planes');
     const preview = document.querySelector('#preview');
 
-    if (setting === 'cars' || setting === 'both' || setting === 'null') await processFullCar(0);
-    if (setting === 'wheels' || setting === 'both' || setting === 'null') await processFullWheel(0);
+    if (setting === 'cars' || setting === 'both' || setting === 'null') await window.processFullCar(0);
+    if (setting === 'wheels' || setting === 'both' || setting === 'null') await window.processFullWheel(0);
 
-    await fetchSelects();
+    await window.fetchSelects();
 
     document.querySelector('#development-container').style.display = 'block';
     document.getElementById('upload').style.display = 'inline-block';
@@ -68,8 +65,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('.model-viewer').forEach(x => x.style.height = `${document.querySelector('.model-viewer').offsetHeight}px`);
     if (window.innerWidth < 1000) document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '50vh');
 
-    document.querySelector('#drag-coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
-    document.querySelector('#frontal-area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
+    document.querySelector('#drag-coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
+    document.querySelector('#frontal-area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag-coefficient').value, document.querySelector('#frontal-area').value)}N`);
     form.addEventListener('change', () => {
         const currentValue = form.elements['scrutineerer'].value;
         if (currentValue !== 'chen' && currentValue) document.querySelector('#funny').style.display = 'inline';
@@ -79,7 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (let [key, value] of Object.entries({ carModel: carModel, iso: iso, planes: planes, preview: preview })) {
         value.addEventListener('change', () => {
             if (value.files.length !== 0) {
-                document.getElementById(`${key}-button`).innerText = `${key} File selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
+                document.getElementById(`${key}-button`).innerText = `${key} File selected: ${value.files[0].name}, ${window.bytesToNormal(value.files[0].size)}`;
                 if (key !== 'preview' && key !== 'carModel') {
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                     document.querySelector(`#${key}-preview-png`).style.display = 'block';
@@ -122,16 +119,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    hideError('#metadata-error');
+    window.hideError('#metadata-error');
 
-    if (name) {
-        document.querySelector('#greeting').innerText = `Hello, ${name}`;
-        document.querySelector('#logged-username').innerText = `Logged in as ${username}`;
+    if (window.name) {
+        document.querySelector('#greeting').innerText = `Hello, ${window.name}`;
+        document.querySelector('#logged-username').innerText = `Logged in as ${window.username}`;
     }
 });
 
 form.addEventListener('submit', async (e) => {
-    hideError('#metadata-error');
+    window.hideError('#metadata-error');
     e.preventDefault();
 
     const carName = document.querySelector('#name').value?.trim();
@@ -180,18 +177,17 @@ form.addEventListener('submit', async (e) => {
         if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
     }
     catch (error) {
-        await showError(error.message, false, false, undefined, undefined, false, '#metadata-error');
-        throw new Error();
+        await window.showError(error.message, false, false, undefined, undefined, false, '#metadata-error');
+        throw new Error('', { cause: error });
     }
 
     submit.disabled = true;
-    await showError('Uploading data..', false, false, false, false, true, '#main-error');
+    await window.showError('Uploading data..', false, false, false, false, true, '#main-error');
 
     try {
-        await toggleFullScreen();
-        toggleLoading('Uploading data..', true);
-        locked = true;
-        await upload('fullworks', {
+        await window.toggleFullScreen();
+        window.toggleLoading('Uploading data..', true);
+        await window.upload('fullworks', {
             metadata: {
                 carName: carName,
                 dateCreated: dateCreated.toISOString(),
@@ -210,23 +206,21 @@ form.addEventListener('submit', async (e) => {
             preview: preview
         }, { carModel: carModel.name.split('.')[1].toLowerCase(), preview: preview.name.split('.')[1].toLowerCase() });
 
-        await showError('Upload successful!', false, false, false, false, true, '#main-error');
+        await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
             window.location.replace('https://teamblitz.pages.dev/portal/');
         }, 1000);
     }
     catch (error) {
         submit.disabled = false;
-        locked = false;
-        toggleFullScreen();
-        toggleLoading('', false);
-        await showError(error.message, false, false, undefined, undefined, false, '#main-error');
+        window.toggleFullScreen();
+        window.toggleLoading('', false);
+        await window.showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
 });
 
 document.querySelectorAll('input[name="designType"]').forEach(a => {
     a.addEventListener('change', () => {
-        if (locked) return;
         if (document.querySelector('input[name="designType"]:checked')) {
             if (document.querySelector('input[name="designType"]:checked').value === 'wheel') {
                 document.querySelector('#car-info').style.display = 'none';
@@ -244,7 +238,7 @@ const wheelForm = document.querySelector('#wheel-info');
 
 wheelForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    hideError('#metadata-error');
+    window.hideError('#metadata-error');
 
     const wheelName = document.querySelector('#wheelname').value?.trim();
     const dateCreated = new Date(document.querySelector('#wheeldate').value);
@@ -283,18 +277,17 @@ wheelForm.addEventListener('submit', async (e) => {
         if (preview.size > 100000000) throw new Error('Please ensure your wheel preview file does not exceed 100MB.');
     }
     catch (error) {
-        await showError(error.message, false, false, undefined, undefined, false, '#metadata-error');
-        throw new Error();
+        await window.showError(error.message, false, false, undefined, undefined, false, '#metadata-error');
+        throw new Error('', { cause: error });
     }
 
     submit.disabled = true;
-    await showError('Uploading data..', false, false, false, false, true, '#main-error');
+    await window.showError('Uploading data..', false, false, false, false, true, '#main-error');
 
     try {
-        await toggleFullScreen();
-        toggleLoading('Uploading data..', true);
-        locked = true;
-        await uploadWheel('fullworks', {
+        await window.toggleFullScreen();
+        window.toggleLoading('Uploading data..', true);
+        await window.uploadWheel('fullworks', {
             metadata: {
                 'wheel_name': wheelName,
                 'date_created': dateCreated.toISOString(),
@@ -309,16 +302,15 @@ wheelForm.addEventListener('submit', async (e) => {
             preview: preview
         }, { model: model.name.split('.')[1].toLowerCase(), preview: preview.name.split('.')[1].toLowerCase() });
 
-        await showError('Upload successful!', false, false, false, false, true, '#main-error');
+        await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
             window.location.replace('https://teamblitz.pages.dev/portal/');
         }, 1000);
     }
     catch (error) {
         submit.disabled = false;
-        locked = false;
-        toggleFullScreen();
-        toggleLoading('', false);
-        await showError(error.message, false, false, undefined, undefined, false, '#main-error');
+        window.toggleFullScreen();
+        window.toggleLoading('', false);
+        await window.showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
 });

@@ -1,7 +1,7 @@
-const swap = (type, arg, dom) => {
+window.swap = (type, arg, dom) => {
     document.querySelector(`#${type}`).querySelector(`.enabled`).classList.remove('enabled');
     dom.classList.add('enabled');
-    switchActive(dom, dom.parentElement);
+    window.switchActive(dom, dom.parentElement);
     let m = type;
     let n = arg;
 
@@ -13,25 +13,25 @@ const swap = (type, arg, dom) => {
         document.querySelector(`#${arg}`).classList.add('active');
         document.querySelector(`#${arg}`).parentElement.classList.remove('hidden');
 
-        switchActive(document.querySelector(`#${arg}`).querySelector('.enabled'), document.querySelector(`#${arg}`));
+        window.switchActive(document.querySelector(`#${arg}`).querySelector('.enabled'), document.querySelector(`#${arg}`));
 
         m = arg;
-        n = document.querySelector(`#${arg}`).querySelector('.enabled').id
+        n = document.querySelector(`#${arg}`).querySelector('.enabled').id;
     }
 
     document.querySelector('.shown').classList.remove('shown');
     document.querySelector(`.${m}.${n}`).classList.add('shown');
-    switchActive(dom, document.querySelector(`#${type}`));
-}
+    window.switchActive(dom, document.querySelector(`#${type}`));
+};
 
-const switchActive = (newButton, parentDOM) => {
+window.switchActive = (newButton, parentDOM) => {
     const bg = parentDOM.querySelector('.active-indicator');
     bg.style.width = `${newButton.offsetWidth}px`;
     bg.style.height = `${newButton.offsetHeight}px`;
     bg.style.transform = `translate(${newButton.offsetLeft}px, ${newButton.offsetTop}px)`;
-}
+};
 
-const initialiseLeaderboard = (userArray) => {
+window.initialiseLeaderboard = (userArray) => {
     const result = {};
     for (let i of userArray) {
         document.querySelector('#people').innerHTML += `<button onclick="swap('people', '${i.name.toLowerCase().split(' ').join('')}', this)" id="${i.name.toLowerCase().split(' ').join('')}">${i.name}</button>`;
@@ -39,18 +39,18 @@ const initialiseLeaderboard = (userArray) => {
     }
 
     return result;
-}
+};
 
-const mapUsernamesToProfile = async (users) => {
+window.mapUsernamesToProfile = async (users) => {
     let result = {};
     for (let i of users) {
-        result[i.userid] = await fetchProfile(i.username);
+        result[i.userid] = await window.fetchProfile(i.username);
     }
     return result;
-}
+};
 
-const sortAndCategorise = (criteria, array, categorisedObject, categories, type) => {
-    let arr = sortBy(array, type, criteria);
+window.sortAndCategorise = (criteria, array, categorisedObject, categories, type) => {
+    let arr = window.sortBy(array, type, criteria);
     let obj = categorisedObject;
 
     for (let i of arr) {
@@ -66,9 +66,9 @@ const sortAndCategorise = (criteria, array, categorisedObject, categories, type)
     }
 
     return obj;
-}
+};
 
-const fetchLowestDrag = (carArray, userArray, wheelArray) => {
+window.fetchLowestDrag = (carArray, userArray, wheelArray) => {
     const users = [];
     for (let user of userArray) {
         users.push({ ...user, lowestDrag: 10, lowestMOI: 1000 });
@@ -99,9 +99,9 @@ const fetchLowestDrag = (carArray, userArray, wheelArray) => {
         else user.lowestMOI = `${user.lowestMOI}g/mm2`;
     }
     return users;
-}
+};
 
-const sortBy = (array, type, criteria) => {
+window.sortBy = (array, type, criteria) => {
     let arr;
     if (criteria === 'date_created') {
         if (type === 'ascending') arr = array.toSorted((a, b) => new Date(a[criteria]) - new Date(b[criteria]));
@@ -113,29 +113,29 @@ const sortBy = (array, type, criteria) => {
     }
 
     return arr;
-}
+};
 
 window.addEventListener('load', async () => {
     try {
-        toggleFullScreen();
-        toggleLoading('Fetching data...', true);
+        window.toggleFullScreen();
+        window.toggleLoading('Fetching data...', true);
         
         const response = await fetch('https://back.teamblitz.workers.dev/api/leaderboard', {
             method: 'GET',
             credentials: 'include'
         });
 
-        if (!response.ok) throw new Error(await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
+        if (!response.ok) throw new Error(await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
         else {
-            let data = await parseJSON(response, ['cars', 'users', 'wheels']);
-            if (!data) throw new Error(await showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
+            let data = await window.parseJSON(response, ['cars', 'users', 'wheels']);
+            if (!data) throw new Error(await window.showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
 
             const container = document.querySelector('#leaderboard-container');
-            const pfpMapping = await mapUsernamesToProfile(data.users);
+            const pfpMapping = await window.mapUsernamesToProfile(data.users);
 
             let add = '<div class="people all leaderboard shown"><h2></h2><h2>Stinky person</h2><h2>Cars created</h2><h2>Cars scrutineered</h2><h2>Lowest drag achieved</h2><h2>Wheels created</h2><h2>Lowest MoI achieved</h2>';
             let increment = 1;
-            data.users = fetchLowestDrag(data.cars, data.users, data.wheels);
+            data.users = window.fetchLowestDrag(data.cars, data.users, data.wheels);
 
             for (let i of data.users) {
                 add += `<p class="number">${increment}</p><div class="person a${i.userid}"><img src="${pfpMapping[i.userid]}"><p>${i.name}</p></div><p class="cars-created a${i.userid}">${i.iterations || '0'}</p><p class="cars-scrutineered a${i.userid}">${i.scrutineers || '0'}</p><p class="lowest-drag a${i.userid}">${i.lowestDrag || 'N/A'}</p><p class="wheels-created a${i.userid}">${i['wheel_iterations']}</p><p class="lowest-moi a${i.userid}">${i.lowestMOI}</p>`;
@@ -145,8 +145,8 @@ window.addEventListener('load', async () => {
 
             add = '';
             const merged = [...data.cars, ...data.wheels];
-            const initialisedUserObject = initialiseLeaderboard(data.users);
-            const userCars = sortAndCategorise('date_created', merged, initialisedUserObject, data.users, 'descending');
+            const initialisedUserObject = window.initialiseLeaderboard(data.users);
+            const userCars = window.sortAndCategorise('date_created', merged, initialisedUserObject, data.users, 'descending');
             for (let i of data.users) {
                 increment = 1;
                 if (userCars[i.userid].length === 0) add += `<div class="people ${i.name.toLowerCase().split(' ').join('')} leaderboard empty"><div class="error" id="empty-error">There appears to be no data. Try changing some of the filters.</div></div>`;
@@ -165,7 +165,7 @@ window.addEventListener('load', async () => {
             add = '';
             for (let i of ['drag', 'frontal-area', 'cd', 'car-date']) {
                 let j;
-                let order = 'ascending'
+                let order = 'ascending';
                 if (i === 'drag') j = 'drag_force';
                 else if (i === 'frontal-area') j = 'frontal_area';
                 else if (i === 'cd') j = 'drag_coefficient';
@@ -174,7 +174,7 @@ window.addEventListener('load', async () => {
                     j = 'date_created';
                 }
 
-                data.cars = sortBy(data.cars, order, j);
+                data.cars = window.sortBy(data.cars, order, j);
                 increment = 1;
 
                 add += `<div class="cars ${i} leaderboard"><h2></h2><h2>Design</h2><h2>Creator</h2><h2>Scrutineer</h2><h2>Date created</h2><h2>Legality</h2><h2>Frontal area</h2><h2>Drag coefficient</h2><h2>Drag</h2><h2>Options</h2>`;
@@ -194,7 +194,7 @@ window.addEventListener('load', async () => {
             add = '';
             for (let i of ['fos', 'moi', 'wheel-date']) {
                 let j;
-                let order = 'ascending'
+                let order = 'ascending';
                 if (i === 'fos') {
                     j = 'factor_of_safety';
                     order = 'descending';
@@ -205,7 +205,7 @@ window.addEventListener('load', async () => {
                     j = 'date_created';
                 }
 
-                data.wheels = sortBy(data.wheels, order, j);
+                data.wheels = window.sortBy(data.wheels, order, j);
                 increment = 1;
 
                 add += `<div class="wheels ${i} leaderboard"><h2></h2><h2>Design</h2><h2>Creator</h2><h2>Date created</h2><h2>Factor of Safety</h2><h2>Moment of Inertia</h2><h2>Options</h2>`;
@@ -220,34 +220,34 @@ window.addEventListener('load', async () => {
 
             document.getElementById('options').style.display = 'flex';
 
-            if (!document.querySelector('#themesheet')) wait(100);
+            if (!document.querySelector('#themesheet')) window.wait(100);
 
-            switchActive(document.querySelector('#type').querySelector('button'), document.querySelector('#type'));
-            switchActive(document.querySelector('#people').querySelector('button'), document.querySelector('#people'));
-            switchActive(document.querySelector('#cars').querySelector('button'), document.querySelector('#cars'));
-            switchActive(document.querySelector('#wheels').querySelector('button'), document.querySelector('#wheels'));
+            window.switchActive(document.querySelector('#type').querySelector('button'), document.querySelector('#type'));
+            window.switchActive(document.querySelector('#people').querySelector('button'), document.querySelector('#people'));
+            window.switchActive(document.querySelector('#cars').querySelector('button'), document.querySelector('#cars'));
+            window.switchActive(document.querySelector('#wheels').querySelector('button'), document.querySelector('#wheels'));
 
-            toggleFullScreen();
-            toggleLoading('', false);
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
     }
     catch (error) {
-        await toggleLoading('', false);
-        await showError(error, false, false, undefined, undefined, false, '#main-error');
+        await window.toggleLoading('', false);
+        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 });
 
-const hidePopup = () => {
+window.hidePopup = () => {
     document.querySelector('.popup-shroud').style.display = 'none';
     document.querySelector('.view').style.display = 'none';
-}
+};
 
-const viewMore = async (iterationNumber, button) => {
+window.viewMore = async (iterationNumber, button) => {
     if (button.classList.contains('car')) {
         try {
-            toggleFullScreen();
-            toggleLoading('Fetching data...', true);
-            const data = await getData('fullworks', iterationNumber);
+            window.toggleFullScreen();
+            window.toggleLoading('Fetching data...', true);
+            const data = await window.getData('fullworks', iterationNumber);
             const container = document.querySelector('.view');
             container.querySelector('#car-name').innerText = `${data['car_name']} - iteration #${data.iteration}`;
             container.querySelector('#download').href = data.model.data;
@@ -301,19 +301,19 @@ const viewMore = async (iterationNumber, button) => {
             document.querySelector('.view').style.display = 'block';
             document.querySelector('.view model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
 
-            toggleFullScreen();
-            toggleLoading('', false);
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         catch (error) {
-            toggleLoading('', false);
-            await showError(error, false, false, undefined, undefined, false, '#main-error');
+            window.toggleLoading('', false);
+            await window.showError(error, false, false, undefined, undefined, false, '#main-error');
         }
     }
     else if (button.classList.contains('wheel')) {
         try {
-            toggleFullScreen();
-            toggleLoading('Fetching data...', true);
-            const data = await getWheelData('fullworks', iterationNumber);
+            window.toggleFullScreen();
+            window.toggleLoading('Fetching data...', true);
+            const data = await window.getWheelData('fullworks', iterationNumber);
             const container = document.querySelector('.view');
             container.querySelector('#car-name').innerText = `${data['wheel_name']} - iteration #${data.iteration}`;
             container.querySelector('#download').href = data.model.data;
@@ -358,12 +358,12 @@ const viewMore = async (iterationNumber, button) => {
                 container.querySelector('#notes-title').style.display = 'inline';
             }
 
-            toggleFullScreen();
-            toggleLoading('', false);
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         catch (error) {
-            toggleLoading('', false);
-            await showError(error, false, false, undefined, undefined, false, '#main-error');
+            window.toggleLoading('', false);
+            await window.showError(error, false, false, undefined, undefined, false, '#main-error');
         }
     }
-}
+};

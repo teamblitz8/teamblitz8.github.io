@@ -1,24 +1,26 @@
-const switchActive = (newButton, parentDOM) => {
+/* global grecaptcha */
+
+window.switchActive = (newButton, parentDOM) => {
     const bg = parentDOM.querySelector('.active-indicator');
     bg.style.width = `${newButton.offsetWidth}px`;
     bg.style.height = `${newButton.offsetHeight}px`;
     bg.style.transform = `translate(${newButton.offsetLeft}px, ${newButton.offsetTop}px)`;
-}
+};
 
 const editForm = document.querySelector('#edit');
 const wheelEditForm = document.querySelector('#edit-wheel');
 
-const switchMode = (type) => {
+window.switchMode = (type) => {
     const themesheet = document.querySelector('#themesheet');
     if (type === 'dark') {
-        switchActive(document.querySelector('#dark-mode'), document.querySelector('#slider'));
+        window.switchActive(document.querySelector('#dark-mode'), document.querySelector('#slider'));
         localStorage.setItem('theme', 'dark');
         themesheet.href = './css/dark-mode.css';
         document.querySelector('body').classList.add('dark');
         document.querySelector('body').classList.remove('light');
     }
     else if (type === 'light') {
-        switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
+        window.switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
         localStorage.setItem('theme', 'light');
         themesheet.href = './css/light-mode.css';
         document.querySelector('body').classList.add('light');
@@ -27,12 +29,12 @@ const switchMode = (type) => {
 
     document.querySelector('#dark-mode').classList.toggle('picked');
     document.querySelector('#light-mode').classList.toggle('picked');
-}
+};
 
 const form = document.querySelector('#formz');
 
 form.addEventListener('submit', async (e) => {
-    hideError('#password-error');
+    window.hideError('#password-error');
     e.preventDefault();
 
     const currentPassword = document.querySelector('#current-password').value;
@@ -52,21 +54,21 @@ form.addEventListener('submit', async (e) => {
         if (newPassword.toLowerCase() === newPassword) throw new Error('Please ensure your new password contains at least one uppercase letter.');
         if (newPassword.toUpperCase() === newPassword) throw new Error('Please ensure your new password contains at least one lowercase letter.');
         if (!/\d/.test(newPassword)) throw new Error('Please ensure your new password contains at least one number.');
-        if (!/^[a-zA-Z0-9!@#\$%\^\&*\)\(+=._-]+$/g.test(newPassword)) throw new Error('Please ensure your new password contains at least one special character.');
+        if (!/^[a-zA-Z0-9!@#$%^&*)(+=._-]+$/g.test(newPassword)) throw new Error('Please ensure your new password contains at least one special character.');
         if (newPassword.includes('password') || newPassword.includes('abc') || newPassword.includes('qwerty') || newPassword.includes('admin') || newPassword.includes('welcome') || newPassword.includes('letmein') || newPassword.includes('blitz') || newPassword.includes('login') || newPassword.includes('test')) throw new Error('Please ensure your password does not contain any easily guessable words or phrases.');
         if (newPassword !== confirmPassword) throw new Error('Please ensure your new password and confirm password fields match.');
     }
     catch (error) {
-        await showError(error.message, false, false, undefined, undefined, false, '#password-error');
-        throw new Error();
+        await window.showError(error.message, false, false, undefined, undefined, false, '#password-error');
+        throw new Error('', { cause: error });
     }
 
     submit.disabled = true;
-    showError('Updating password..', false, false, undefined, undefined, true, '#password-error');
+    window.showError('Updating password..', false, false, undefined, undefined, true, '#password-error');
 
     try {
-        await toggleFullScreen();
-        await toggleLoading('Processing..', true);
+        await window.toggleFullScreen();
+        await window.toggleLoading('Processing..', true);
         const response = await fetch('https://back.teamblitz.workers.dev/api/change-password', {
             method: 'POST',
             body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword, captcha: captchaToken }),
@@ -78,37 +80,37 @@ form.addEventListener('submit', async (e) => {
 
         if (!response.ok) {
             submit.disabled = false;
-            await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#password-error');
-            toggleFullScreen();
-            toggleLoading('', false);
+            await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#password-error');
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         else {
-            await toggleLoading('', false);
-            await toggleFullScreen();
-            await showError('Password change successful.', false, false, undefined, undefined, true, '#password-error');
+            await window.toggleLoading('', false);
+            await window.toggleFullScreen();
+            await window.showError('Password change successful.', false, false, undefined, undefined, true, '#password-error');
             setTimeout(() => {
                 window.location.replace('https://teamblitz.pages.dev/portal/');
             }, 1000);
         }
     }
     catch (error) {
-        await toggleLoading('', false);
-        await toggleFullScreen();
+        await window.toggleLoading('', false);
+        await window.toggleFullScreen();
         submit.disabled = false;
-        await showError(error.message, false, false, undefined, undefined, false, '#password-error');
+        await window.showError(error.message, false, false, undefined, undefined, false, '#password-error');
     }
 });
 
-const switchMenu = (menu, dom) => {
+window.switchMenu = (menu, dom) => {
     for (let i of ['security', 'designs', 'settings']) {
         const j = document.querySelector(`#${i}`);
         j.style.display = 'none';
     }
     document.querySelector(`#${menu}`).style.display = 'flex';
-    switchActive(dom, document.querySelector('#sidebar'));
-}
+    window.switchActive(dom, document.querySelector('#sidebar'));
+};
 
-const sortBy = (array, type, criteria) => {
+window.sortBy = (array, type, criteria) => {
     let arr;
     if (criteria === 'date_created') {
         if (type === 'ascending') arr = array.toSorted((a, b) => new Date(a[criteria]) - new Date(b[criteria]));
@@ -120,70 +122,70 @@ const sortBy = (array, type, criteria) => {
     }
 
     return arr;
-}
+};
 
-const hidePopup = () => {
+window.hidePopup = () => {
     document.querySelector('.popup-shroud').style.display = 'none';
     document.querySelectorAll('.popup').forEach(a => a.style.display = 'none');
-}
+};
 
 document.addEventListener('DOMContentLoaded', async () => {
     try {
-        await toggleFullScreen();
-        await toggleLoading('Fetching account data..', true);
+        await window.toggleFullScreen();
+        await window.toggleLoading('Fetching account data..', true);
         const response = await fetch('https://back.teamblitz.workers.dev/api/sessions', {
             method: 'GET',
             credentials: 'include'
         });
 
         if (!response.ok) {
-            const msg = await showError(undefined, response, false, undefined, undefined, false, '#main-error');
+            const msg = await window.showError(undefined, response, false, undefined, undefined, false, '#main-error');
             throw new Error(msg);
         }
         else {
             let data;
-            data = await parseJSON(response, ['message', 'array']);
+            data = await window.parseJSON(response, ['message', 'array']);
 
             if (!data) {
-                const msg = await showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error');
+                const msg = await window.showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error');
                 throw new Error(msg);
             }
             else {
                 const box = document.querySelector('#sessions');
                 for (let session of data.array) {
-                    const id = await waitFor('tokenid');
+                    const id = await window.waitFor('tokenid');
                     if (id === session['token_id']) box.innerHTML += `<div class="session a${session['token_id']}"><h1>${session.browser || 'Unknown device'}</h1><p class="current-session success">Your device</p><p><i class="fa-solid fa-location-dot"></i> ${session.geolocation || 'Location not available'}</p><p><i class="fa-solid fa-mobile-screen-button"></i> ${session.ip || 'IP address not available'}</p><p><i class="fa-solid fa-calendar-days"></i> Last accessed ${session['last_accessed'] || 'on an unknown day'}</p></div>`;
                     else box.innerHTML += `<div class="session a${session['token_id']}"><h1>${session.browser || 'Unknown device'}</h1><p><i class="fa-solid fa-location-dot"></i> ${session.geolocation || 'Location not available'}</p><p><i class="fa-solid fa-mobile-screen-button"></i> ${session.ip || 'IP address not available'}</p><p><i class="fa-solid fa-calendar-days"></i> Last accessed ${session['last_accessed'] || 'on an unknown day'}</p><button onclick="logoutDevice('${session['token_id']}')" class="kick">Log out of this device</button></div>`;
                 }
                 box.innerHTML += '<div class="session"><button onclick="logoutAll()"><i class="fa-solid fa-right-from-bracket"></i> Log out of all devices (causes sign-out)</button></div>';
             }
             const params = new URLSearchParams(window.location.search);
-            if (params.get('redirect') === 'true') showError('Your password has expired; please change it.', false, false, undefined, undefined, false, '#password-error');
+            if (params.get('redirect') === 'true') window.showError('Your password has expired; please change it.', false, false, undefined, undefined, false, '#password-error');
 
-            switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
+            window.switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
         }
     }
     catch (error) {
-        await toggleLoading('', false);
-        showError(error, false, false, undefined, undefined, false, '#main-error');
+        await window.toggleLoading('', false);
+        window.showError(error, false, false, undefined, undefined, false, '#main-error');
     }
     try {
-        toggleLoading('Fetching designs data...', true);
-        await fetchSelects();
+        window.toggleLoading('Fetching designs data...', true);
+        await window.fetchSelects();
                 
         const response = await fetch('https://back.teamblitz.workers.dev/api/leaderboard', {
             method: 'GET',
             credentials: 'include'
         });
 
-        if (!response.ok) throw new Error(await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
+        if (!response.ok) throw new Error(await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error'));
         else {
-            let data = await parseJSON(response, ['cars', 'users', 'wheels']);
-            if (!data) throw new Error(await showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
+            let data = await window.parseJSON(response, ['cars', 'users', 'wheels']);
+            if (!data) throw new Error(await window.showError('There was an unexpected error.', false, false, undefined, undefined, false, '#main-error'));
                     
             let user;
             for (let i of data.users) {
-                if (i.username === username) {
+                if (i.username === window.username) {
                     user = i;
                     break;
                 }
@@ -197,7 +199,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (i.creatorid === user.userid) unsortedWheels.push(i);
             }
 
-            const cars = sortBy(unsortedCars, 'ascending', 'drag_force');
+            const cars = window.sortBy(unsortedCars, 'ascending', 'drag_force');
             let add = '<h2>Name</h2><h2>Date created</h2><h2>Drag (N)</h2><h2>Options</h2>';
 
             for (let i of cars) {
@@ -210,10 +212,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             document.querySelector('#designs-container').innerHTML = add;
-            document.querySelector('#frontal_area').addEventListener('change', () => container.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
-            document.querySelector('#drag_coefficient').addEventListener('change', () => container.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
+            document.querySelector('#frontal_area').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
+            document.querySelector('#drag_coefficient').addEventListener('change', () => document.querySelector('#drag-calc').innerText = `Based on these values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient'), document.querySelector('#frontal_area'))}`);
 
-            const wheels = sortBy(unsortedWheels, 'ascending', 'moment_of_inertia');
+            const wheels = window.sortBy(unsortedWheels, 'ascending', 'moment_of_inertia');
             add = '<h2>Name</h2><h2>Date created</h2><h2>Moment of Inertia</h2><h2>Factor of Safety</h2><h2>Options</h2>';
 
             for (let i of wheels) {
@@ -227,19 +229,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             document.querySelector('#wheeldesigns-container').innerHTML = add;
 
-            toggleFullScreen();
-            toggleLoading('', false);
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
     }
     catch (error) {
-        await toggleLoading('', false);
-        await showError(error, false, false, undefined, undefined, false, '#main-error');
+        await window.toggleLoading('', false);
+        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
     }
     const theme = localStorage.getItem('theme');
 
-    if (!document.querySelector('#themesheet')) wait(100);
-    switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
-    switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
+    if (!document.querySelector('#themesheet')) window.wait(100);
+    window.switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
+    window.switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
 
     const carModel = document.querySelector('#f3d');
     const iso = document.querySelector('#iso-edit');
@@ -249,8 +251,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const wheelPreview = document.querySelector('#wheelpreview');
     const fea = document.querySelector('#fea-edit');
 
-    document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
-    document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
+    document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
+    document.querySelector('#frontal_area').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
     editForm.addEventListener('change', () => {
         const currentValue = editForm.elements['scrutineerName'].value;
         if (currentValue !== 'chen' && currentValue) document.querySelector('#funny').style.display = 'inline';
@@ -268,7 +270,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 else if (key === 'wheelModel') a = 'Fusion';
                 else if (key === 'wheelPreview') a = 'Preview';
                 else if (key === 'fea') a = 'FEA';
-                document.getElementById(`${key}-button`).innerText = `${a} file selected: ${value.files[0].name}, ${bytesToNormal(value.files[0].size)}`;
+                document.getElementById(`${key}-button`).innerText = `${a} file selected: ${value.files[0].name}, ${window.bytesToNormal(value.files[0].size)}`;
                 if (key !== 'preview' && key !== 'carModel' && key !== 'wheelModel' && key !== 'wheelPreview') {
                     document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                     document.querySelector(`#${key}-preview-png`).style.display = 'block';
@@ -335,26 +337,26 @@ document.addEventListener('DOMContentLoaded', async () => {
                     document.querySelector('#fea-preview-png').style.display = 'none';
                 }
             }
-        })
+        });
     }
 });
 
-const showAuth = () => {
+window.showAuth = () => {
     document.querySelector('#authentication').parentElement.style.display = 'block';
     document.querySelector('.delete').style.display = 'none';
-}
+};
 
-const deleete = async (iterationNumber) => {
+window.deleete = async (iterationNumber) => {
     try {
-        toggleFullScreen();
-        toggleLoading('Fetching details..', true);
-        const data = await getData('text', iterationNumber);
+        window.toggleFullScreen();
+        window.toggleLoading('Fetching details..', true);
+        const data = await window.getData('text', iterationNumber);
         document.querySelector('#deletion-carname').innerText = `Are you sure you would like to delete ${data.data['car_name']}?`;
         document.querySelector('#authentication').parentElement.id = `bwheel${data.data.carid}`;
         document.querySelector('.delete').classList.add(`i${data.data.iteration}`);
 
-        toggleFullScreen();
-        toggleLoading('', false);
+        window.toggleFullScreen();
+        window.toggleLoading('', false);
         if (window.innerWidth >= 1000) {
             document.querySelector('.popup-container').style.height = 'fit-content';
             document.querySelector('.popup-container').style.width = 'fit-content';
@@ -367,23 +369,23 @@ const deleete = async (iterationNumber) => {
         document.querySelector('.delete').style.display = 'block';
     }
     catch (error) {
-        toggleFullScreen();
-        toggleLoading('', false);
-        showError(error, false);
+        window.toggleFullScreen();
+        window.toggleLoading('', false);
+        window.showError(error, false);
     }
-}
+};
 
-const deleteWheel = async (iterationNumber) => {
+window.deleteWheel = async (iterationNumber) => {
     try {
-        toggleFullScreen();
-        toggleLoading('Fetching details..', true);
-        const data = await getWheelData('metadata', iterationNumber);
+        window.toggleFullScreen();
+        window.toggleLoading('Fetching details..', true);
+        const data = await window.getWheelData('metadata', iterationNumber);
         document.querySelector('#deletion-carname').innerText = `Are you sure you would like to delete ${data.data['wheel_name']}?`;
         document.querySelector('#authentication').parentElement.id = `wb${data.data.wheelid}`;
         document.querySelector('.delete').classList.add(`i${data.data.iteration}`);
 
-        toggleFullScreen();
-        toggleLoading('', false);
+        window.toggleFullScreen();
+        window.toggleLoading('', false);
         if (window.innerWidth >= 1000) {
             document.querySelector('.popup-container').style.height = 'fit-content';
             document.querySelector('.popup-container').style.width = 'fit-content';
@@ -396,20 +398,20 @@ const deleteWheel = async (iterationNumber) => {
         document.querySelector('.delete').style.display = 'block';
     }
     catch (error) {
-        toggleFullScreen();
-        toggleLoading('', false);
-        showError(error, false);
+        window.toggleFullScreen();
+        window.toggleLoading('', false);
+        window.showError(error, false);
     }
-}
+};
 
-const logoutDevice = async (tokenID) => {
+window.logoutDevice = async (tokenID) => {
     const buttons = document.querySelectorAll('.kick');
     for (let i of buttons) {
         i.disabled = true;
     }
 
-    await toggleFullScreen();
-    await toggleLoading('Processing..', true);
+    await window.toggleFullScreen();
+    await window.toggleLoading('Processing..', true);
     
     try {
         const response = await fetch('https://back.teamblitz.workers.dev/api/sessions', {
@@ -422,38 +424,38 @@ const logoutDevice = async (tokenID) => {
         });
 
         if (!response.ok) {
-            await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#session-error');
-            toggleFullScreen();
-            toggleLoading('', false);
+            await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#session-error');
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         else {
             const box = document.querySelector(`.a${tokenID}`);
-            await showError(`Successfully logged out of ${box.querySelector('h1').textContent}.`, false, false, undefined, undefined, true, '#session-error');
+            await window.showError(`Successfully logged out of ${box.querySelector('h1').textContent}.`, false, false, undefined, undefined, true, '#session-error');
             box.remove();
 
-            await toggleLoading('', false);
-            await toggleFullScreen();
+            await window.toggleLoading('', false);
+            await window.toggleFullScreen();
         }
     }
     catch (error) {
-        await toggleLoading('', false);
-        await toggleFullScreen();
-        await showError(error.message, false, false, undefined, undefined, false, '#session-error');
+        await window.toggleLoading('', false);
+        await window.toggleFullScreen();
+        await window.showError(error.message, false, false, undefined, undefined, false, '#session-error');
     }
 
     for (let i of buttons) {
         i.disabled = false;
     }
-}
+};
 
-const logoutAll = async () => {
+window.logoutAll = async () => {
     const buttons = document.querySelectorAll('.kick');
     for (let i of buttons) {
         i.disabled = true;
     }
 
-    await toggleFullScreen();
-    await toggleLoading('Processing..', true);
+    await window.toggleFullScreen();
+    await window.toggleLoading('Processing..', true);
     
     try {
         const response = await fetch('https://back.teamblitz.workers.dev/api/clear-all-sessions', {
@@ -462,36 +464,36 @@ const logoutAll = async () => {
         });
 
         if (!response.ok) {
-            await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#session-error');
-            toggleFullScreen();
-            toggleLoading('', false);
+            await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#session-error');
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         else {
-            await toggleLoading('', false);
-            await toggleFullScreen();
-            await showError('Successfully logged out of all devices. Please log in again.', false, false, undefined, undefined, true, '#session-error');
+            await window.toggleLoading('', false);
+            await window.toggleFullScreen();
+            await window.showError('Successfully logged out of all devices. Please log in again.', false, false, undefined, undefined, true, '#session-error');
             setTimeout(() => {
                 window.location.replace('https://teamblitz.pages.dev/portal/login');
             });
         }
     }
     catch (error) {
-        await toggleLoading('', false);
-        await toggleFullScreen();
-        await showError(error.message, false, false, undefined, undefined, false, '#session-error');
+        await window.toggleLoading('', false);
+        await window.toggleFullScreen();
+        await window.showError(error.message, false, false, undefined, undefined, false, '#session-error');
     }
 
     for (let i of buttons) {
         i.disabled = false;
     }
-}
+};
 
-const viewMore = async (iterationNumber, button) => {
+window.viewMore = async (iterationNumber, button) => {
     if (button.classList.contains('car')) {
         try {
-            toggleFullScreen();
-            toggleLoading('Fetching data...', true);
-            const data = await getData('fullworks', iterationNumber);
+            window.toggleFullScreen();
+            window.toggleLoading('Fetching data...', true);
+            const data = await window.getData('fullworks', iterationNumber);
             const container = document.querySelector('.view');
             container.querySelector('#car-name').innerText = `${data['car_name']} - iteration #${data.iteration}`;
             container.querySelector('#download').href = data.model.data;
@@ -544,19 +546,19 @@ const viewMore = async (iterationNumber, button) => {
             document.querySelector('.view').style.display = 'block';
             document.querySelector('.view model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
 
-            toggleFullScreen();
-            toggleLoading('', false);
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         catch (error) {
-            toggleLoading('', false);
-            await showError(error, false, false, undefined, undefined, false, '#main-error');
+            window.toggleLoading('', false);
+            await window.showError(error, false, false, undefined, undefined, false, '#main-error');
         }
     }
     else if (button.classList.contains('wheel')) {
         try {
-            toggleFullScreen();
-            toggleLoading('Fetching data...', true);
-            const data = await getWheelData('fullworks', iterationNumber);
+            window.toggleFullScreen();
+            window.toggleLoading('Fetching data...', true);
+            const data = await window.getWheelData('fullworks', iterationNumber);
             const container = document.querySelector('.view');
             container.querySelector('#car-name').innerText = `${data['wheel_name']} - iteration #${data.iteration}`;
             container.querySelector('#download').href = data.model.data;
@@ -600,22 +602,22 @@ const viewMore = async (iterationNumber, button) => {
                 container.querySelector('#notes-title').style.display = 'inline';
             }
 
-            toggleFullScreen();
-            toggleLoading('', false);
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         catch (error) {
-            toggleLoading('', false);
-            await showError(error, false, false, undefined, undefined, false, '#main-error');
+            window.toggleLoading('', false);
+            await window.showError(error, false, false, undefined, undefined, false, '#main-error');
         }
     }
-}
+};
 
-const edit = async (iterationNumber, button) => {
+window.edit = async (iterationNumber, button) => {
     if (button.classList.contains('car')) {
         try {
-            toggleFullScreen();
-            toggleLoading('Fetching data...', true);
-            const data = await getData('fullworks', iterationNumber);
+            window.toggleFullScreen();
+            window.toggleLoading('Fetching data...', true);
+            const data = await window.getData('fullworks', iterationNumber);
             const container = document.querySelector('.edit.car');
             container.querySelector('#aname').innerText = `Editing ${data['car_name']}`;
             container.querySelector('#car_name').value = data['car_name'];
@@ -706,19 +708,19 @@ const edit = async (iterationNumber, button) => {
             if (window.innerWidth >= 1000) document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`);
             else document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth}px`);
 
-            toggleFullScreen();
-            toggleLoading('', false);
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         catch (error) {
-            toggleLoading('', false);
-            await showError(error, false, false, undefined, undefined, false, '#main-error');
+            window.toggleLoading('', false);
+            await window.showError(error, false, false, undefined, undefined, false, '#main-error');
         }
     }
     else if (button.classList.contains('wheel')) {
         try {
-            toggleFullScreen();
-            toggleLoading('Fetching data...', true);
-            const data = await getWheelData('fullworks', iterationNumber);
+            window.toggleFullScreen();
+            window.toggleLoading('Fetching data...', true);
+            const data = await window.getWheelData('fullworks', iterationNumber);
             const container = document.querySelector('.edit.wheel');
             container.querySelector('#aname').innerText = `Editing ${data['wheel_name']}`;
             container.querySelector('#wheel_name').value = data['wheel_name'];
@@ -782,18 +784,18 @@ const edit = async (iterationNumber, button) => {
             if (window.innerWidth >= 1000) document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`);
             else document.querySelectorAll('model-viewer').forEach(a => a.style.height = `${document.querySelector('model-viewer').offsetWidth}px`);
 
-            toggleFullScreen();
-            toggleLoading('', false);
+            window.toggleFullScreen();
+            window.toggleLoading('', false);
         }
         catch (error) {
-            toggleLoading('', false);
-            await showError(error, false, false, undefined, undefined, false, '#main-error');
+            window.toggleLoading('', false);
+            await window.showError(error, false, false, undefined, undefined, false, '#main-error');
         }
     }
-}
+};
 
 editForm.addEventListener('submit', async (e) => {
-    hideError('#edit-error');
+    window.hideError('#edit-error');
     e.preventDefault();
     const carName = document.querySelector('#car_name').value?.trim();
     const dateCreated = new Date(document.querySelector('#date_created').value);
@@ -849,16 +851,16 @@ editForm.addEventListener('submit', async (e) => {
         if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
     }
     catch (error) {
-        await showError(error.message, false, false, undefined, undefined, false, '#edit-error');
-        throw new Error();
+        await window.showError(error.message, false, false, undefined, undefined, false, '#edit-error');
+        throw new Error('', { cause: error });
     }
 
     submit.disabled = true;
-    await showError('Uploading data..', false, false, false, false, true, '#main-error');
+    await window.showError('Uploading data..', false, false, false, false, true, '#main-error');
 
     try {
-        await toggleFullScreen();
-        toggleLoading('Uploading data..', true);
+        await window.toggleFullScreen();
+        window.toggleLoading('Uploading data..', true);
 
         const metadata = {
             carName: carName,
@@ -882,22 +884,22 @@ editForm.addEventListener('submit', async (e) => {
         if (iso.length !== 0) isos = iso[0];
         if (planes.length !== 0) planess = planes[0];
 
-        await sendEdit('fullworks', carid, metadata, fusions, isos, planess, previews);
+        await window.sendEdit('fullworks', carid, metadata, fusions, isos, planess, previews);
 
-        await showError('Upload successful!', false, false, false, false, true, '#main-error');
+        await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
             window.location.replace('https://teamblitz.pages.dev/portal/account');
         }, 1000);
     }
     catch (error) {
         submit.disabled = false;
-        toggleLoading('', false);
-        await showError(error.message, false, false, undefined, undefined, false, '#main-error');
+        window.toggleLoading('', false);
+        await window.showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
 });
 
 wheelEditForm.addEventListener('submit', async (e) => {
-    hideError('#edit-wheel-error');
+    window.hideError('#edit-wheel-error');
     e.preventDefault();
     const wheelName = document.querySelector('#wheel_name').value?.trim();
     const dateCreated = new Date(document.querySelector('#wheeldate_created').value);
@@ -942,16 +944,16 @@ wheelEditForm.addEventListener('submit', async (e) => {
         }
     }
     catch (error) {
-        await showError(error.message, false, false, undefined, undefined, false, '#edit-wheel-error');
-        throw new Error();
+        await window.showError(error.message, false, false, undefined, undefined, false, '#edit-wheel-error');
+        throw new Error('', { cause: error });
     }
 
     submit.disabled = true;
-    await showError('Uploading data..', false, false, false, false, true, '#main-error');
+    await window.showError('Uploading data..', false, false, false, false, true, '#main-error');
 
     try {
-        await toggleFullScreen();
-        toggleLoading('Uploading data..', true);
+        await window.toggleFullScreen();
+        window.toggleLoading('Uploading data..', true);
 
         const metadata = {
             wheelName: wheelName,
@@ -970,31 +972,29 @@ wheelEditForm.addEventListener('submit', async (e) => {
         if (preview.length !== 0) previews = { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() };
         if (fea.length !== 0) feas = fea[0];
 
-        await sendWheelEdit('fullworks', wheelid, metadata, fusions, feas, previews);
+        await window.sendWheelEdit('fullworks', wheelid, metadata, fusions, feas, previews);
 
-        await showError('Upload successful!', false, false, false, false, true, '#main-error');
+        await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
             window.location.replace('https://teamblitz.pages.dev/portal/account');
         }, 1000);
     }
     catch (error) {
         submit.disabled = false;
-        toggleLoading('', false);
-        await showError(error.message, false, false, undefined, undefined, false, '#main-error');
+        window.toggleLoading('', false);
+        await window.showError(error.message, false, false, undefined, undefined, false, '#main-error');
     }
 });
 
-let contentHeader;
-
-const sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => {
+window.sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => {
     if (type === 'fullworks') {
-        await sendEdit('text', carid, metadata, 'application/json');
-        if (fusion) await sendEdit('f3d', carid, fusion, 'application/octet-stream');
-        if (iso) await sendEdit('iso', carid, iso, 'image/png');
-        if (planes) await sendEdit('planes', carid, planes, 'image/png');
+        await window.sendEdit('text', carid, metadata, 'application/json');
+        if (fusion) await window.sendEdit('f3d', carid, fusion, 'application/octet-stream');
+        if (iso) await window.sendEdit('iso', carid, iso, 'image/png');
+        if (planes) await window.sendEdit('planes', carid, planes, 'image/png');
         if (preview) {
-            if (preview.extension === 'glb') await sendEdit('previews', carid, preview, 'model/gltf-binary');
-            else if (preview.extension === 'png') await sendEdit('previews', carid, preview, 'image/png');
+            if (preview.extension === 'glb') await window.sendEdit('previews', carid, preview, 'model/gltf-binary');
+            else if (preview.extension === 'png') await window.sendEdit('previews', carid, preview, 'image/png');
         }
     }
     else {
@@ -1011,24 +1011,24 @@ const sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => 
             });
 
             if (!response.ok) {
-                const err = await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+                const err = await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
                 throw new Error(err);
             }
         }
         catch (error) {
-            throw new Error(error.message);
+            throw new Error(error.message, { cause: error });
         }
     }
-}
+};
 
-const sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => {
+window.sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => {
     if (type === 'fullworks') {
-        await sendEdit('metadata', wheelid, metadata, 'application/json');
-        if (fusion) await sendEdit('f3d', wheelid, fusion, 'application/octet-stream');
-        if (iso) await sendEdit('fea', wheelid, fea, 'image/png');
+        await window.sendEdit('metadata', wheelid, metadata, 'application/json');
+        if (fusion) await window.sendEdit('f3d', wheelid, fusion, 'application/octet-stream');
+        if (fea) await window.sendEdit('fea', wheelid, fea, 'image/png');
         if (preview) {
-            if (preview.extension === 'glb') await sendEdit('previews', wheelid, preview, 'model/gltf-binary');
-            else if (preview.extension === 'png') await sendEdit('previews', wheelid, preview, 'image/png');
+            if (preview.extension === 'glb') await window.sendEdit('previews', wheelid, preview, 'model/gltf-binary');
+            else if (preview.extension === 'png') await window.sendEdit('previews', wheelid, preview, 'image/png');
         }
     }
     else {
@@ -1045,17 +1045,17 @@ const sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => {
             });
 
             if (!response.ok) {
-                const err = await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+                const err = await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
                 throw new Error(err);
             }
         }
         catch (error) {
-            throw new Error(error.message);
+            throw new Error(error.message, { cause: error });
         }
     }
-}
+};
 
-const fetchSelects = async () => {
+window.fetchSelects = async () => {
     try {
         const response = await fetch('https://back.teamblitz.workers.dev/api/all-cars', {
             method: 'GET',
@@ -1063,10 +1063,10 @@ const fetchSelects = async () => {
         });
 
         if (response.ok) {
-            const data = await parseJSON(response, ['message', 'cars']);
+            const data = await window.parseJSON(response, ['message', 'cars']);
             const select = document.querySelector('#derivedCar');
             for (let i of data.cars) {
-                if (i.creatorUsername !== username) continue;
+                if (i.creatorUsername !== window.username) continue;
                 const newOption = document.createElement('option');
                 newOption.innerText = i;
                 newOption.value = i.split('#')[1].split(')')[0];
@@ -1076,13 +1076,13 @@ const fetchSelects = async () => {
                 select.appendChild(newOption);
             }
         }
-        else await showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
+        else await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
     }
     catch (error) {
         console.error(error);
-        await showError(error, false, false, undefined, undefined, false, '#main-error');
+        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
     }
-}
+};
 
 const deleteForm = document.querySelector('#authentication');
 
@@ -1107,10 +1107,10 @@ deleteForm.addEventListener('submit', async (e) => {
         throw new Error();
     }
     catch (error) {
-        if (error.message) showError(error, false, false, undefined, undefined, false, '#auth-error');
+        if (error.message) window.showError(error, false, false, undefined, undefined, false, '#auth-error');
         else {
-            toggleFullScreen();
-            toggleLoading('Processing..', true);
+            window.toggleFullScreen();
+            window.toggleLoading('Processing..', true);
             submit.disabled = true;
             try {
                 let url = new URL('https://back.teamblitz.workers.dev/api/delete-car');
@@ -1123,7 +1123,7 @@ deleteForm.addEventListener('submit', async (e) => {
                 }
                 const response = await fetch(url, {
                     method: 'POST',
-                    body: JSON.stringify({ username: username, password: password.value, captcha: captchaToken }),
+                    body: JSON.stringify({ username: window.username, password: password.value, captcha: captchaToken }),
                     credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
@@ -1131,16 +1131,16 @@ deleteForm.addEventListener('submit', async (e) => {
                 });
 
                 if (!response.ok) {
-                    toggleFullScreen();
-                    toggleLoading('', false);
-                    const err = await showError(undefined, response, false, 'https://teamblitz.pages.dev/portal/login', 401, false, '#auth-error');
+                    window.toggleFullScreen();
+                    window.toggleLoading('', false);
+                    await window.showError(undefined, response, false, 'https://teamblitz.pages.dev/portal/login', 401, false, '#auth-error');
                 }
                 else {
-                    toggleFullScreen();
-                    toggleLoading('', false);
-                    showError('Successfully deleted design!', false, false, false, false, true, '#auth-error');
+                    window.toggleFullScreen();
+                    window.toggleLoading('', false);
+                    window.showError('Successfully deleted design!', false, false, false, false, true, '#auth-error');
                     setTimeout(() => {
-                        hidePopup();
+                        window.hidePopup();
                         const tableValues = document.querySelectorAll(`.${document.querySelector('.delete').classList.values()[2]}`);
                         for (let i of tableValues) {
                             if (i.classList.contains('popup')) continue;
@@ -1150,9 +1150,9 @@ deleteForm.addEventListener('submit', async (e) => {
                 }
             }
             catch (error) {
-                toggleLoading('', false);
+                window.toggleLoading('', false);
                 console.error(error);
-                showError(error, false, false, undefined, undefined, false, '#main-error');
+                window.showError(error, false, false, undefined, undefined, false, '#main-error');
                 submit.disabled = false;
             }
         }
@@ -1163,15 +1163,15 @@ const customisation = document.querySelector('#carwheel-form');
 
 customisation.addEventListener('submit', async (e) => {
     e.preventDefault();
-    hideError('#custom-error');
+    window.hideError('#custom-error');
     const selected = document.querySelector('input[name="dashboard"]:checked');
     if (selected) {
         try {
             localStorage.setItem('dashboard', selected.value);
-            showError('Updated successfully', false, false, false, false, true, '#custom-error');
+            window.showError('Updated successfully', false, false, false, false, true, '#custom-error');
         }
         catch (error) {
-            showError(error, false, false, false, false, false, '#custom-error');
+            window.showError(error, false, false, false, false, false, '#custom-error');
         }
     }
     else {

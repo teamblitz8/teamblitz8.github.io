@@ -1,1 +1,1 @@
-const phone=()=>{document.getElementById("nav").classList.toggle("phone")};
+window.phone=()=>{document.getElementById("nav").classList.toggle("phone");};

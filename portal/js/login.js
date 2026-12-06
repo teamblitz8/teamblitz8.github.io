@@ -1,7 +1,8 @@
+/* global grecaptcha */
 const form = document.querySelector('form');
 
 form.addEventListener('submit', async (e) => {
-    hideError('#main-error');
+    window.hideError('#main-error');
     e.preventDefault();
 
     const username = document.querySelector('#username');
@@ -17,7 +18,7 @@ form.addEventListener('submit', async (e) => {
         throw new Error();
     }
     catch (error) {
-        if (error.message) showError(error, false, false, undefined, undefined, false, '#main-error');
+        if (error.message) window.showError(error, false, false, undefined, undefined, false, '#main-error');
         else {
             submit.disabled = true;
             try {
@@ -31,31 +32,31 @@ form.addEventListener('submit', async (e) => {
                 });
 
                 if (response.ok) {
-                    await showError('Logging in..', false, true, 'https://teamblitz.pages.dev/portal/', 200, true, '#main-error');
+                    await window.showError('Logging in..', false, true, 'https://teamblitz.pages.dev/portal/', 200, true, '#main-error');
                     setTimeout(() => {
                         window.location.replace('https://teamblitz.pages.dev/portal/');
                     }, 1000);
                 }
                 else {
-                    await showError(undefined, response, false, undefined, undefined, false, '#main-error');
+                    await window.showError(undefined, response, false, undefined, undefined, false, '#main-error');
                     submit.disabled = false;
                 }
             }
             catch (error) {
                 console.error(error);
-                showError(error.message, false, false, undefined, undefined, false, '#main-error');
+                window.showError(error.message, false, false, undefined, undefined, false, '#main-error');
                 submit.disabled = false;
             }
         }
     }
 });
 
-const goAway = () => {
+window.goAway = () => {
     const box = document.querySelector('#cookie-notice-box');
     box.className = 'slidAway';
-}
+};
 
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('redirect') === 'true') showError('Please log in again.', false, false, undefined, undefined, false, '#main-error');
+    if (params.get('redirect') === 'true') window.showError('Please log in again.', false, false, undefined, undefined, false, '#main-error');
 });

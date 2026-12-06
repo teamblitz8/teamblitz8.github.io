@@ -251,14 +251,13 @@ window.viewMore = async (iterationNumber, button) => {
             container.querySelector('#download').href = data.model.data;
             container.querySelector('#download').download = `${data['car_name']}.${data.model.contentDisposition?.split('=')[1]}`;
             if (data.preview.contentType === 'model/gltf-binary') {
-                console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget`);
-                container.querySelector('.view model-viewer').src = data.preview.data;
-                container.querySelector('.view model-viewer').style.display = 'block';
+                container.querySelector('#theone').src = data.preview.data;
+                container.querySelector('#theone').style.display = 'block';
                 container.querySelector('#model').style.display = 'none';
             }
             else if (data.preview.contentType === 'image/png') {
                 container.querySelector('#model').src = data.preview.data;
-                container.querySelector('.view model-viewer').style.display = 'none';
+                container.querySelector('#theone').style.display = 'none';
                 container.querySelector('#model').style.display = 'block';
             }
             container.querySelector('#changes').innerHTML = '';
@@ -291,13 +290,13 @@ window.viewMore = async (iterationNumber, button) => {
 
             document.querySelector('#scrutineer').parentElement.style.display = 'inline';
             document.querySelector('#legality').parentElement.style.display = 'inline';
-            document.querySelector('#planes-title').style.display = 'inline';
+            document.querySelector('#planes-title').style.display = 'block';
             document.querySelector('#planes').style.display = 'block';
             document.querySelector('#changes-title').innerText = 'Changes';
 
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.view').style.display = 'block';
-            document.querySelector('.view model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+            document.querySelector('#theone').style.height = `${document.querySelector('#theone').offsetWidth / 1.4}px`;
 
             window.toggleFullScreen();
             window.toggleLoading('', false);
@@ -316,14 +315,13 @@ window.viewMore = async (iterationNumber, button) => {
             container.querySelector('#car-name').innerText = `${data['wheel_name']} - iteration #${data.iteration}`;
             container.querySelector('#download').href = data.model.data;
             if (data.preview.contentType === 'model/gltf-binary') {
-                console.log(`${data.preview.data} 52 bomboclaat pussywagon chicken nugget bomboclat wallahi`);
-                container.querySelector('.view model-viewer').src = data.preview.data;
-                container.querySelector('.view model-viewer').style.display = 'block';
+                container.querySelector('#theone').src = data.preview.data;
+                container.querySelector('#theone').style.display = 'block';
                 container.querySelector('#model').style.display = 'none';
             }
             else if (data.preview.contentType === 'image/png') {
                 container.querySelector('#model').src = data.preview.data;
-                container.querySelector('.view model-viewer').style.display = 'none';
+                container.querySelector('#theone').style.display = 'none';
                 container.querySelector('#model').style.display = 'block';
             }
 
@@ -335,7 +333,7 @@ window.viewMore = async (iterationNumber, button) => {
 
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.view').style.display = 'block';
-            document.querySelector('.view model-viewer').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+            document.querySelector('#theone').style.height = `${document.querySelector('#theone').offsetWidth / 1.4}px`;
 
             document.querySelector('#scrutineer').parentElement.style.display = 'none';
             document.querySelector('#legality').parentElement.style.display = 'none';

@@ -72,13 +72,12 @@ const compare = (a, b) => {
  * @returns {{ allow: boolean, response: Response | undefined }}
  */
 const handleIPBan = async (pathname, request, env) => {
-    let allow = true;
+    let allow = false;
     let response;
 
     try {
         const ip = request.headers.get('cf-connecting-ip');
         if (!ip) {
-            allow = false;
             log('warn', pathname, request, 'No IP address found');
             response = buildResponse('There was an unexpected error.', 403, normalHeader);
             throw new Error();
@@ -86,23 +85,21 @@ const handleIPBan = async (pathname, request, env) => {
 
         const ipBanned = await checkIPBanned(pathname, request, ip, env);
         if (!ipBanned.success) {
-            allow = false;
             response = buildResponse('There was an unexpected error.', 500, normalHeader);
             throw new Error();
         }
         if (ipBanned.banned) {
-            allow = false;
             response = buildResponse('You have been blocked from making further attempts.', 429, normalHeader);
             throw new Error();
         }
 
         const { success } = await env.ratelimiter.limit({ key: ip });
         if (!success) {
-            allow = false;
             response = await banIP(pathname, request, ip, env);
             throw new Error();
         }
         
+        allow = true;
         throw new Error();
     }
     catch {

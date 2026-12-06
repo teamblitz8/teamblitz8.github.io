@@ -13,7 +13,7 @@ const checkUsername = async (username, env, pathname, request) => {
     const statement = 'SELECT username FROM users WHERE username = ?';
 
     try {
-        const query = env.blitz.prepare(statement).bind(username);
+        const query = env.blitz.prepare(statement).bind(username.toLowerCase());
         result = await query.first();
     }
     catch (error) {
@@ -90,7 +90,7 @@ const checkIfActive = async (username, env, pathname, request) => {
     let result;
 
     try {
-        const query = env.blitz.prepare(statement).bind(username);
+        const query = env.blitz.prepare(statement).bind(username.toLowerCase());
         result = await query.first();
     }
     catch (error) {
@@ -207,7 +207,7 @@ const fetchUserDataFromUsername = async (request, pathname, env, username) => {
     let results;
 
     try {
-        const selection = env.blitz.prepare(statement).bind(username);
+        const selection = env.blitz.prepare(statement).bind(username.toLowerCase());
         results = await selection.first();
     }
     catch (error) {
@@ -239,7 +239,7 @@ const fetchUserDataFromUsername = async (request, pathname, env, username) => {
 
         results.lastLogin = results['last_login'];
         delete results['last_login'];
-        results.username = username;
+        results.username = username.toLowerCase();
 
         return {
             success: true,

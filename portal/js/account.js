@@ -523,7 +523,7 @@ window.sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) =>
             url.search = new URLSearchParams({ carid: carid, type: 'edit', fileType: metadata.extension });
             let body;
             if (type === 'text') body = JSON.stringify(metadata);
-            else if (type === 'f3d' || type === 'preview') body = metadata.file;
+            else if (type === 'f3d' || type === 'previews') body = metadata.file;
             else if (type === 'iso' || type === 'planes') body = metadata;
             const response = await fetch(url, {
                 method: 'POST',
@@ -558,7 +558,7 @@ window.sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => 
             const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/wheels/${type}`);
             url.search = new URLSearchParams({ wheelid: wheelid, type: 'edit', fileType: metadata.extension });
             let body;
-            if (type === 'text') body = JSON.stringify(metadata);
+            if (type === 'metadata') body = JSON.stringify(metadata);
             else if (type === 'f3d' || type === 'preview') body = metadata.file;
             else if (type === 'fea') body = metadata;
             const response = await fetch(url, {
@@ -1119,4 +1119,5 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const theme = localStorage.getItem('theme');
     window.switchMode(theme || 'dark');
+    console.log(theme);
 });

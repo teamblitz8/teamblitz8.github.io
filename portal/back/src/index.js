@@ -78,7 +78,11 @@ export default {
 				});
 				const parsedResponse = await processResponse(request, url.pathname, response);
 				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-				else if (parsedResponse.score < 0.7) {
+				else if (!parsedResponse.tokenProperties.valid) {
+					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+					return buildResponse('CAPTCHA failed.', 400, normalHeader);
+				}
+				else if (parsedResponse.riskAnalysis.score < 0.7) {
 					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
 					return buildResponse('CAPTCHA failed.', 401, normalHeader);
 				}
@@ -332,7 +336,11 @@ export default {
 
 					const parsedResponse = await processResponse(request, url.pathname, response);
 					if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-					else if (parsedResponse.score < 0.7) {
+					else if (!parsedResponse.tokenProperties.valid) {
+						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+						return buildResponse('CAPTCHA failed.', 400, normalHeader);
+					}
+					else if (parsedResponse.riskAnalysis.score < 0.7) {
 						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
 						return buildResponse('CAPTCHA failed.', 401, normalHeader);
 					}
@@ -785,7 +793,11 @@ export default {
 
 					const parsedResponse = await processResponse(request, url.pathname, response);
 					if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-					else if (parsedResponse.score < 0.7) {
+					else if (!parsedResponse.tokenProperties.valid) {
+						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+						return buildResponse('CAPTCHA failed.', 400, normalHeader);
+					}
+					else if (parsedResponse.riskAnalysis.score < 0.7) {
 						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
 						return buildResponse('CAPTCHA failed.', 401, normalHeader);
 					}
@@ -1135,7 +1147,11 @@ export default {
 
 				const parsedResponse = await processResponse(request, url.pathname, response);
 				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-				else if (parsedResponse.score < 0.7) {
+				else if (!parsedResponse.tokenProperties.valid) {
+					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+					return buildResponse('CAPTCHA failed.', 400, normalHeader);
+				}
+				else if (parsedResponse.riskAnalysis.score < 0.7) {
 					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
 					return buildResponse('CAPTCHA failed.', 401, normalHeader);
 				}
@@ -1299,7 +1315,11 @@ export default {
 
 				const parsedResponse = await processResponse(request, url.pathname, response);
 				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-				else if (parsedResponse.score < 0.7) {
+				else if (!parsedResponse.tokenProperties.valid) {
+					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+					return buildResponse('CAPTCHA failed.', 400, normalHeader);
+				}
+				else if (parsedResponse.riskAnalysis.score < 0.7) {
 					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
 					return buildResponse('CAPTCHA failed.', 401, normalHeader);
 				}
@@ -1387,7 +1407,11 @@ export default {
 
 				const parsedResponse = await processResponse(request, url.pathname, response);
 				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-				else if (parsedResponse.score < 0.7) {
+				else if (!parsedResponse.tokenProperties.valid) {
+					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+					return buildResponse('CAPTCHA failed.', 400, normalHeader);
+				}
+				else if (parsedResponse.riskAnalysis.score < 0.7) {
 					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
 					return buildResponse('CAPTCHA failed.', 401, normalHeader);
 				}
@@ -1525,14 +1549,18 @@ export default {
 				});
 				const parsedResponse = await processResponse(request, url.pathname, response);
 				if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-				else if (parsedResponse.score < 0.7) {
+				else if (!parsedResponse.tokenProperties.valid) {
+					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+					return buildResponse('CAPTCHA failed.', 400, normalHeader);
+				}
+				else if (parsedResponse.riskAnalysis.score < 0.7) {
 					log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
 					return buildResponse('CAPTCHA failed.', 401, normalHeader);
 				}
 
 				let formattedCompany = '';
 				for (let i of company.trim().split(' ')) {
-					formattedCompany += `${i[0].toUpperCase()}${i.slice(1).toLowerCase()} `;
+					formattedCompany += `${i.trim()[0].toUpperCase()}${i.trim().slice(1).toLowerCase()} `;
 				}
 				formattedCompany = await cleanHTML(formattedCompany.trim());
 

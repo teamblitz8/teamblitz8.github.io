@@ -397,8 +397,8 @@ window.upload = async (type, data, filetype) => {
     }
     else if (type === 'previews') {
         body = data;
-        if (data.name.split('.')[1] === 'png') contentHeader = 'image/png';
-        else if (data.name.split('.')[1] === 'glb') contentHeader = 'model/gltf-binary';
+        if (data.name.split('.').at(-1) === 'png') contentHeader = 'image/png';
+        else if (data.name.split('.').at(-1) === 'glb') contentHeader = 'model/gltf-binary';
         else throw new Error('Incorrect preview file type; please upload a .glb or .png file.');
     }
     else throw new Error('Incorrect upload type.');
@@ -615,8 +615,8 @@ window.uploadWheel = async (type, data, filetype) => {
     }
     else if (type === 'previews') {
         body = data;
-        if (data.name.split('.')[1] === 'png') contentHeader = 'image/png';
-        else if (data.name.split('.')[1] === 'glb') contentHeader = 'model/gltf-binary';
+        if (data.name.split('.').at(-1) === 'png') contentHeader = 'image/png';
+        else if (data.name.split('.').at(-1) === 'glb') contentHeader = 'model/gltf-binary';
         else throw new Error('Incorrect preview file type; please upload a .glb or .png file.');
     }
     else throw new Error('Incorrect upload type.');

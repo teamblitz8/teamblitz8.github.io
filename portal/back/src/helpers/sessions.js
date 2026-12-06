@@ -228,7 +228,7 @@ const deleteSessionTokenFromTokenID = async (tokenID, env, pathname, request, us
     let results;
     try {
         const query = env.blitz.prepare(selectionStatement).bind(tokenID);
-        results = query.first();
+        results = await query.first();
     }
     catch (error) {
         log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${selectionStatement}`, error);
@@ -239,7 +239,10 @@ const deleteSessionTokenFromTokenID = async (tokenID, env, pathname, request, us
     }
 
     if (!results) buildResponse('There was an unexpected error.', 400, normalHeader);
-    if (results.userid !== userid) buildResponse('There was an unexpected error.', 401, normalHeader);
+    if (results.userid !== userid) {
+        log('warn', pathname, request, `User ${userid} tried to delete token ${tokenID} despite not owning it.`);
+        buildResponse('There was an unexpected error.', 401, normalHeader);
+    }
 
     const statement = 'DELETE FROM sessiontokens WHERE token_id = ?';
     try {

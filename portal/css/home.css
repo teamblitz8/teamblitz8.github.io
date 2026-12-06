@@ -438,6 +438,14 @@ textarea {
     line-height: 1.5em;
 }
 
+#legality div div {
+    gap: 0
+}
+
+#legality div div label {
+    width: fit-content;
+}
+
 @media screen and (max-width: 1000px) {
     body {
         width: 90%;

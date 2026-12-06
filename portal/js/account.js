@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const planes = document.querySelector('#planes-edit');
     const preview = document.querySelector('#preview');
     const wheelModel = document.querySelector('#wheelf3d');
-    const wheelPreview = document.querySelector('#wheelpreview');
+    const wheelPreview = document.querySelector('#wheelPreview');
     const fea = document.querySelector('#fea-edit');
 
     document.querySelector('#drag_coefficient').addEventListener('input', () => document.querySelector('#drag-calc').innerText = `Based on your values, we have calculated drag to be ${window.calcDrag(document.querySelector('#drag_coefficient').value, document.querySelector('#frontal_area').value)}N`);
@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     document.querySelector('#planes-preview-png').style.display = 'none';
                 }
                 else if (key === 'wheelPreview') {
-                    document.getElementById(`wheelpreview-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)';
+                    document.getElementById(`wheelPreview-button`).innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Upload preview file (.glb/png)';
                     document.querySelector('#wheelpreview-preview-png').src = '';
                     document.querySelector('#wheelpreview-preview-glb').style.display = 'none';
                     document.querySelector('#wheelpreview-preview-png').style.display = 'none';
@@ -735,7 +735,7 @@ window.edit = async (iterationNumber, button) => {
 
             const fusion = document.querySelector('#wheelf3d');
             const fea = document.querySelector('#fea-edit');
-            const preview = document.querySelector('#wheelpreview');
+            const preview = document.querySelector('#wheelPreview');
 
             const fusionResponse = await fetch(data.model.data);
             const fusionBlob = await fusionResponse.blob();
@@ -762,7 +762,8 @@ window.edit = async (iterationNumber, button) => {
             fea.dispatchEvent(new Event('change', { bubbles: true }));
 
             const previewResponse = await fetch(data.preview.data);
-            console.log(data.preview);;
+            console.log(data.preview);
+            console.log(preview);
             const previewBlob = await previewResponse.blob();
             const previewFile = new File([previewBlob], `${data['wheel_name']}.${data.preview.contentDisposition?.split('=')[1]}`, {
                 type: previewBlob.type,
@@ -892,7 +893,7 @@ wheelEditForm.addEventListener('submit', async (e) => {
     const moi = document.querySelector('#moment_of_inertia').valueAsNumber;
     const wheelModel = document.querySelector('#wheelf3d').files;
     const fea = document.querySelector('#fea-edit').files;
-    const preview = document.querySelector('#wheelpreview').files;
+    const preview = document.querySelector('#wheelPreview').files;
     const submit = document.querySelector('#edit-submit');
     const wheelid = document.querySelector('.wheel.edit').id.slice(1);
     const captchaToken = grecaptcha.enterprise.getResponse(2);
@@ -1038,6 +1039,7 @@ window.fetchSelects = async () => {
 
         if (response.ok) {
             const data = await window.parseJSON(response, ['message', 'cars']);
+            console.log(data);
             const select = document.querySelector('#derivedCar');
             for (let i of data.cars) {
                 if (i.creatorUsername !== window.username) continue;

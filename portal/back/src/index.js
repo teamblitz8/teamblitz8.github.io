@@ -44,7 +44,7 @@ export default {
 					input: enteredPassword,
 					requirements: {
 						dataType: 'string',
-						minLength: 3,
+						minLength: 10,
 						maxLength: 128
 					}
 				}, {
@@ -1129,7 +1129,7 @@ export default {
 				const inputCheck = await validateInputs(url.pathname, request, inputs, env, true);
 				if (!inputCheck.success) return inputCheck.response;
 
-				if (newPassword.toLowerCase() === newPassword || newPassword.toUpperCase() === newPassword || !/\d/.test(newPassword) || !/^[a-zA-Z0-9!@#$%^&*)(+=._-]+$/g.test(newPassword) || newPassword.includes('password') || newPassword.includes('abc') || newPassword.includes('qwerty') || newPassword.includes('admin') || newPassword.includes('welcome') || newPassword.includes('letmein') || newPassword.includes('blitz') || newPassword.includes('login') || newPassword.includes('test')) return buildResponse('There was an unexpected error.', 400, normalHeader);
+				if (newPassword.toLowerCase() === newPassword || newPassword.toUpperCase() === newPassword || !/\d/.test(newPassword) || !/^[a-zA-Z0-9!@#$%^&*)(+=._-]+$/g.test(newPassword) || newPassword.toLowerCase().includes('password') || newPassword.toLowerCase().includes('abc') || newPassword.toLowerCase().includes('qwerty') || newPassword.toLowerCase().includes('admin') || newPassword.toLowerCase().includes('welcome') || newPassword.toLowerCase().includes('letmein') || newPassword.toLowerCase().includes('blitz') || newPassword.toLowerCase().includes('login') || newPassword.toLowerCase().includes('test')) return buildResponse('There was an unexpected error.', 400, normalHeader);
 
 				const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
 					body: JSON.stringify({
@@ -1278,7 +1278,7 @@ export default {
 					input: enteredPassword,
 					requirements: {
 						dataType: 'string',
-						minLength: 3,
+						minLength: 10,
 						maxLength: 128
 					}
 				}, {
@@ -1370,7 +1370,7 @@ export default {
 					input: enteredPassword,
 					requirements: {
 						dataType: 'string',
-						minLength: 3,
+						minLength: 10,
 						maxLength: 128
 					}
 				}, {

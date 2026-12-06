@@ -23,37 +23,30 @@ const input = (y) => {
     });
 };
 const setup = async () => {
-    return new Promise(async function(resolve) {
-        console.log('Set up a new user account.');
-        let uuid = convert(crypto.randomBytes(16));
-        let username = await input('username');
-        let hash;
-        let salt;
-        let lastLogin = (new Date()).toISOString();
-        let active = 1;
-        let designIterations = 0;
+    console.log('Set up a new user account.');
+    const uuid = convert(crypto.randomBytes(16));
+    const username = await input('username');
 
-        const password = await input('password');
-        const salty = crypto.randomBytes(16);
-        const derivedKey = crypto.pbkdf2Sync(password, salty, iterations, 64, digest);
+    const password = await input('password');
+    const salty = crypto.randomBytes(16);
+    const derivedKey = crypto.pbkdf2Sync(password, salty, iterations, 64, digest);
 
-        hash = convert(derivedKey);
-        salt = convert(salty);
-
-        resolve({
-            userID: uuid,
-            username: username,
-            passwordHash: hash,
-            passwordSalt: salt,
-            lastLogin: lastLogin,
-            active: active,
-            iterations: designIterations
-        });
-    });
+    return {
+        userID: uuid,
+        username,
+        passwordHash: convert(derivedKey),
+        passwordSalt: convert(salty),
+        lastLogin: new Date().toISOString(),
+        active: 1,
+        iterations: 0
+    };
 };
 
 const a = async () => {
     console.log(await setup());
 };
 
-a();
+a().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});

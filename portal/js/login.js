@@ -14,7 +14,7 @@ form.addEventListener('submit', async (e) => {
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
         if (!username.value || !password.value) throw new Error('You must provide both a username and password.');
-        if (username.value.length > 25 || password.value.length > 128 || username.value.length < 3 || password.value.length < 3) throw new Error('Invalid username or password.');
+        if (username.value.length > 25 || password.value.length > 128 || username.value.length < 3 || password.value.length < 10) throw new Error('Invalid username or password.');
         throw new Error();
     }
     catch (error) {

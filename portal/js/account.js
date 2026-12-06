@@ -759,7 +759,7 @@ deleteForm.addEventListener('submit', async (e) => {
     try {
         if (!confirm.value || !password.value) throw new Error('You must fill in all fields.');
         if (confirm.value !== password.value) throw new Error('Password and confirm password must match.');
-        if (password.value.length < 3 || password.value.length > 128) throw new Error('Invalid password.');
+        if (password.value.length < 10 || password.value.length > 128) throw new Error('Invalid password.');
         if (!id) throw new Error('There was an unexpected error. Please refresh the page.');
         throw new Error();
     }
@@ -798,7 +798,7 @@ deleteForm.addEventListener('submit', async (e) => {
                     window.showError('Successfully deleted design!', false, false, false, false, true, '#auth-error');
                     setTimeout(() => {
                         window.hidePopup();
-                        const tableValues = document.querySelectorAll(`.${document.querySelector('.delete').classList.values()[2]}`);
+                        const tableValues = document.querySelectorAll(`.${document.querySelector('.delete').className.split(' ')[2]}`);
                         for (let i of tableValues) {
                             if (i.classList.contains('popup')) continue;
                             i.remove();
@@ -857,7 +857,7 @@ form.addEventListener('submit', async (e) => {
         if (newPassword.toUpperCase() === newPassword) throw new Error('Please ensure your new password contains at least one lowercase letter.');
         if (!/\d/.test(newPassword)) throw new Error('Please ensure your new password contains at least one number.');
         if (!/^[a-zA-Z0-9!@#$%^&*)(+=._-]+$/g.test(newPassword)) throw new Error('Please ensure your new password contains at least one special character.');
-        if (newPassword.includes('password') || newPassword.includes('abc') || newPassword.includes('qwerty') || newPassword.includes('admin') || newPassword.includes('welcome') || newPassword.includes('letmein') || newPassword.includes('blitz') || newPassword.includes('login') || newPassword.includes('test')) throw new Error('Please ensure your password does not contain any easily guessable words or phrases.');
+        if (newPassword.toLowerCase().includes('password') || newPassword.toLowerCase().includes('abc') || newPassword.toLowerCase().includes('qwerty') || newPassword.toLowerCase().includes('admin') || newPassword.toLowerCase().includes('welcome') || newPassword.toLowerCase().includes('letmein') || newPassword.toLowerCase().includes('blitz') || newPassword.toLowerCase().includes('login') || newPassword.toLowerCase().includes('test')) throw new Error('Please ensure your password does not contain any easily guessable words or phrases.');
         if (newPassword !== confirmPassword) throw new Error('Please ensure your new password and confirm password fields match.');
     }
     catch (error) {

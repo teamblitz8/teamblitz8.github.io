@@ -682,7 +682,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         else {
             await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
             if (!window.location.href.startsWith('https://teamblitz.pages.dev/portal/account')) {
-                const url = 'https://teamblitz.pages.dev/portal/account';
+                const url = new URL('https://teamblitz.pages.dev/portal/account');
                 url.search = new URLSearchParams({ redirect: true });
                 await window.showError(undefined, response, true, url, 403, false, '#main-error');
             }

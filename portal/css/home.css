@@ -523,7 +523,7 @@ textarea {
         text-align: center;
     }
 
-    #car-info .section div div input {
+    #car-info .section div div input, #wheel-info .section div div input {
         width: 90%;
         margin-right: 0;
     }
@@ -540,12 +540,11 @@ textarea {
         width: 1em;
     }
 
-    #scrutineer div div {
+    #scrutineer div div, #legality div div {
         flex-direction: row;
     }
 
-    #scrutineer div div input {
-        transform: scale(2);
+    #scrutineer div div input, #legality div div input {
         margin-right: 1em !important;
     }
 

@@ -272,10 +272,10 @@ window.viewMore = async (iterationNumber, button) => {
             container.querySelector('#planes').src = data.planes.data;
 
             let legal = '';
-            if (data.legal === 1) legal = 'Legal';
-            else if (data.legal === 0) legal = 'Illegal';
+            if (data.legal === 1) legal = '<i class="fa-solid fa-circle-check"></i> Legal';
+            else if (data.legal === 0) legal = '<i class="fa-solid fa-circle-xmark"></i> Illegal';
 
-            container.querySelector('#legality').innerText = legal;
+            container.querySelector('#legality').innerHTML = legal;
 
             if (data['derived_carid'] !== null) container.querySelector('#derived').innerText = `This car was derived from ${data.derivedCarName}, iteration #${data.derivedCarIteration}. Changes include:`;
             else container.querySelector('#derived').innerText = `Key features include:`;

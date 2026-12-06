@@ -86,7 +86,6 @@ The portal is strictly for internal team use only. If you would like to see a de
 
 ## To-do (in order of priority, and not definite, this is a dump of fun features i could add if i have time to kill)
 - decrease number of helpers e.g. fetchuserdata can do everything
-- Reduce CPU time of the worker
 - Transfer the site from being hosted on GitHub Pages to Cloudflare on custom domain.
 - 2FA lol
 - Log in with Microsoft

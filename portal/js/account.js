@@ -71,7 +71,7 @@ window.deleete = async (iterationNumber) => {
         window.toggleLoading('Fetching details..', true);
         const data = await window.getData('text', iterationNumber);
         document.querySelector('#deletion-carname').innerText = `Are you sure you would like to delete ${data.data['car_name']}?`;
-        document.querySelector('#authentication').parentElement.id = `bwheel${data.data.carid}`;
+        document.querySelector('#authentication').parentElement.id = `b${data.data.carid}`;
         document.querySelector('.delete').classList.add(`i${data.data.iteration}`);
 
         window.toggleFullScreen();
@@ -100,7 +100,7 @@ window.deleteWheel = async (iterationNumber) => {
         window.toggleLoading('Fetching details..', true);
         const data = await window.getWheelData('metadata', iterationNumber);
         document.querySelector('#deletion-carname').innerText = `Are you sure you would like to delete ${data.data['wheel_name']}?`;
-        document.querySelector('#authentication').parentElement.id = `wb${data.data.wheelid}`;
+        document.querySelector('#authentication').parentElement.id = `bwheel${data.data.wheelid}`;
         document.querySelector('.delete').classList.add(`i${data.data.iteration}`);
 
         window.toggleFullScreen();
@@ -357,6 +357,7 @@ window.edit = async (iterationNumber, button) => {
             for (let i of options) {
                 i.style.display = 'inline';
                 if (Number(i.className.replace('an', '')) >= iterationNumber) i.style.display = 'none';
+                if (Number(i.className.replace('an', '')) === data.derivedCarIteration) i.selected = true;
             }
 
             container.querySelector('#changelog').value = data.changelog.join('[BRK;]');
@@ -526,8 +527,7 @@ window.sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) =>
             url.search = new URLSearchParams({ carid: carid, type: 'edit', fileType: metadata.extension });
             let body;
             if (type === 'text') body = JSON.stringify(metadata);
-            else if (type === 'f3d' || type === 'previews') body = metadata.file;
-            else if (type === 'iso' || type === 'planes') body = metadata;
+            else if (type === 'f3d' || type === 'previews' || type === 'iso' || type === 'planes') body = metadata.file;
             const response = await fetch(url, {
                 method: 'POST',
                 credentials: 'include',
@@ -562,8 +562,7 @@ window.sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => 
             url.search = new URLSearchParams({ wheelid: wheelid, type: 'edit', fileType: metadata.extension });
             let body;
             if (type === 'metadata') body = JSON.stringify(metadata);
-            else if (type === 'f3d' || type === 'previews') body = metadata.file;
-            else if (type === 'fea') body = metadata;
+            else if (type === 'f3d' || type === 'previews' || type === 'fea') body = metadata.file;
             const response = await fetch(url, {
                 method: 'POST',
                 credentials: 'include',
@@ -657,7 +656,7 @@ editForm.addEventListener('submit', async (e) => {
             legal: Number(legality)
         };
 
-        await window.sendEdit('fullworks', carid, metadata, { file: carModel[0], extension: carModel[0].name.split('.').at(-1).toLowerCase() }, iso[0], planes[0], { file: preview[0], extension: preview[0].name.split('.').at(-1).toLowerCase() });
+        await window.sendEdit('fullworks', carid, metadata, { file: carModel[0], extension: carModel[0].name.split('.').at(-1).toLowerCase() }, { file: iso[0], extension: 'png' }, { file: planes[0], extension: 'png' }, { file: preview[0], extension: preview[0].name.split('.').at(-1).toLowerCase() });
 
         await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
@@ -732,7 +731,7 @@ wheelEditForm.addEventListener('submit', async (e) => {
             captcha: captchaToken,
         };
 
-        await window.sendWheelEdit('fullworks', wheelid, metadata, { file: wheelModel[0], extension: wheelModel[0].name.split('.').at(-1).toLowerCase() }, fea[0], { file: preview[0], extension: preview[0].name.split('.').at(-1).toLowerCase() });
+        await window.sendWheelEdit('fullworks', wheelid, metadata, { file: wheelModel[0], extension: wheelModel[0].name.split('.').at(-1).toLowerCase() }, { file: fea[0], extension: 'png' }, { file: preview[0], extension: preview[0].name.split('.').at(-1).toLowerCase() });
 
         await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {

@@ -317,36 +317,9 @@ export default {
 
 					const inputCheck = await validateInputs(url.pathname, request, inputs, env);
 					if (!inputCheck.success) return inputCheck.response;
-
-					const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
-						body: JSON.stringify({
-							event: {
-								token: data.captcha,
-								expectedAction: 'UPLOAD-CAR',
-								siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
-								userAgent: request.headers.get('User-Agent'),
-								userIpAddress: request.headers.get('cf-connecting-ip')
-							}
-						}),
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json; charset=UTF-8'
-						}
-					});
-
-					const parsedResponse = await processResponse(request, url.pathname, response);
-					if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-					else if (!parsedResponse.tokenProperties.valid) {
-						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
-						return buildResponse('CAPTCHA failed.', 400, normalHeader);
-					}
-					else if (parsedResponse.riskAnalysis.score < 0.7) {
-						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
-						return buildResponse('CAPTCHA failed.', 401, normalHeader);
-					}
+					if (data.dragCoefficient === 0) return buildResponse('There was an unexpected error.', 400, normalHeader);
 
 					if (data.addDetails === '') data.addDetails = null;
-
 					let derivedCarID = null;
 					let derivedCarIteration = 0;
 					if (data.derivedCar !== 0) {
@@ -368,12 +341,64 @@ export default {
 					if (!scrutineer.success) return scrutineer.response;
 
 					if (type === 'new') {
+						const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+							body: JSON.stringify({
+								event: {
+									token: data.captcha,
+									expectedAction: 'UPLOAD-CAR',
+									siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+									userAgent: request.headers.get('User-Agent'),
+									userIpAddress: request.headers.get('cf-connecting-ip')
+								}
+							}),
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/json; charset=UTF-8'
+							}
+						});
+
+						const parsedResponse = await processResponse(request, url.pathname, response);
+						if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+						else if (!parsedResponse.tokenProperties.valid) {
+							log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+							return buildResponse('CAPTCHA failed.', 400, normalHeader);
+						}
+						else if (parsedResponse.riskAnalysis.score < 0.7) {
+							log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+							return buildResponse('CAPTCHA failed.', 401, normalHeader);
+						}
 						const carid = crypto.randomUUID();
 						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, maxIteration.response + 1, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails, data.legal];
 						const finalUpload = await uploadCarMetadata(request, url.pathname, env, carArray);
 						return finalUpload.response;
 					}
 					else if (type === 'edit') {
+						const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+							body: JSON.stringify({
+								event: {
+									token: data.captcha,
+									expectedAction: 'EDIT-CAR',
+									siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+									userAgent: request.headers.get('User-Agent'),
+									userIpAddress: request.headers.get('cf-connecting-ip')
+								}
+							}),
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/json; charset=UTF-8'
+							}
+						});
+
+						const parsedResponse = await processResponse(request, url.pathname, response);
+						if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+						else if (!parsedResponse.tokenProperties.valid) {
+							log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+							return buildResponse('CAPTCHA failed.', 400, normalHeader);
+						}
+						else if (parsedResponse.riskAnalysis.score < 0.7) {
+							log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+							return buildResponse('CAPTCHA failed.', 401, normalHeader);
+						}
 						if (derivedCarID === carid) return buildResponse('There was an unexpected error.', 400, normalHeader);
 						const carDetails = await pullCarMetaDataWithCarID(carid, env, url.pathname, request, false);
 						if (!carDetails.success) return carDetails.response;
@@ -610,7 +635,7 @@ export default {
 					}
 				}
 				else if (request.method === 'POST') {
-					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['model/gltf-binary', 'image/png']);
+					const requestCheck = await checkRequest(url.pathname, request, ['POST'], ['image/png']);
 					if (!requestCheck.success) return requestCheck.response;
 
 					const permCheck = await checkPerms(userid, request, url.pathname, env);
@@ -774,43 +799,68 @@ export default {
 
 					const inputCheck = await validateInputs(url.pathname, request, inputs, env);
 					if (!inputCheck.success) return inputCheck.response;
-
-					const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
-						body: JSON.stringify({
-							event: {
-								token: data.captcha,
-								expectedAction: 'UPLOAD-WHEEL',
-								siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
-								userAgent: request.headers.get('User-Agent'),
-								userIpAddress: request.headers.get('cf-connecting-ip')
-							}
-						}),
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json; charset=UTF-8'
-						}
-					});
-
-					const parsedResponse = await processResponse(request, url.pathname, response);
-					if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
-					else if (!parsedResponse.tokenProperties.valid) {
-						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
-						return buildResponse('CAPTCHA failed.', 400, normalHeader);
-					}
-					else if (parsedResponse.riskAnalysis.score < 0.7) {
-						log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
-						return buildResponse('CAPTCHA failed.', 401, normalHeader);
-					}
-
+					if (data['factor_of_safety'] === 0) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					if (data['additional_notes'] === '') data['additional_notes'] = null;
 
 					if (type === 'new') {
+						const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+							body: JSON.stringify({
+								event: {
+									token: data.captcha,
+									expectedAction: 'UPLOAD-WHEEL',
+									siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+									userAgent: request.headers.get('User-Agent'),
+									userIpAddress: request.headers.get('cf-connecting-ip')
+								}
+							}),
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/json; charset=UTF-8'
+							}
+						});
+
+						const parsedResponse = await processResponse(request, url.pathname, response);
+						if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+						else if (!parsedResponse.tokenProperties.valid) {
+							log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+							return buildResponse('CAPTCHA failed.', 400, normalHeader);
+						}
+						else if (parsedResponse.riskAnalysis.score < 0.7) {
+							log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+							return buildResponse('CAPTCHA failed.', 401, normalHeader);
+						}
 						const wheelid = crypto.randomUUID();
 						const wheelArray = [wheelid, data['wheel_name'], userid, data['factor_of_safety'], data['moment_of_inertia'], maxIteration.response + 1, data.features, data['additional_notes'], data['date_created']];
 						const finalUpload = await uploadWheelMetadata(request, url.pathname, env, wheelArray);
 						return finalUpload.response;
 					}
 					else if (type === 'edit') {
+						const response = await fetch(`https://recaptchaenterprise.googleapis.com/v1/projects/vocal-park-302011/assessments?key=${env.captcha}`, {
+							body: JSON.stringify({
+								event: {
+									token: data.captcha,
+									expectedAction: 'EDIT-WHEEL',
+									siteKey: '6LfeETkuAAAAAGr0Y9-bJpIku4wjoV7QTQ9Kn9lD',
+									userAgent: request.headers.get('User-Agent'),
+									userIpAddress: request.headers.get('cf-connecting-ip')
+								}
+							}),
+							method: 'POST',
+							headers: {
+								'Content-Type': 'application/json; charset=UTF-8'
+							}
+						});
+
+						const parsedResponse = await processResponse(request, url.pathname, response);
+						if (!parsedResponse) return buildResponse('There was an unexpected error.', 500, normalHeader);
+						else if (!parsedResponse.tokenProperties.valid) {
+							log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+							return buildResponse('CAPTCHA failed.', 400, normalHeader);
+						}
+						else if (parsedResponse.riskAnalysis.score < 0.7) {
+							log('warn', url.pathname, request, JSON.stringify(parsedResponse, null, 2));
+							return buildResponse('CAPTCHA failed.', 401, normalHeader);
+						}
 						const wheelDetails = await pullWheelMetaDataWithWheelID(wheelid, env, url.pathname, request, false);
 						if (!wheelDetails.success) return wheelDetails.response;
 						
@@ -1562,6 +1612,7 @@ export default {
 
 				let formattedCompany = '';
 				for (let i of company.trim().split(' ')) {
+					if (i.trim().length === 0) continue;
 					formattedCompany += `${i.trim()[0].toUpperCase()}${i.trim().slice(1).toLowerCase()} `;
 				}
 				formattedCompany = await cleanHTML(formattedCompany.trim());

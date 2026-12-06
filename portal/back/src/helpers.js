@@ -2,7 +2,7 @@ const { convertBufferToString, hash, compare, handleIPBan, checkIPBanned, banIP,
 const { buildResponse, log, checkRequest, parseCookies, processResponse } = require('./helpers/http.js');
 const { parseRequestJSON, parseRequestBlob, validateInputs, checkFileMagicBytes, cleanHTML } = require('./helpers/validation.js');
 const { checkUsername, updateLastLogin, checkIfActive, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchCurrentSessions } = require('./helpers/users.js');
-const { addNewSessionToken, checkSessionToken, checkSession, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens } = require('./helpers/sessions.js');
+const { addNewSessionToken, checkSessionToken, checkSession, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updateLastAccessed } = require('./helpers/sessions.js');
 const { fetchFromR2 } = require('./helpers/files.js');
 const { pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, uploadCarMetadata, editCarMetadata, pullCarFile, uploadCarFile, deleteCar } = require('./helpers/cars.js');
 const { pullWheelMetaDataWithIterationNumber, pullWheelMetaDataWithWheelID, uploadWheelMetadata, editWheelMetadata, pullWheelFile, uploadWheelFile, deleteWheel } = require('./helpers/wheels.js');
@@ -59,5 +59,6 @@ module.exports = {
 	uploadWheelFile,
 	fetchAllWheels,
 	deleteWheel,
-    cleanHTML
+    cleanHTML,
+    updateLastAccessed
 };

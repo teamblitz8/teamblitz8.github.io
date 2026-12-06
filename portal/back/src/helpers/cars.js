@@ -526,7 +526,7 @@ const deleteCar = async (carid, creatorid, request, pathname, env) => {
     }
 
     try {
-        await env.blitzr2.delete(`assets/iso/${carid}`);
+        await env.blitzr2.delete(`assets/iso/${carid}.png`);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete iso file for car ID ${carid}`, error);
@@ -537,7 +537,7 @@ const deleteCar = async (carid, creatorid, request, pathname, env) => {
     }
 
     try {
-        await env.blitzr2.delete(`assets/planes/${carid}`);
+        await env.blitzr2.delete(`assets/planes/${carid}.png`);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete planes file for car ID ${carid}`, error);

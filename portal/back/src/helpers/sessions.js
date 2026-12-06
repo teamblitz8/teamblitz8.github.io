@@ -291,13 +291,43 @@ const deleteAllSessionTokens = async (userid, env, pathname, request, sessionTok
 	};
 };
 
+/**
+ * Updates the `last_accessed` field on the `sessions` table for a specific token to now.
+ * @param {Request} request The Request object associated with it.
+ * @param {string} pathname The API endpoint called by the client.
+ * @param {Env} env
+ * @param {string} tokenid The session token ID.
+ * @returns {{ success: boolean, response: Response | undefined }} Whether the query succeeded, and an appropriate Response object to respond with if not.
+ */
+const updateLastAccessed = async (request, pathname, env, tokenid) => {
+    const currentDate = new Date().toISOString();
+    const statement = 'UPDATE sessiontokens SET last_accessed = ? WHERE token_id = ?';
+
+    try {
+        const query = env.blitz.prepare(statement).bind(currentDate, tokenid);
+        await query.run();
+    }
+    catch (error) {
+        log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+		return {
+			success: false,
+			response: buildResponse('There was an unexpected error.', 500, normalHeader)
+		};
+    }
+
+    return {
+        success: true,
+    };
+};
+
 module.exports = {
     addNewSessionToken,
     checkSessionToken,
     checkSession,
     deleteSessionTokenFromSessionToken,
     deleteSessionTokenFromTokenID,
-    deleteAllSessionTokens
+    deleteAllSessionTokens,
+    updateLastAccessed
 };
 
 const { buildResponse, log } = require('./http.js');

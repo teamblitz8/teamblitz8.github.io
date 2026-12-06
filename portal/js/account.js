@@ -20,6 +20,8 @@ window.switchMode = (type) => {
         themesheet.href = './css/dark-mode.css';
         document.querySelector('body').classList.add('dark');
         document.querySelector('body').classList.remove('light');
+        document.querySelector('#dark-mode').classList.add('picked');
+        document.querySelector('#light-mode').classList.remove('picked');
     }
     else if (type === 'light') {
         window.switchActive(document.querySelector('#light-mode'), document.querySelector('#slider'));
@@ -27,10 +29,9 @@ window.switchMode = (type) => {
         themesheet.href = './css/light-mode.css';
         document.querySelector('body').classList.add('light');
         document.querySelector('body').classList.remove('dark');
+        document.querySelector('#light-mode').classList.add('picked');
+        document.querySelector('#dark-mode').classList.remove('picked');
     }
-
-    document.querySelector('#dark-mode').classList.toggle('picked');
-    document.querySelector('#light-mode').classList.toggle('picked');
 };
 
 window.switchMenu = (menu, dom) => {
@@ -620,13 +621,13 @@ editForm.addEventListener('submit', async (e) => {
         if (!['0', '1'].includes(legality)) throw new Error('There was an unexpected error. Please refresh the page.');
         if (changelog.length < 10 || changelog.length > 1000) throw new Error('Please ensure your changelog is between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
-        if (carModel[0].name.split('.').at(-1).toLowerCase() !== 'f3d' && carModel.name.split('.').at(-1).toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
+        if (carModel[0].name.split('.').at(-1).toLowerCase() !== 'f3d' && carModel[0].name.split('.').at(-1).toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
         if (carModel[0].size > 100000000) throw new Error('Please ensure your car model file does not exceed 100MB.');
         if (iso[0].name.split('.').at(-1).toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
         if (iso[0].size > 5000000) throw new Error('Please ensure your iso surfaces file does not exceed 5MB.');
         if (planes[0].name.split('.').at(-1).toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
         if (planes[0].size > 5000000) throw new Error('Please ensure your planes file does not exceed 5MB.');
-        if (preview[0].name.split('.').at(-1).toLowerCase() !== 'png' && preview.name.split('.').at(-1).toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
+        if (preview[0].name.split('.').at(-1).toLowerCase() !== 'png' && preview[0].name.split('.').at(-1).toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
         if (preview[0].size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
         if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
     }
@@ -687,7 +688,7 @@ wheelEditForm.addEventListener('submit', async (e) => {
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
-        for (let i of [wheelName, dateCreated, features, addDetails, fos, moi, wheelModel, fea, preview]) {
+        for (let i of [wheelName, dateCreated, features, fos, moi, wheelModel, fea, preview]) {
             if (!i || i.length === 0 || i === null) throw new Error('Please ensure all fields are filled in.');
         }
 
@@ -701,11 +702,11 @@ wheelEditForm.addEventListener('submit', async (e) => {
         if (moi > 1000 || moi < 1) throw new Error('Please enter a valid moment of inertia.');
         if (features.length < 10 || features.length > 1000) throw new Error('Please ensure any written key features are between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
-        if (wheelModel[0].name.split('.').at(-1).toLowerCase() !== 'f3d' && wheelModel.name.split('.').at(-1).toLowerCase() !== 'f3z') throw new Error('Please ensure your wheel model file is either a .f3z or a .f3d file.');
+        if (wheelModel[0].name.split('.').at(-1).toLowerCase() !== 'f3d' && wheelModel[0].name.split('.').at(-1).toLowerCase() !== 'f3z') throw new Error('Please ensure your wheel model file is either a .f3z or a .f3d file.');
         if (wheelModel[0].size > 100000000) throw new Error('Please ensure your wheel model file does not exceed 100MB.');
         if (fea[0].name.split('.').at(-1).toLowerCase() !== 'png') throw new Error('Please ensure your FEA file is a .png file.');
         if (fea[0].size > 5000000) throw new Error('Please ensure your FEA file does not exceed 5MB.');
-        if (preview[0].name.split('.').at(-1).toLowerCase() !== 'png' && preview.name.split('.').at(-1).toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
+        if (preview[0].name.split('.').at(-1).toLowerCase() !== 'png' && preview[0].name.split('.').at(-1).toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
         if (preview[0].size > 100000000) throw new Error('Please ensure your wheel preview file does not exceed 100MB.');
     }
     catch (error) {
@@ -760,7 +761,7 @@ deleteForm.addEventListener('submit', async (e) => {
     try {
         if (!confirm.value || !password.value) throw new Error('You must fill in all fields.');
         if (confirm.value !== password.value) throw new Error('Password and confirm password must match.');
-        if (password.value.length > 25 || password.value.length > 128) throw new Error('Invalid username or password.');
+        if (password.value.length < 3 || password.value.length > 128) throw new Error('Invalid password.');
         if (!id) throw new Error('There was an unexpected error. Please refresh the page.');
         throw new Error();
     }

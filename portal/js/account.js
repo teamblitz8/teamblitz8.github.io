@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     document.querySelector(`#${key}-preview-png`).style.display = 'block';
                 }
                 else if (key === 'preview') {
-                    const extension = value.files[0].name.split('.')[1];
+                    const extension = value.files[0].name.split('.')[-1];
                     if (extension === 'png') {
                         document.querySelector(`#${key}-preview-png`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-png').style.display = 'block';
@@ -289,7 +289,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 }
                 else if (key === 'wheelPreview') {
-                    const extension = value.files[0].name.split('.')[1];
+                    const extension = value.files[0].name.split('.')[-1];
                     if (extension === 'png') {
                         document.querySelector(`#wheelpreview-preview-png`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#wheelpreview-preview-png').style.display = 'block';
@@ -1027,36 +1027,6 @@ window.sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => 
         catch (error) {
             throw new Error(error.message, { cause: error });
         }
-    }
-};
-
-window.fetchSelects = async () => {
-    try {
-        const response = await fetch('https://back.teamblitz.workers.dev/api/all-cars', {
-            method: 'GET',
-            credentials: 'include'
-        });
-
-        if (response.ok) {
-            const data = await window.parseJSON(response, ['message', 'cars']);
-            console.log(data);
-            const select = document.querySelector('#derivedCar');
-            for (let i of data.cars) {
-                if (i.creatorUsername !== window.username) continue;
-                const newOption = document.createElement('option');
-                newOption.innerText = i;
-                newOption.value = i.split('#')[1].split(')')[0];
-
-                if (i === data.cars.at(-1)) newOption.innerText = `Latest iteration: ${i.split('(')[0].trim()}`;
-
-                select.appendChild(newOption);
-            }
-        }
-        else await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
-    }
-    catch (error) {
-        console.error(error);
-        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
     }
 };
 

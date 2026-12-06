@@ -12,34 +12,6 @@ window.unfurl = async (iteration, type) => {
     icon.className = expanded ? 'fa-solid fa-caret-up' : 'fa-solid fa-caret-down';
 };
 
-window.fetchSelects = async () => {
-    try {
-        const response = await fetch('https://back.teamblitz.workers.dev/api/all-cars', {
-            method: 'GET',
-            credentials: 'include'
-        });
-
-        if (response.ok) {
-            const data = await window.parseJSON(response, ['message', 'cars']);
-            const select = document.querySelector('#derived-car');
-            for (let i of data.cars) {
-                const newOption = document.createElement('option');
-                newOption.innerText = i;
-                newOption.value = i.split('#')[1].split(')')[0];
-
-                if (i === data.cars.at(-1)) newOption.innerText = `Latest iteration: ${i.split('(')[0].trim()}`;
-
-                select.appendChild(newOption);
-            }
-        }
-        else await window.showError(undefined, response, true, 'https://teamblitz.pages.dev/portal/login', 401, false, '#main-error');
-    }
-    catch (error) {
-        console.error(error);
-        await window.showError(error, false, false, undefined, undefined, false, '#main-error');
-    }
-};
-
 window.showPopup = () => document.querySelector('.popup-shroud').classList.toggle('popup-open');
 
 document.addEventListener('DOMContentLoaded', async () => {

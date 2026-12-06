@@ -442,7 +442,7 @@ textarea {
     gap: 0
 }
 
-#legality div div label {
+#legality div div label, #legality div div input {
     width: fit-content;
 }
 

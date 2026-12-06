@@ -43,7 +43,7 @@ const pullWheelMetaDataWithIterationNumber = async (iterationNumber, env, pathna
 			}
 		}
 
-		const creatorData = await fetchUserDataFromUserID(request, pathname, env, data.creatorid);
+		const creatorData = await fetchUserData(request, pathname, env, 'userid', data.creatorid);
 		if (!creatorData.success) {
 			success = false;
 			response = creatorData.response;
@@ -108,7 +108,7 @@ const pullWheelMetaDataWithWheelID = async (wheelid, env, pathname, request) => 
             }
         }
 
-        const creatorData = await fetchUserDataFromUserID(request, pathname, env, data.creatorid);
+        const creatorData = await fetchUserData(request, pathname, env, 'userid', data.creatorid);
         if (!creatorData.success) {
             success = false;
             response = creatorData.response;
@@ -446,5 +446,5 @@ module.exports = {
 };
 
 const { buildResponse, log } = require('./http.js');
-const { fetchUserDataFromUserID } = require('./users.js');
+const { fetchUserData } = require('./users.js');
 const { fetchFromR2 } = require('./files.js');

@@ -145,15 +145,16 @@ const checkIfActive = async (username, env, pathname, request) => {
  * @param {Request} request The Request object associated with it.
  * @param {string} pathname The API endpoint called by the client.
  * @param {Env} env
- * @param {string} userid The user ID associated with the account.
+ * @param {'username' | 'userid'} type What type of data is being supplied (`username` or `userid`).
+ * @param {string} parameter Either the user ID associated with the account, or the username of the user.
  * @returns {{ success: boolean, response: Response | { name: string, username: string, last_login: ISODateString, iterations: number, force_password_change: BoolNumber, scrutineers: number, userID: string, wheel_iterations: number } }} Whether the fetch has succeeded, along with the user data in a JavaScript Object if it did, and a sample Response if not.
  */
-const fetchUserDataFromUserID = async (request, pathname, env, userid) => {
-    const statement = 'SELECT name, username, last_login, iterations, force_password_change, scrutineers, wheel_iterations FROM users WHERE userid = ?';
+const fetchUserData = async (request, pathname, env, type, parameter) => {
+    const statement = `SELECT * FROM users WHERE ${type} = ?`;
     let results;
 
     try {
-        const selection = env.blitz.prepare(statement).bind(userid);
+        const selection = env.blitz.prepare(statement).bind(parameter);
         results = await selection.first();
     }
     catch (error) {
@@ -165,7 +166,7 @@ const fetchUserDataFromUserID = async (request, pathname, env, userid) => {
     }
     
     if (!results) {
-        log('warn', pathname, request, `User record not found for userid ${userid}; expected name, username, last_login, iterations, force_password_change, scrutineers, wheel_iterations received none`);
+        log('warn', pathname, request, `User record not found for user ${parameter}; expected name, username, last_login, iterations, force_password_change, scrutineers, wheel_iterations received none`);
         return {
             success: false,
             response: buildResponse('User not found.', 404, normalHeader)
@@ -175,7 +176,7 @@ const fetchUserDataFromUserID = async (request, pathname, env, userid) => {
         const expectedFields = ['name', 'username', 'last_login', 'iterations', 'force_password_change', 'scrutineers', 'wheel_iterations'];
         for (let i of expectedFields) {
             if (!Object.hasOwn(results, i)) {
-                log('warn', pathname, request, `D1 query returned malformed data when attempting to fetch user data for user id ${userid}; statement: ${statement}`);
+                log('warn', pathname, request, `D1 query returned malformed data when attempting to fetch user data for user ${parameter}; statement: ${statement}`);
                 return {
                     success: false,
                     response: buildResponse('There was an unexpected error.', 500, normalHeader)
@@ -185,61 +186,8 @@ const fetchUserDataFromUserID = async (request, pathname, env, userid) => {
 
         results.lastLogin = results['last_login'];
         delete results['last_login'];
-        results.userID = userid;
-
-        return {
-            success: true,
-            response: results
-        };
-    }
-};
-
-/**
- * Fetches all of the user's personal and account data (except password details) using the `username`.
- * @param {Request} request The Request object associated with it.
- * @param {string} pathname The API endpoint called by the client.
- * @param {Env} env
- * @param {string} username The user's username.
- * @returns {{ success: boolean, response: Response | { name: string, userid: string, last_login: ISODateString, iterations: number, force_password_change: BoolNumber, scrutineers: number, username: string, wheel_iterations: number } }} Whether the fetch has succeeded, along with the user data in a JavaScript Object if it did, and a sample Response if not.
- */
-const fetchUserDataFromUsername = async (request, pathname, env, username) => {
-    const statement = 'SELECT name, userid, last_login, iterations, force_password_change, scrutineers, wheel_iterations FROM users WHERE username = ?';
-    let results;
-
-    try {
-        const selection = env.blitz.prepare(statement).bind(username.toLowerCase());
-        results = await selection.first();
-    }
-    catch (error) {
-        log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
-        return {
-            success: false,
-            response: buildResponse('There was an unexpected error.', 500, normalHeader)
-        };
-    }
-    
-    if (!results) {
-        log('warn', pathname, request, `User record not found for username ${username}; expected name, userid, last_login, iterations, force_password_change, scrutineers, wheel_iterations, received none`);
-        return {
-            success: false,
-            response: buildResponse('User not found.', 404, normalHeader)
-        };
-    }
-    else {
-        const expectedFields = ['name', 'userid', 'last_login', 'iterations', 'force_password_change', 'scrutineers', 'wheel_iterations'];
-        for (let i of expectedFields) {
-            if (!Object.hasOwn(results, i)) {
-                log('warn', pathname, request, `D1 query returned malformed data when attempting to fetch user data for username ${username}; statement: ${statement}`);
-                return {
-                    success: false,
-                    response: buildResponse('There was an unexpected error.', 500, normalHeader)
-                };
-            }
-        }
-
-        results.lastLogin = results['last_login'];
-        delete results['last_login'];
-        results.username = username.toLowerCase();
+        results.userID = results.userid;
+        results.username = results.username.toLowerCase();
 
         return {
             success: true,
@@ -291,8 +239,7 @@ module.exports = {
     checkUsername,
     updateLastLogin,
     checkIfActive,
-    fetchUserDataFromUserID,
-    fetchUserDataFromUsername,
+    fetchUserData,
     fetchCurrentSessions
 };
 

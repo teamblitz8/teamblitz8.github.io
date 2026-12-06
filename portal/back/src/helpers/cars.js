@@ -1,24 +1,25 @@
 const normalHeader = 'application/json; charset=UTF-8';
 
 /**
- * Fetches the metadata of a car via its iteration number.
- * @param {number} iterationNumber The iteration number of the car.
+ * Fetches the metadata of a car.
+ * @param {'iterationNumber' | 'carid'} type The type of parameter to be inputted.
+ * @param {number | string} parameter The parameter itself, either the `iterationNumber` or the `carid`.
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
  * @param {boolean} findDerivations Whether or not to repeat this process for the derived car of this car.
  * @returns {{ success: boolean, response: Response | undefined, data: { creatorid: string, scrutineerid: string, carid: string, derived_carid: string, car_name: string, iteration: number, date_created: ISODateString, frontal_area: number, drag_coefficient: number, drag_force: number, changelog: Array<string>, additional_notes: string, creatorName: string, creatorUsername: string, scrutineerName: string, derivedCarName: string, derivedCarIteration: number, legal: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the car's metadata if it did, and a sample error Response if it didn't.
  */
-const pullCarMetaDataWithIterationNumber = async (iterationNumber, env, pathname, request, findDerivations) => {
+const fetchCarMetadata = async (type, parameter, env, pathname, request, findDerivations) => {
 	let data;
 	let response;
 	let success = true;
 
 	try {
-		const carStatement = 'SELECT creatorid, scrutineerid, carid, derived_carid, car_name, iteration, date_created, frontal_area, drag_coefficient, drag_force, changelog, additional_notes, legal FROM cars WHERE iteration = ?';
+		const carStatement = `SELECT * FROM cars WHERE ${type} = ?`;
 		const expectedCarFields = ['creatorid', 'scrutineerid', 'carid', 'derived_carid', 'car_name', 'iteration', 'date_created', 'frontal_area', 'drag_coefficient', 'drag_force', 'changelog', 'additional_notes', 'legal'];
 		try {
-			const query = env.blitz.prepare(carStatement).bind(iterationNumber);
+			const query = env.blitz.prepare(carStatement).bind(parameter);
 			data = await query.first();
 		}
 		catch (error) {
@@ -29,7 +30,7 @@ const pullCarMetaDataWithIterationNumber = async (iterationNumber, env, pathname
 		}
 
 		if (!data) {
-			log('warn', pathname, request, `D1 query returned no data when attempting to fetch metadata for iteration ${iterationNumber}; statement: ${carStatement}`);
+			log('warn', pathname, request, `D1 query returned no data when attempting to fetch metadata for car ${parameter}; statement: ${carStatement}`);
 			success = false;
 			response = buildResponse('There was an unexpected error.', 400, normalHeader);
 			throw new Error();
@@ -37,20 +38,20 @@ const pullCarMetaDataWithIterationNumber = async (iterationNumber, env, pathname
 
 		for (let i of expectedCarFields) {
 			if (!Object.hasOwn(data, i)) {
-				log('warn', pathname, request, `D1 query returned malformed data when attempting to fetch metadata for iteration ${iterationNumber}; statement: ${carStatement}`);
+				log('warn', pathname, request, `D1 query returned malformed data when attempting to fetch metadata for car ${parameter}; statement: ${carStatement}`);
 				response = buildResponse('There was an unexpected error.', 500, normalHeader);
 				success = false;
 				throw new Error();
 			}
 		}
 
-		const creatorData = await fetchUserDataFromUserID(request, pathname, env, data.creatorid);
+		const creatorData = await fetchUserData(request, pathname, env, 'userid', data.creatorid);
 		if (!creatorData.success) {
 			success = false;
 			response = creatorData.response;
 			throw new Error();
 		}
-		const scrutineerData = await fetchUserDataFromUserID(request, pathname, env, data.scrutineerid);
+		const scrutineerData = await fetchUserData(request, pathname, env, 'userid', data.scrutineerid);
 		if (!scrutineerData.success) {
 			success = false;
 			response = scrutineerData.response;
@@ -64,98 +65,7 @@ const pullCarMetaDataWithIterationNumber = async (iterationNumber, env, pathname
 		data.changelog = data.changelog.split('[BRK;]');
 
 		if ((data['derived_carid'] !== null) && (findDerivations)) {
-			const derivedCar = await pullCarMetaDataWithCarID(data['derived_carid'], env, pathname, request, false);
-			if (!derivedCar.success) {
-				log('warn', pathname, request, `Fetching car metadata for derived car id ${data['derived_carid']} failed; see earlier error messages for more information`);
-				success = false;
-				response = derivedCar.response;
-				throw new Error();
-			}
-
-			data.derivedCarName = derivedCar.data['car_name'];
-			data.derivedCarIteration = derivedCar.data.iteration;
-		}
-		else {
-			data.derivedCarName = '67';
-			data.derivedCarIteration = '67';
-		}
-		
-		throw new Error();
-	}
-	catch {
-		return {
-			success: success,
-			response: response,
-			data: data
-		};
-	}
-};
-
-/**
- * Fetches the metadata of a car via its car ID.
- * @param {number} carid The car ID of the car.
- * @param {Env} env
- * @param {string} pathname The API endpoint called by the client.
- * @param {Request} request The Request object associated with it.
- * @param {boolean} findDerivations Whether or not to repeat this process for the derived car of this car.
- * @returns {{ success: boolean, response: Response | undefined, data: { creatorid: string, scrutineerid: string, carid: string, derived_carid: string, car_name: string, iteration: number, date_created: ISODateString, frontal_area: number, drag_coefficient: number, drag_force: number, changelog: Array<string>, additional_notes: string, creatorName: string, creatorUsername: string, scrutineerName: string, derivedCarName: string, derivedCarIteration: number, legal: number } | undefined }} Whether or not the fetch succeeded, with a JavaScript Object of all the car's metadata if it did, and a sample error Response if it didn't.
- */
-const pullCarMetaDataWithCarID = async (carid, env, pathname, request, findDerivations) => {
-	let data;
-	let response;
-	let success = true;
-
-	try {
-		const carStatement = 'SELECT creatorid, scrutineerid, carid, derived_carid, car_name, iteration, date_created, frontal_area, drag_coefficient, drag_force, changelog, additional_notes, legal FROM cars WHERE carid = ?';
-		const expectedCarFields = ['creatorid', 'scrutineerid', 'carid', 'derived_carid', 'car_name', 'iteration', 'date_created', 'frontal_area', 'drag_coefficient', 'drag_force', 'changelog', 'additional_notes', 'legal'];
-		try {
-			const query = env.blitz.prepare(carStatement).bind(carid);
-			data = await query.first();
-		}
-		catch (error) {
-			log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${carStatement}`, error);
-			success = false;
-			response = buildResponse('There was an unexpected error.', 500, normalHeader);
-			throw new Error('', { cause: error });
-		}
-
-		if (!data) {
-			log('warn', pathname, request, `D1 query returned no data when attempting to fetch metadata for car id ${carid}; statement: ${carStatement}`);
-			success = false;
-			response = buildResponse('There was an unexpected error.', 500, normalHeader);
-			throw new Error();
-		}
-
-		for (let i of expectedCarFields) {
-			if (!Object.hasOwn(data, i)) {
-				log('warn', pathname, request, `D1 query returned malformed data when attempting to fetch metadata for car id ${carid}; statement: ${carStatement}`);
-				response = buildResponse('There was an unexpected error.', 500, normalHeader);
-				success = false;
-				throw new Error();
-			}
-		}
-
-		const creatorData = await fetchUserDataFromUserID(request, pathname, env, data.creatorid);
-		if (!creatorData.success) {
-			success = false;
-			response = creatorData.response;
-			throw new Error();
-		}
-		const scrutineerData = await fetchUserDataFromUserID(request, pathname, env, data.scrutineerid);
-		if (!scrutineerData.success) {
-			success = false;
-			response = scrutineerData.response;
-			throw new Error();
-		}
-
-		data.creatorName = creatorData.response.name;
-		data.creatorUsername = creatorData.response.username;
-		data.scrutineerName = scrutineerData.response.name;
-		data.scrutineerUsername = scrutineerData.response.username;
-		data.changelog = data.changelog.split('[BRK;]');
-
-		if ((data['derived_carid'] !== null) && (findDerivations)) {
-			const derivedCar = await pullCarMetaDataWithCarID(data['derived_carid'], env, pathname, request, false);
+			const derivedCar = await fetchCarMetadata('carid', data['derived_carid'], env, pathname, request, false);
 			if (!derivedCar.success) {
 				log('warn', pathname, request, `Fetching car metadata for derived car id ${data['derived_carid']} failed; see earlier error messages for more information`);
 				success = false;
@@ -309,7 +219,7 @@ const editCarMetadata = async (request, pathname, env, carArray, originalCar) =>
  * @returns {{ success: boolean, response: Response}} Whether the fetch succeeded, with the binary blob in a Response if it did, and a sample error Response if it didn't.
  */
 const pullCarFile = async (iterationNumber, env, pathname, request) => {
-	const carid = await pullCarMetaDataWithIterationNumber(iterationNumber, env, pathname, request, false);
+	const carid = await fetchCarMetadata('iterationNumber', iterationNumber, env, pathname, request, false);
 	if (!carid.success) {
 		return {
 			success: false,
@@ -377,7 +287,7 @@ const pullCarFile = async (iterationNumber, env, pathname, request) => {
  * @returns {Response} The appropriate Response object based on whether the upload was successful or not.
  */
 const uploadCarFile = async (carid, env, pathname, request, type, file, userid) => {
-	const carData = await pullCarMetaDataWithCarID(carid, env, pathname, request, false);
+	const carData = await fetchCarMetadata('carid', carid, env, pathname, request, false);
 	if (!carData.success) return carData.response;
 	else {
 		if (carData.data.creatorid === userid) {
@@ -554,8 +464,7 @@ const deleteCar = async (carid, creatorid, request, pathname, env) => {
 };
 
 module.exports = {
-    pullCarMetaDataWithIterationNumber,
-    pullCarMetaDataWithCarID,
+    fetchCarMetadata,
     uploadCarMetadata,
     editCarMetadata,
     pullCarFile,
@@ -564,5 +473,5 @@ module.exports = {
 };
 
 const { buildResponse, log } = require('./http.js');
-const { fetchUserDataFromUserID } = require('./users.js');
+const { fetchUserData } = require('./users.js');
 const { fetchFromR2 } = require('./files.js');

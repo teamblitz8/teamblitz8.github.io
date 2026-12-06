@@ -1,10 +1,10 @@
 const { convertBufferToString, hash, compare, handleIPBan, checkIPBanned, banIP, authenticate, updatePassword, checkPerms } = require('./helpers/auth.js');
 const { buildResponse, log, checkRequest, parseCookies, processResponse } = require('./helpers/http.js');
 const { parseRequestJSON, parseRequestBlob, validateInputs, checkFileMagicBytes, cleanHTML } = require('./helpers/validation.js');
-const { checkUsername, updateLastLogin, checkIfActive, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchCurrentSessions } = require('./helpers/users.js');
+const { checkUsername, updateLastLogin, checkIfActive, fetchUserData, fetchCurrentSessions } = require('./helpers/users.js');
 const { addNewSessionToken, checkSessionToken, checkSession, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updateLastAccessed } = require('./helpers/sessions.js');
 const { fetchFromR2 } = require('./helpers/files.js');
-const { pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, uploadCarMetadata, editCarMetadata, pullCarFile, uploadCarFile, deleteCar } = require('./helpers/cars.js');
+const { fetchCarMetadata, uploadCarMetadata, editCarMetadata, pullCarFile, uploadCarFile, deleteCar } = require('./helpers/cars.js');
 const { pullWheelMetaDataWithIterationNumber, pullWheelMetaDataWithWheelID, uploadWheelMetadata, editWheelMetadata, pullWheelFile, uploadWheelFile, deleteWheel } = require('./helpers/wheels.js');
 const { identifyMaxIteration } = require('./helpers/iterations.js');
 const { fetchAllCars, fetchAllWheels, fetchAllUsers } = require('./helpers/leaderboard.js');
@@ -27,13 +27,11 @@ module.exports = {
     checkSessionToken,
     parseCookies,
     checkSession,
-    fetchUserDataFromUserID,
     buildResponse,
     log,
     fetchFromR2,
-    fetchUserDataFromUsername,
-    pullCarMetaDataWithIterationNumber,
-    pullCarMetaDataWithCarID,
+    fetchUserData,
+    fetchCarMetadata,
     uploadCarMetadata,
     identifyMaxIteration,
     pullCarFile,

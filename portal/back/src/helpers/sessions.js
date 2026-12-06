@@ -29,7 +29,7 @@ const compare = (a, b) => {
  * @returns {{ success: boolean, response: Response | undefined }}
  */
 const addNewSessionToken = async (sessionToken, env, enteredUsername, pathname, request, rememberMe) => {
-	const userID = await fetchUserDataFromUsername(request, pathname, env, enteredUsername);
+	const userID = await fetchUserData(request, pathname, env, 'username', enteredUsername);
     if (!userID.success) {
         return {
             allow: false,
@@ -345,5 +345,5 @@ const { buildResponse, log } = require('./http.js');
 const { UAParser } = require('ua-parser-js');
 const { hash } = require('./auth.js');
 const crypto = require('node:crypto');
-const { fetchUserDataFromUsername } = require('./users.js');
+const { fetchUserData } = require('./users.js');
 const { parseCookies } = require('./http.js');

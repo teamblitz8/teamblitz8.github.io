@@ -1,5 +1,5 @@
 const normalHeader = 'application/json; charset=UTF-8';
-const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserDataFromUserID, fetchUserDataFromUsername, fetchFromR2, pullCarMetaDataWithIterationNumber, pullCarMetaDataWithCarID, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata, deleteCar, checkPerms, pullWheelMetaDataWithIterationNumber, uploadWheelMetadata, pullWheelMetaDataWithWheelID, editWheelMetadata, processResponse, pullWheelFile, uploadWheelFile, fetchAllWheels, deleteWheel, cleanHTML, updateLastAccessed } = require('./helpers.js');
+const { convertBufferToString, hash, compare, addNewSessionToken, checkIfActive, authenticate, checkUsername, banIP, checkIPBanned, updateLastLogin, handleIPBan, validateInputs, parseRequestJSON, checkRequest, log, buildResponse, checkSessionToken, parseCookies, checkSession, fetchUserData, fetchFromR2, fetchCarMetadata, identifyMaxIteration, uploadCarMetadata, pullCarFile, parseRequestBlob, uploadCarFile, deleteSessionTokenFromSessionToken, deleteSessionTokenFromTokenID, deleteAllSessionTokens, updatePassword, checkFileMagicBytes, fetchAllCars, fetchCurrentSessions, fetchAllUsers, editCarMetadata, deleteCar, checkPerms, pullWheelMetaDataWithIterationNumber, uploadWheelMetadata, pullWheelMetaDataWithWheelID, editWheelMetadata, processResponse, pullWheelFile, uploadWheelFile, fetchAllWheels, deleteWheel, cleanHTML, updateLastAccessed } = require('./helpers.js');
 
 export default {
 	async fetch(request, env, ctx) {
@@ -117,7 +117,7 @@ export default {
 
 				const userid = sessionCheck.userid;
 				const tokenid = sessionCheck.tokenid;
-				let dataFetch = await fetchUserDataFromUserID(request, url.pathname, env, userid);
+				let dataFetch = await fetchUserData(request, url.pathname, env, 'userid', userid);
 				if (!dataFetch.success) return dataFetch.response;
 
 				const lastAccessedUpdate = await updateLastAccessed(request, url.pathname, env, tokenid);
@@ -154,7 +154,7 @@ export default {
 				const inputCheck = await validateInputs(url.pathname, request, [usernameInput], env);
 				if (!inputCheck.success) return inputCheck.response;
 
-				const userFetch = await fetchUserDataFromUsername(request, url.pathname, env, username);
+				const userFetch = await fetchUserData(request, url.pathname, env, 'username', username);
 				if (!userFetch.success) return userFetch.response;
 
 				const finalFetch = await fetchFromR2(request, url.pathname, env, `assets/profiles/${userFetch.response.userid}.jpg`, 'image/jpeg');
@@ -193,13 +193,13 @@ export default {
 					if (!inputCheck.success) return inputCheck.response;
 
 					if (iterationNumber === 0) {
-						const carData = await pullCarMetaDataWithIterationNumber(maxIteration.response, env, url.pathname, request, true);
+						const carData = await fetchCarMetadata('iterationNumber', maxIteration.response, env, url.pathname, request, true);
 
 						if (!carData.success) return carData.response;
 						else return buildResponse('Fetched car data', 200, normalHeader, carData.data);
 					}
 					else {
-						const carData = await pullCarMetaDataWithIterationNumber(iterationNumber, env, url.pathname, request, true);
+						const carData = await fetchCarMetadata('iterationNumber', iterationNumber, env, url.pathname, request, true);
 
 						if (!carData.success) return carData.response;
 						else return buildResponse('Fetched car data', 200, normalHeader, carData.data);
@@ -219,7 +219,7 @@ export default {
 					else if (type === 'edit') {
 						if (carid === null) return buildResponse('There was an unexpected error.', 400, normalHeader);
 
-						ogcar = await pullCarMetaDataWithCarID(carid, env, url.pathname, request, false);
+						ogcar = await fetchCarMetadata('carid', carid, env, url.pathname, request, false);
 						if (!ogcar.success) return buildResponse('There was an unexpected error.', 400, normalHeader);
 					}
 
@@ -323,7 +323,7 @@ export default {
 					let derivedCarID = null;
 					let derivedCarIteration = 0;
 					if (data.derivedCar !== 0) {
-						const derivedCar = await pullCarMetaDataWithIterationNumber(data.derivedCar, env, url.pathname, request, false);
+						const derivedCar = await fetchCarMetadata('iterationNumber', data.derivedCar, env, url.pathname, request, false);
 						if (!derivedCar.success) return derivedCar.response;
 						else {
 							derivedCarID = derivedCar.data.carid;
@@ -337,7 +337,7 @@ export default {
 						josh: 'healthyballhair',
 						pranit: 'ihatedeodorant67'
 					}
-					const scrutineer = await fetchUserDataFromUsername(request, url.pathname, env, mapScrutineer[data.scrutineerer]);
+					const scrutineer = await fetchUserData(request, url.pathname, env, 'username', mapScrutineer[data.scrutineerer]);
 					if (!scrutineer.success) return scrutineer.response;
 
 					if (type === 'new') {
@@ -400,7 +400,7 @@ export default {
 							return buildResponse('CAPTCHA failed.', 401, normalHeader);
 						}
 						if (derivedCarID === carid) return buildResponse('There was an unexpected error.', 400, normalHeader);
-						const carDetails = await pullCarMetaDataWithCarID(carid, env, url.pathname, request, false);
+						const carDetails = await fetchCarMetadata('carid', carid, env, url.pathname, request, false);
 						if (!carDetails.success) return carDetails.response;
 						
 						if (carDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
@@ -1209,7 +1209,7 @@ export default {
 				}
 
 				const userid = sessionCheck.userid;
-				const userData = await fetchUserDataFromUserID(request, url.pathname, env, userid);
+				const userData = await fetchUserData(request, url.pathname, env, 'userid', userid);
 				if (!userData.success) return userData.response;
 
 				const authentication = await authenticate(userData.response.username, currentPassword, env, url.pathname, request);
@@ -1378,7 +1378,7 @@ export default {
 
 				const passwordCorrect = await authenticate(enteredUsername, enteredPassword, env, url.pathname, request);
 				if (passwordCorrect.allow) {
-					const carDetails = await pullCarMetaDataWithCarID(carid, env, url.pathname, request, false);
+					const carDetails = await fetchCarMetadata('carid', carid, env, url.pathname, request, false);
 					if (!carDetails.success) return carDetails.response;
 					
 					if (carDetails.data.creatorid !== sessionCheck.userid) return buildResponse('There was an unexpected error.', 401, normalHeader);

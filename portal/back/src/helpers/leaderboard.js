@@ -19,7 +19,7 @@ const fetchAllCars = async (env, pathname, request) => {
 		const cars = [];
 
 		for (let i = 1; i <= maxIteration.response; i++) {
-			const metadata = await pullCarMetaDataWithIterationNumber(i, env, pathname, request, false);
+			const metadata = await fetchCarMetadata('iterationNumber', i, env, pathname, request, false);
 			if (!metadata.success) {
 				return {
 					success: false,
@@ -96,7 +96,7 @@ const fetchAllUsers = async (env, pathname, request) => {
     const users = [];
 
     for (let i of ['cheese', 'yashhasnolife', 'ihatedeodorant67', 'unc', 'healthyballhair', 'mrtwose']) {
-        const userFetch = await fetchUserDataFromUsername(request, pathname, env, i);
+        const userFetch = await fetchUserData(request, pathname, env, 'username', i);
         if (!userFetch.success) {
             success = false;
             response = userFetch.response;
@@ -121,6 +121,6 @@ module.exports = {
 
 const { buildResponse } = require('./http.js');
 const { identifyMaxIteration } = require('./iterations.js');
-const { pullCarMetaDataWithIterationNumber } = require('./cars.js');
+const { fetchCarMetadata } = require('./cars.js');
 const { pullWheelMetaDataWithIterationNumber } = require('./wheels.js');
-const { fetchUserDataFromUsername } = require('./users.js');
+const { fetchUserData } = require('./users.js');

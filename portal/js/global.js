@@ -33,11 +33,12 @@ window.fetchSelects = async () => {
 
         if (response.ok) {
             const data = await window.parseJSON(response, ['message', 'cars']);
-            const select = document.querySelector('#derived-car');
+            const select = document.querySelector('#derived-car') || document.querySelector('#derivedCar');
             for (let i of data.cars) {
                 const newOption = document.createElement('option');
-                newOption.innerText = i;
-                newOption.value = i.split('#')[1].split(')')[0];
+                newOption.innerText = i.format;
+                newOption.value = i.format.split('#')[1].split(')')[0];
+                newOption.classList.add(`an${i.iteration}`);
 
                 if (i === data.cars.at(-1)) newOption.innerText = `Latest iteration: ${i.split('(')[0].trim()}`;
 

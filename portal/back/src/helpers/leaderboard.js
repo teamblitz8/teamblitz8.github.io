@@ -27,7 +27,7 @@ const fetchAllCars = async (env, pathname, request) => {
 				};
 			}
 			else {
-				if (pathname === '/api/all-cars') cars.push(`${metadata.data['car_name']} by ${metadata.data.creatorName} (Iteration #${metadata.data.iteration})`);
+				if (pathname === '/api/all-cars') cars.push({ format: `${metadata.data['car_name']} by ${metadata.data.creatorName} (Iteration #${metadata.data.iteration})`, iteration: metadata.data.iteration });
 				else cars.push(metadata.data);
 			}
 		}

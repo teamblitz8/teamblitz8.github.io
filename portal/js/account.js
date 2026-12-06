@@ -775,6 +775,12 @@ window.edit = async (iterationNumber, button) => {
 
             preview.dispatchEvent(new Event('change', { bubbles: true }));
 
+            const options = document.querySelector('#derivedCar').children;
+
+            for (let i of options) {
+                if (Number(i.className.replace('an')) >= iterationNumber) i.remove();
+            }
+
             document.querySelector('.popup-shroud').style.display = 'flex';
             document.querySelector('.edit.wheel').style.display = 'block';
             document.querySelector('.popup-container').style.height = '90vh';

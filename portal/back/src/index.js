@@ -336,10 +336,14 @@ export default {
 					if (data.addDetails === '') data.addDetails = null;
 
 					let derivedCarID = null;
+					let derivedCarIteration = 0;
 					if (data.derivedCar !== 0) {
 						const derivedCar = await pullCarMetaDataWithIterationNumber(data.derivedCar, env, url.pathname, request, false);
 						if (!derivedCar.success) return derivedCar.response;
-						else derivedCarID = derivedCar.data.carid;
+						else {
+							derivedCarID = derivedCar.data.carid;
+							derivedCarIteration = derivedCar.data.iteration;
+						}
 					}
 
 					const mapScrutineer = {
@@ -363,6 +367,7 @@ export default {
 						if (!carDetails.success) return carDetails.response;
 						
 						if (carDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
+						if (derivedCarIteration >= carDetails.data.iteration) return buildResponse('There was an unexpected error.', 400, normalHeader);
 						const carArray = [userid, scrutineer.response.userid, carid, derivedCarID, data.carName, carDetails.data.iteration, data.dateCreated.toISOString(), data.frontalArea, data.dragCoefficient, 0.5 * 1.196 * 225 * data.dragCoefficient * data.frontalArea / 1000000, data.changelog, data.addDetails, data.legal];
 						const finalUpload = await editCarMetadata(request, url.pathname, env, carArray, ogcar.data);
 						return finalUpload.response;

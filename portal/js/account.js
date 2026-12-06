@@ -1064,7 +1064,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         document.querySelector(`#preview-preview-glb`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-glb').style.display = 'block';
                         document.querySelector('#preview-preview-png').style.display = 'none';
-                        document.querySelector('#preview-preview-glb').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+                        document.querySelector('#preview-preview-glb').style.height = `${document.querySelector('#preview-preview-glb').offsetWidth / 1.4}px`;
                     }
                 }
                 else if (key === 'wheelPreview') {
@@ -1078,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         document.querySelector(`#wheelpreview-preview-glb`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#wheelpreview-preview-glb').style.display = 'block';
                         document.querySelector('#wheelpreview-preview-png').style.display = 'none';
-                        document.querySelector('#preview-preview-glb').style.height = `${document.querySelector('model-viewer').offsetWidth / 1.4}px`;
+                        document.querySelector('#preview-preview-glb').style.height = `${document.querySelector('#preview-preview-glb').offsetWidth / 1.4}px`;
                     }
                 }
             }

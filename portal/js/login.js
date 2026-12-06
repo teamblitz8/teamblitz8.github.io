@@ -54,9 +54,12 @@ form.addEventListener('submit', async (e) => {
 window.goAway = () => {
     const box = document.querySelector('#cookie-notice-box');
     box.className = 'slidAway';
+    localStorage.setItem('cookies', 'agreed');
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('redirect') === 'true') window.showError('Please log in again.', false, false, undefined, undefined, false, '#main-error');
+    const cookies = localStorage.getItem('cookies');
+    if (cookies === 'agreed') document.querySelector('#cookie-notice-box').style.display = 'none';
 });

@@ -40,7 +40,7 @@ window.fetchSelects = async () => {
                 newOption.value = i.format.split('#')[1].split(')')[0];
                 newOption.classList.add(`an${i.iteration}`);
 
-                if (i === data.cars.at(-1)) newOption.innerText = `Latest iteration: ${i.split('(')[0].trim()}`;
+                if (i === data.cars.at(-1)) newOption.innerText = `Latest iteration: ${i.format.split('(')[0].trim()}`;
 
                 select.appendChild(newOption);
             }

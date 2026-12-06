@@ -1305,8 +1305,8 @@ export default {
 					const carDetails = await pullCarMetaDataWithCarID(carid, env, url.pathname, request, false);
 					if (!carDetails.success) return carDetails.response;
 					
-					if (carDetails.data.creatorUsername !== enteredUsername) return buildResponse('There was an unexpected error.', 403, normalHeader);
-					const deletion = await deleteCar(carid, enteredUsername, request, url.pathname, env);
+					if (carDetails.data.creatorid !== sessionCheck.userid) return buildResponse('There was an unexpected error.', 401, normalHeader);
+					const deletion = await deleteCar(carid, sessionCheck.userid, request, url.pathname, env);
 					return deletion.response;
 				}
 				else return passwordCorrect.response;
@@ -1393,8 +1393,8 @@ export default {
 					const wheelDetails = await pullWheelMetaDataWithWheelID(wheelid, env, url.pathname, request, false);
 					if (!wheelDetails.success) return wheelDetails.response;
 					
-					if (wheelDetails.data.creatorUsername !== enteredUsername) return buildResponse('There was an unexpected error.', 403, normalHeader);
-					const deletion = await deleteWheel(wheelid, enteredUsername, request, url.pathname, env);
+					if (wheelDetails.data.creatorid !== sessionCheck.userid) return buildResponse('There was an unexpected error.', 401, normalHeader);
+					const deletion = await deleteWheel(wheelid, sessionCheck.userid, request, url.pathname, env);
 					return deletion.response;
 				}
 				else return passwordCorrect.response;
@@ -1434,7 +1434,7 @@ export default {
 					const inputCheck = await validateInputs(url.pathname, request, [tokenInput], env, false);
 					if (!inputCheck.success) return inputCheck.response;
 
-					const deletion = await deleteSessionTokenFromTokenID(tokenID, env, url.pathname, request);
+					const deletion = await deleteSessionTokenFromTokenID(tokenID, env, url.pathname, request, sessionCheck.userid);
 					return deletion.response;
 				}
 			}

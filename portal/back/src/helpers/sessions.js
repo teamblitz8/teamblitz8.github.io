@@ -220,9 +220,27 @@ const deleteSessionTokenFromSessionToken = async (sessionToken, env, pathname, r
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
  * @param {Request} request The Request object associated with it.
+ * @param {string} userid The user ID of the user whose session token is to be deleted.
  * @returns {{success: boolean, response: Response}} Whether the deletion succeeded, with an appropriate Response object (with the session token removed if successful).
  */
-const deleteSessionTokenFromTokenID = async (tokenID, env, pathname, request) => {
+const deleteSessionTokenFromTokenID = async (tokenID, env, pathname, request, userid) => {
+    const selectionStatement = 'SELECT userid FROM sessiontokens WHERE token_id = ?';
+    let results;
+    try {
+        const query = env.blitz.prepare(selectionStatement).bind(tokenID);
+        results = query.first();
+    }
+    catch (error) {
+        log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${selectionStatement}`, error);
+        return {
+            success: false,
+            response: buildResponse('There was an unexpected error.', 500, normalHeader)
+        };
+    }
+
+    if (!results) buildResponse('There was an unexpected error.', 400, normalHeader);
+    if (results.userid !== userid) buildResponse('There was an unexpected error.', 401, normalHeader);
+
     const statement = 'DELETE FROM sessiontokens WHERE token_id = ?';
     try {
         const query = env.blitz.prepare(statement).bind(tokenID);

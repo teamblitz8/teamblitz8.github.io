@@ -398,12 +398,13 @@ const uploadCarFile = async (carid, env, pathname, request, type, file, userid) 
 /**
  * Deletes a car from the database and its related files in R2.
  * @param {string} carid The ID of the car.
+ * @param {string} creatorid The user ID of the creator.
  * @param {Request} request The Request object associated with it.
  * @param {string} pathname The API endpoint called by the client.
  * @param {Env} env
  * @returns { success: boolean, response: Response } Whether the deletion was successful and the appropriate Response for it.
  */
-const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
+const deleteCar = async (carid, creatorid, request, pathname, env) => {
     const selectionStatement = 'SELECT scrutineerid, iteration FROM cars WHERE carid = ?';
     let oldInfo;
     try {
@@ -447,9 +448,9 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
         };
     }
 
-    const decrementCreatorIterationsStatement = 'UPDATE users SET iterations = iterations - 1 WHERE username = ?';
+    const decrementCreatorIterationsStatement = 'UPDATE users SET iterations = iterations - 1 WHERE userid = ?';
     try {
-        const query = env.blitz.prepare(decrementCreatorIterationsStatement).bind(creatorUsername);
+        const query = env.blitz.prepare(decrementCreatorIterationsStatement).bind(creatorid);
         await query.run();
     }
     catch (error) {

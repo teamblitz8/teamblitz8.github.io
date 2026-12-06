@@ -304,12 +304,13 @@ const uploadWheelFile = async (wheelid, env, pathname, request, type, file, user
 /**
  * Deletes a wheel from the database and its related files in R2.
  * @param {string} wheelid The ID of the wheel.
+ * @param {string} creatorid The user ID of the creator.
  * @param {Request} request The Request object associated with it.
  * @param {string} pathname The API endpoint called by the client.
  * @param {Env} env
  * @returns { success: boolean, response: Response } Whether the deletion was successful and the appropriate Response for it.
  */
-const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => {
+const deleteWheel = async (wheelid, creatorid, request, pathname, env) => {
     const selectionStatement = 'SELECT iteration FROM wheels WHERE wheelid = ?';
     let oldInfo;
     try {
@@ -352,9 +353,9 @@ const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => 
         };
     }
 
-    const decrementCreatorIterationsStatement = 'UPDATE users SET wheel_iterations = wheel_iterations - 1 WHERE username = ?';
+    const decrementCreatorIterationsStatement = 'UPDATE users SET wheel_iterations = wheel_iterations - 1 WHERE userid = ?';
     try {
-        const query = env.blitz.prepare(decrementCreatorIterationsStatement).bind(creatorUsername);
+        const query = env.blitz.prepare(decrementCreatorIterationsStatement).bind(creatorid);
         await query.run();
     }
     catch (error) {

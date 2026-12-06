@@ -14,7 +14,7 @@
                 <p><span class="bold">Email address:</span> johnsmith@gmail.com</p>
                 <p><span class="bold">Company:</span> John Smith Ltd</p>
                 <p><span class="bold">Message:</span></p>
-                <p class="italics">Wassup</p>
+                <p class="italics">Hello</p>
             </div>
             <div id="signoff">
                 <p>Follow up their message by sending an email to johnsmith@gmail.com.</p>
@@ -74,6 +74,18 @@
         }
         #signoff {
             margin-top: 1em;
+        }
+        @media screen and (max-width: 1000px) {
+            #main, #header, #title, #footer, #end {
+                width: calc(100% - 6em);
+                padding: 3em;
+            }
+            h1 {
+                font-size: 4.5em;
+            }
+            p {
+                font-size: 3em;
+            }
         }
     </style>
 </html>

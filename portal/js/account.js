@@ -559,7 +559,7 @@ window.sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => 
             url.search = new URLSearchParams({ wheelid: wheelid, type: 'edit', fileType: metadata.extension });
             let body;
             if (type === 'metadata') body = JSON.stringify(metadata);
-            else if (type === 'f3d' || type === 'preview') body = metadata.file;
+            else if (type === 'f3d' || type === 'previews') body = metadata.file;
             else if (type === 'fea') body = metadata;
             const response = await fetch(url, {
                 method: 'POST',
@@ -651,7 +651,7 @@ editForm.addEventListener('submit', async (e) => {
             changelog: changelog,
             addDetails: addDetails,
             captcha: captchaToken,
-            legal: legality
+            legal: Number(legality)
         };
 
         await window.sendEdit('fullworks', carid, metadata, { file: carModel[0], extension: carModel[0].name.split('.').at(-1).toLowerCase() }, iso[0], planes[0], { file: preview[0], extension: preview[0].name.split('.').at(-1).toLowerCase() });

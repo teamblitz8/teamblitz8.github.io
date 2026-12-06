@@ -189,7 +189,7 @@ form.addEventListener('submit', async (e) => {
                 changelog: changelog,
                 addDetails: addDetails,
                 captcha: captchaToken,
-                legal: legality
+                legal: Number(legality)
             },
             carModel: carModel,
             iso: iso,
@@ -247,7 +247,7 @@ wheelForm.addEventListener('submit', async (e) => {
         if (model.size > 100000000) throw new Error('Please ensure your wheel model file does not exceed 100MB.');
         if (fea.name.split('.').at(-1).toLowerCase() !== 'png') throw new Error('Please ensure your FEA file is a .png file.');
         if (fea.size > 5000000) throw new Error('Please ensure your FEA file does not exceed 5MB.');
-        if (preview.name.split('.').at(1).toLowerCase() !== 'png' && preview.name.split('.').at(-1).toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
+        if (preview.name.split('.').at(-1).toLowerCase() !== 'png' && preview.name.split('.').at(-1).toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
         if (preview.size > 100000000) throw new Error('Please ensure your wheel preview file does not exceed 100MB.');
     }
     catch (error) {

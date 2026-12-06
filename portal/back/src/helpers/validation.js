@@ -232,7 +232,7 @@ const validateInputs = async (pathname, request, inputs, env, delay) => {
 
 	if (!success) {
 		if (delay) {
-			checkUsername('67', env);
+			await checkUsername('67', env, pathname, request);
 		}
 		log('warn', pathname, request, errorMsg);
 		const response = buildResponse('There was an unexpected error.', 400, normalHeader);

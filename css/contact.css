@@ -111,9 +111,9 @@ form div {
 
 @media screen and (max-width: 1000px) {
     form {
-        width: 100%;
+        width: calc(100% - 2em);
         margin-top: 1vh;
-        padding: 0;
+        padding: 1em;
     }
     label {
         font-size: 2em;
@@ -127,9 +127,13 @@ form div {
         width: 90%;
     }
     #flexed {
-        display: block;
+        flex-direction: column;
+        gap: 2em;
     }
     #submit {
         width: 90%;
+    }
+    form div {
+        margin: 2em 0;
     }
 }

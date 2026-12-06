@@ -238,10 +238,18 @@ const deleteSessionTokenFromTokenID = async (tokenID, env, pathname, request, us
         };
     }
 
-    if (!results) buildResponse('There was an unexpected error.', 400, normalHeader);
+    if (!results) {
+        return {
+            success: false,
+            response: buildResponse('There was an unexpected error.', 400, normalHeader)
+        };
+    }
     if (results.userid !== userid) {
         log('warn', pathname, request, `User ${userid} tried to delete token ${tokenID} despite not owning it.`);
-        buildResponse('There was an unexpected error.', 401, normalHeader);
+        return {
+            success: false,
+            response: buildResponse('There was an unexpected error.', 401, normalHeader)
+        };
     }
 
     const statement = 'DELETE FROM sessiontokens WHERE token_id = ?';

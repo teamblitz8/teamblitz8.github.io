@@ -477,8 +477,6 @@ window.edit = async (iterationNumber, button) => {
             fea.dispatchEvent(new Event('change', { bubbles: true }));
 
             const previewResponse = await fetch(data.preview.data);
-            console.log(data.preview);
-            console.log(preview);
             const previewBlob = await previewResponse.blob();
             const previewFile = new File([previewBlob], `${data['wheel_name']}.${data.preview.contentDisposition?.split('=')[1]}`, {
                 type: previewBlob.type,
@@ -1013,10 +1011,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         await window.toggleLoading('', false);
         await window.showError(error, false, false, undefined, undefined, false, '#main-error');
     }
-    const theme = localStorage.getItem('theme');
 
     if (!document.querySelector('#themesheet')) window.wait(100);
-    window.switchActive(document.querySelector(`#${theme}-mode`), document.querySelector('#slider'));
     window.switchActive(document.querySelector('#sidebar').querySelector('button'), document.querySelector('#sidebar'));
 
     const carModel = document.querySelector('#f3d');
@@ -1120,4 +1116,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
     }
+
+    const theme = localStorage.getItem('theme');
+    window.switchMode(theme || 'dark');
 });

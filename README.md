@@ -65,9 +65,7 @@ This part of the site involved a lot of learning for me. It is designed to allow
     - And sort by performance quantities.
 
 ### What doesn't work yet?
-
-- For some reason, the active indicator on the dark/light mode switcher does not initialise. Your settings will save though, this is purely a UI bug
-- Everything else should work though! Please let me know if otherwise.
+- Everything should work! Please let me know if otherwise.
 
 ![Screenshot of the portal dashboard, showing user's view of how a car uploaded to the portal would look.](https://github.com/teamblitz8/teamblitz8.github.io/blob/development-subdomain/imgs/misc/portal-dashboard.png?raw=true)
 

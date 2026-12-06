@@ -41,6 +41,9 @@ window.switchMenu = (menu, dom) => {
     }
     document.querySelector(`#${menu}`).style.display = 'flex';
     window.switchActive(dom, document.querySelector('#sidebar'));
+
+    const theme = localStorage.getItem('theme');
+    if (menu === 'settings') window.switchMode(theme || 'dark');
 };
 
 window.sortBy = (array, type, criteria) => {
@@ -1116,8 +1119,4 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
     }
-
-    const theme = localStorage.getItem('theme');
-    window.switchMode(theme || 'dark');
-    console.log(theme);
 });

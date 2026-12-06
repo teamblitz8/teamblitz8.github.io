@@ -1052,7 +1052,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 else if (key === 'preview') {
                     const extension = value.files[0].name.split('.')[-1];
-                    console.log(`${value}, ${value.files}, ${value.files[0]}, ${value.files[0].name}, ${value.files[0].name.split('.')[-1]}`);
+                    console.log(`${value.files[0].name.split('.')}`);
                     if (extension === 'png') {
                         document.querySelector(`#preview-preview-png`).src = URL.createObjectURL(value.files[0]);
                         document.querySelector('#preview-preview-png').style.display = 'block';

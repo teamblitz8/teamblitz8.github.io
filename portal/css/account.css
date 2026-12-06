@@ -705,7 +705,7 @@ iframe {
 
     .x {
         right: 4.5em;
-        width: fit-content;
+        width: fit-content !important;
     }
 
     .view .x {
@@ -740,13 +740,18 @@ iframe {
         display: none;
     }
 
-    select, option {
+    select {
         font-size: 2.3em !important;
         margin-bottom: 1em !important;
     }
 
+    option {
+        margin-bottom: 1em !important;
+        font-size: 1em;
+    }
+
     textarea {
-        font-size: 2.5em !important;
+        font-size: 2em !important;
         width: calc(90% - 2.5em);
     }
 

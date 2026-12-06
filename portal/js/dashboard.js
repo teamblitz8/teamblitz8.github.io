@@ -43,15 +43,19 @@ window.fetchSelects = async () => {
 window.showPopup = () => document.querySelector('.popup-shroud').classList.toggle('popup-open');
 
 document.addEventListener('DOMContentLoaded', async () => {
-    const setting = localStorage.getItem('dashboard');
+    let setting = localStorage.getItem('dashboard');
+    if (!setting) {
+        setting = 'both';
+        localStorage.setItem('dashboard', 'both');
+    }
 
     const carModel = document.querySelector('#car-model');
     const iso = document.querySelector('#iso');
     const planes = document.querySelector('#planes');
     const preview = document.querySelector('#preview');
 
-    if (setting === 'cars' || setting === 'both' || setting === 'null') await window.processFullCar(0);
-    if (setting === 'wheels' || setting === 'both' || setting === 'null') await window.processFullWheel(0);
+    if (setting === 'cars' || setting === 'both') await window.processFullCar(0);
+    if (setting === 'wheels' || setting === 'both') await window.processFullWheel(0);
 
     await window.fetchSelects();
 
@@ -249,13 +253,13 @@ wheelForm.addEventListener('submit', async (e) => {
     const model = document.querySelector('#car-model').files[0];
     const preview = document.querySelector('#wheelpreview').files[0];
     const fea = document.querySelector('#fea').files[0];
-    const submit = document.querySelector('#submit');
+    const submit = document.querySelector('#wheelsubmit');
     const captchaToken = grecaptcha.enterprise.getResponse(1);
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
         
-        for (let i of [wheelName, dateCreated, features, addDetails, moi, fos, model, preview, fea]) {
+        for (let i of [wheelName, dateCreated, features, moi, fos, model, preview, fea]) {
             if (!i || i === '' || i === null) throw new Error('Please fill in all required fields. ');
         }
 

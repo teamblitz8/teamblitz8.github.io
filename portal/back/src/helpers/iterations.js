@@ -1,4 +1,3 @@
-const { buildResponse, log } = require('./http.js');
 const normalHeader = 'application/json; charset=UTF-8';
 
 /**
@@ -41,3 +40,5 @@ const identifyMaxIteration = async (request, pathname, env, type) => {
 module.exports = {
     identifyMaxIteration
 };
+
+const { buildResponse, log } = require('./http.js');

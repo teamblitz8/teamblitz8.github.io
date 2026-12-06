@@ -25,7 +25,11 @@ window.fetchProfile = async (username) => {
 };
 
 document.addEventListener('DOMContentLoaded', async () => {
-    const theme = localStorage.getItem('theme') || 'dark';
+    let theme = localStorage.getItem('theme');
+    if (!theme) {
+        theme = 'dark';
+        localStorage.setItem('theme', 'dark');
+    }
     document.querySelector('head').innerHTML += `<link rel="stylesheet" href="./css/${theme}-mode.css?v=0" id="themesheet">`;
     document.querySelector('body').classList.add(theme);
     if (window.location.href.startsWith('https://teamblitz.pages.dev/portal/login') || window.location.href.startsWith('http://127.0.0.1:3000/portal/login')) return;

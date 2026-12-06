@@ -509,7 +509,7 @@ export default {
 					const permCheck = await checkPerms(userid, request, url.pathname, env);
 					if (!permCheck.allow) return permCheck.response;
 
-					const parseRequest = await parseRequestBlob(url.pathname, request, 5000000);
+					const parseRequest = await parseRequestBlob(url.pathname, request, 100000000);
 					if (!parseRequest.success) return parseRequest.response;
 
 					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
@@ -794,7 +794,7 @@ export default {
 						if (!wheelDetails.success) return wheelDetails.response;
 						
 						if (wheelDetails.data.creatorid !== userid) return buildResponse('There was an unexpected error.', 403, normalHeader);
-						const wheelArray = [wheelDetails.data.wheelid, data['wheel_name'], userid, data['factor_of_safety'], data['moment_of_inertia'], wheelDetails.iteration, data.features, data['additional_notes'], data['date_created']];
+						const wheelArray = [wheelDetails.data.wheelid, data['wheel_name'], userid, data['factor_of_safety'], data['moment_of_inertia'], wheelDetails.data.iteration, data.features, data['additional_notes'], data['date_created']];
 						const finalUpload = await editWheelMetadata(request, url.pathname, env, wheelArray);
 						return finalUpload.response;
 					}
@@ -937,7 +937,7 @@ export default {
 					const permCheck = await checkPerms(userid, request, url.pathname, env);
 					if (!permCheck.allow) return permCheck.response;
 
-					const parseRequest = await parseRequestBlob(url.pathname, request, 5000000);
+					const parseRequest = await parseRequestBlob(url.pathname, request, 100000000);
 					if (!parseRequest.success) return parseRequest.response;
 
 					const maxIteration = await identifyMaxIteration(request, url.pathname, env, 'cars');
@@ -1494,7 +1494,7 @@ export default {
 
 				const inputCheck = await validateInputs(url.pathname, request, inputs, env, true);
 				if (!inputCheck.success) return inputCheck.response;
-				if (email.length > 254 || email.length < 3 || !email.includes('@') || !email.includes('.') || email.split('@')[0].length > 64 || !email.split('@')[1].includes('.') || (email.split('@')[1].split('.').length - 1) !== 1) return buildResponse('There was an unexpected error.', 400, normalHeader);
+				if (email.length > 254 || email.length < 3 || !email.includes('@') || !email.includes('.') || email.split('@')[0].length > 64 || !email.split('@')[1].includes('.') || (email.split('@')[1].split('.').length - 1) > 2) return buildResponse('There was an unexpected error.', 400, normalHeader);
 
 				const handleIP = await handleIPBan(url.pathname, request, env);
 				if (!handleIP.allow) return handleIP.response;

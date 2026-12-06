@@ -1,3 +1,4 @@
+/* global process */
 const crypto = require('node:crypto');
 const readline = require('node:readline');
 const iterations = 100000;
@@ -5,11 +6,11 @@ const digest = 'sha512';
 
 const convert = (buffer) => {
     return Array.from(new Uint8Array(buffer)).map(x => x.toString(16).padStart(2, '0')).join('');
-}
+};
 
 // account setup tool
 const input = (y) => {
-    return new Promise(function(resolve, reject) {
+    return new Promise(function(resolve) {
         const thing = readline.createInterface({
             input: process.stdin,
             output: process.stdout
@@ -19,11 +20,11 @@ const input = (y) => {
             resolve(x);
             thing.close();
         });
-    })
-}
+    });
+};
 const setup = async () => {
-    return new Promise(async function(resolve, reject) {
-        console.log('Set up a new user account.')
+    return new Promise(async function(resolve) {
+        console.log('Set up a new user account.');
         let uuid = convert(crypto.randomBytes(16));
         let username = await input('username');
         let hash;
@@ -48,11 +49,11 @@ const setup = async () => {
             active: active,
             iterations: designIterations
         });
-    })
-}
+    });
+};
 
 const a = async () => {
     console.log(await setup());
-}
+};
 
 a();

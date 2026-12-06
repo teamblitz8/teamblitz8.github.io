@@ -24,14 +24,13 @@ This is the main part of the site you will see when visiting the domain. This po
     - Car files include a 3D model preview, some basic statistics and a download link.
     - These are the only materials we have released thus far, we may release more in the future.
 - A sponsorship prospectus for prospectus sponsors on the Contact Us page, which is embedded as a PDF on the page.
+    - Includes a contact form which sends an email as a notification to our business email when the user submits a message.
 
 All pages have a consistent layout with a responsive navigation menu that transforms into a hamburger menu on mobile devices, a large image acting as a banner and a footer on the bottom with our social media links. Upon clicking the hamburger menu the menu expands to reveal each link.
 
 The site should adapt to different viewport sizes. Images may load slowly on mobile devices as some banner images can be quite large.
 
 ### What doesn't work yet?
-
-- Contact form on Contact Us page.
 - There's some unused pages dedicated to a blog. Not sure if this will happen though. Maybe if I have hours to kill on a week in Terra.
 - There is also an empty Sponsors page which will be filled in later on. The navigation bar should have the link to this omitted.
 
@@ -51,23 +50,22 @@ This part of the site involved a lot of learning for me. It is designed to allow
 - Authentication using session tokens
     - Session tokens are also hashed with the same algorithm using a pepper, passed to the client as a cookie
     - Expired session tokens are deleted off the database daily with a Cloudflare Cron Trigger which fires every night at midnight.
-- Loading the latest car designs, related statistics, files and other information that may help someone improve on it
+- Loading the latest car and wheel designs, related statistics, files and other information that may help someone improve on it
     - To make things easier this is split into multiple requests; one for metadata and one for each file.
     - This allows me to send files as binary blobs and generally make things easier instead of needing to convert between Base64.
 - Account and session management on My Account page
     - Passwords can be changed
     - Devices can be removed (with listing of IP, geolocation etc)
 - My Account page can also be used to see your designs
-    - You can edit or delete them
+    - You can edit or delete them (including both cars and wheels)
     - There is inbuilt protection against deletions; they require re-authentication to succeed
-- Some personalisation for the dashboard on the My Account page
-- Leaderboard of all cars and people
+- Some personalisation for the dashboard on the My Account page such as light/dark mode
+- Leaderboard of all cars and wheels and people
     - You can filter by person, or see everyone's at once to foster competition
     - And sort by performance quantities.
 
 ### What doesn't work yet?
 
-- The dashboard customisation does not work. It is UI only.
 - For some reason, the active indicator on the dark/light mode switcher does not initialise. Your settings will save though, this is purely a UI bug
 - If you use the site for a longer period of time, you may experience that some functions stop working, this is normal as Cloudflare limits my CPU time. Wait a few minutes, then try again and it should work.
 

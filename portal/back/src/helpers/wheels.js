@@ -1,7 +1,4 @@
-const { buildResponse, log } = require('./http.js');
 const normalHeader = 'application/json; charset=UTF-8';
-const { fetchUserDataFromUserID } = require('./users.js');
-const { fetchFromR2 } = require('./files.js');
 
 /**
  * Fetches the metadata of a set of wheels via its iteration number.
@@ -384,8 +381,7 @@ const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => 
     }
 
     try {
-        const deletion = await env.blitzr2.delete(previewKey);
-        if (!deletion) throw new Error(`No preview files were found for the wheel ${wheelid} when trying to delete it`);
+        await env.blitzr2.delete(previewKey);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete preview file for wheel ID ${wheelid}`, error);
@@ -411,8 +407,7 @@ const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => 
     }
 
     try {
-        const deletion = await env.blitzr2.delete(f3dKey);
-        if (!deletion) throw new Error(`No f3d files were found for the wheel ${wheelid} when trying to delete it`);
+        env.blitzr2.delete(f3dKey);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete fusion file for wheel ID ${wheelid}`, error);
@@ -423,8 +418,7 @@ const deleteWheel = async (wheelid, creatorUsername, request, pathname, env) => 
     }
 
     try {
-        const deletion = await env.blitzr2.delete(`assets/fea/${wheelid}.png`);
-        if (!deletion) throw new Error(`No FEA files were found for the wheel ${wheelid} when trying to delete it`);
+        await env.blitzr2.delete(`assets/fea/${wheelid}.png`);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete FEA file for wheel ID ${wheelid}`, error);
@@ -449,3 +443,7 @@ module.exports = {
     uploadWheelFile,
     deleteWheel
 };
+
+const { buildResponse, log } = require('./http.js');
+const { fetchUserDataFromUserID } = require('./users.js');
+const { fetchFromR2 } = require('./files.js');

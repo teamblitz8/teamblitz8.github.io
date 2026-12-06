@@ -1,10 +1,4 @@
-const { buildResponse, log } = require('./http.js');
-const { UAParser } = require('ua-parser-js');
-const { hash } = require('./auth.js');
-const crypto = require('node:crypto');
 const normalHeader = 'application/json; charset=UTF-8';
-const { fetchUserDataFromUsername } = require('./users.js');
-const { parseCookies } = require('./http.js');
 
 /**
  * Compares two buffers in string format, with two buffers being either equal or different taking equal time to defend against timing attacks. 
@@ -287,3 +281,10 @@ module.exports = {
     deleteSessionTokenFromTokenID,
     deleteAllSessionTokens
 };
+
+const { buildResponse, log } = require('./http.js');
+const { UAParser } = require('ua-parser-js');
+const { hash } = require('./auth.js');
+const crypto = require('node:crypto');
+const { fetchUserDataFromUsername } = require('./users.js');
+const { parseCookies } = require('./http.js');

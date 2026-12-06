@@ -1,5 +1,3 @@
-const { buildResponse, log } = require('./http.js');
-const { checkUsername } = require('./users.js');
 const normalHeader = 'application/json; charset=UTF-8';
 
 /**
@@ -286,3 +284,6 @@ module.exports = {
     validateInputs,
     checkFileMagicBytes
 };
+
+const { buildResponse, log } = require('./http.js');
+const { checkUsername } = require('./users.js');

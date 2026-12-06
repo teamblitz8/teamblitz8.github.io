@@ -816,8 +816,8 @@ editForm.addEventListener('submit', async (e) => {
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
-        for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient, legality]) {
-            if (!i || i === '' || i === null) throw new Error('Please ensure all fields are filled in.');
+        for (let i of [carName, dateCreated, scrutineerer, derivedCar, changelog, frontalArea, dragCoefficient, legality, carModel, iso, planes, preview]) {
+            if (!i || i === null || i.length === 0) throw new Error('Please ensure all fields are filled in.');
         }
 
         const upperBound = new Date('2028-01-01');
@@ -832,22 +832,14 @@ editForm.addEventListener('submit', async (e) => {
         if (!['0', '1'].includes(legality)) throw new Error('There was an unexpected error. Please refresh the page.');
         if (changelog.length < 10 || changelog.length > 1000) throw new Error('Please ensure your changelog is between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
-        if (carModel.length !== 0) {
-            if (carModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && carModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
-            if (carModel[0].size > 100000000) throw new Error('Please ensure your car model file does not exceed 100MB.');
-        }
-        if (iso.length !== 0) {
-            if (iso[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
-            if (iso[0].size > 5000000) throw new Error('Please ensure your iso surfaces file does not exceed 5MB.');
-        }
-        if (planes.length !== 0) {
-            if (planes[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
-            if (planes[0].size > 5000000) throw new Error('Please ensure your planes file does not exceed 5MB.');
-        }
-        if (preview.length !== 0) {
-            if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
-            if (preview[0].size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
-        }
+        if (carModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && carModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your car model file is either a .f3z or a .f3d file.');
+        if (carModel[0].size > 100000000) throw new Error('Please ensure your car model file does not exceed 100MB.');
+        if (iso[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your iso surfaces file is a .png file.');
+        if (iso[0].size > 5000000) throw new Error('Please ensure your iso surfaces file does not exceed 5MB.');
+        if (planes[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your planes file is a .png file.');
+        if (planes[0].size > 5000000) throw new Error('Please ensure your planes file does not exceed 5MB.');
+        if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your car preview file is either a .png or a .glb file.');
+        if (preview[0].size > 100000000) throw new Error('Please ensure your car preview file does not exceed 100MB.');
         if (!/^-?\d+$/.test(derivedCar)) throw new Error('There was an unexpected error. Please refresh the page.');
     }
     catch (error) {
@@ -874,17 +866,8 @@ editForm.addEventListener('submit', async (e) => {
             captcha: captchaToken,
             legal: legality
         };
-        let isos;
-        let planess;
-        let previews;
-        let fusions;
 
-        if (carModel.length !== 0) fusions = { file: carModel[0], extension: carModel[0].name.split('.')[1].toLowerCase() };
-        if (preview.length !== 0) previews = { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() };
-        if (iso.length !== 0) isos = iso[0];
-        if (planes.length !== 0) planess = planes[0];
-
-        await window.sendEdit('fullworks', carid, metadata, fusions, isos, planess, previews);
+        await window.sendEdit('fullworks', carid, metadata, { file: carModel[0], extension: carModel[0].name.split('.')[1].toLowerCase() }, iso[0], planes[0], { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() });
 
         await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
@@ -916,8 +899,8 @@ wheelEditForm.addEventListener('submit', async (e) => {
 
     try {
         if (!captchaToken) throw new Error('Please verify that you are a human.');
-        for (let i of [wheelName, dateCreated, features, addDetails, fos, moi]) {
-            if (!i || i === '' || i === null) throw new Error('Please ensure all fields are filled in.');
+        for (let i of [wheelName, dateCreated, features, addDetails, fos, moi, wheelModel, fea, preview]) {
+            if (!i || i.length === 0 || i === null) throw new Error('Please ensure all fields are filled in.');
         }
 
         const upperBound = new Date('2028-01-01');
@@ -930,18 +913,12 @@ wheelEditForm.addEventListener('submit', async (e) => {
         if (moi > 1000 || moi < 1) throw new Error('Please enter a valid moment of inertia.');
         if (features.length < 10 || features.length > 1000) throw new Error('Please ensure any written key features are between 10 and 1000 characters long.');  
         if (addDetails.length > 1000) throw new Error('Please ensure any additional information is less than 1000 characters long.');
-        if (wheelModel.length !== 0) {
-            if (wheelModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && wheelModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your wheel model file is either a .f3z or a .f3d file.');
-            if (wheelModel[0].size > 100000000) throw new Error('Please ensure your wheel model file does not exceed 100MB.');
-        }
-        if (fea.length !== 0) {
-            if (fea[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your FEA file is a .png file.');
-            if (fea[0].size > 5000000) throw new Error('Please ensure your FEA file does not exceed 5MB.');
-        }
-        if (preview.length !== 0) {
-            if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
-            if (preview[0].size > 100000000) throw new Error('Please ensure your wheel preview file does not exceed 100MB.');
-        }
+        if (wheelModel[0].name.split('.')[1].toLowerCase() !== 'f3d' && wheelModel.name.split('.')[1].toLowerCase() !== 'f3z') throw new Error('Please ensure your wheel model file is either a .f3z or a .f3d file.');
+        if (wheelModel[0].size > 100000000) throw new Error('Please ensure your wheel model file does not exceed 100MB.');
+        if (fea[0].name.split('.')[1].toLowerCase() !== 'png') throw new Error('Please ensure your FEA file is a .png file.');
+        if (fea[0].size > 5000000) throw new Error('Please ensure your FEA file does not exceed 5MB.');
+        if (preview[0].name.split('.')[1].toLowerCase() !== 'png' && preview.name.split('.')[1].toLowerCase() !== 'glb') throw new Error('Please ensure your wheel preview file is either a .png or a .glb file.');
+        if (preview[0].size > 100000000) throw new Error('Please ensure your wheel preview file does not exceed 100MB.');
     }
     catch (error) {
         await window.showError(error.message, false, false, undefined, undefined, false, '#edit-wheel-error');
@@ -956,23 +933,16 @@ wheelEditForm.addEventListener('submit', async (e) => {
         window.toggleLoading('Uploading data..', true);
 
         const metadata = {
-            wheelName: wheelName,
-            dateCreated: dateCreated.toISOString(),
-            factorOfSafety: fos,
-            momentOfInertia: moi,
+            'wheel_name': wheelName,
+            'date_created': dateCreated.toISOString(),
+            'factor_of_safety': fos,
+            'moment_of_inertia': moi,
             features: features,
-            addDetails: addDetails,
+            'additional_notes': addDetails,
             captcha: captchaToken,
         };
-        let feas;
-        let previews;
-        let fusions;
 
-        if (wheelModel.length !== 0) fusions = { file: wheelModel[0], extension: wheelModel[0].name.split('.')[1].toLowerCase() };
-        if (preview.length !== 0) previews = { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() };
-        if (fea.length !== 0) feas = fea[0];
-
-        await window.sendWheelEdit('fullworks', wheelid, metadata, fusions, feas, previews);
+        await window.sendWheelEdit('fullworks', wheelid, metadata, { file: wheelModel[0], extension: wheelModel[0].name.split('.')[1].toLowerCase() }, fea[0], { file: preview[0], extension: preview[0].name.split('.')[1].toLowerCase() });
 
         await window.showError('Upload successful!', false, false, false, false, true, '#main-error');
         setTimeout(() => {
@@ -989,25 +959,27 @@ wheelEditForm.addEventListener('submit', async (e) => {
 window.sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) => {
     if (type === 'fullworks') {
         await window.sendEdit('text', carid, metadata, 'application/json');
-        if (fusion) await window.sendEdit('f3d', carid, fusion, 'application/octet-stream');
-        if (iso) await window.sendEdit('iso', carid, iso, 'image/png');
-        if (planes) await window.sendEdit('planes', carid, planes, 'image/png');
-        if (preview) {
-            if (preview.extension === 'glb') await window.sendEdit('previews', carid, preview, 'model/gltf-binary');
-            else if (preview.extension === 'png') await window.sendEdit('previews', carid, preview, 'image/png');
-        }
+        await window.sendEdit('f3d', carid, fusion, 'application/octet-stream');
+        await window.sendEdit('iso', carid, iso, 'image/png');
+        await window.sendEdit('planes', carid, planes, 'image/png');
+        if (preview.extension === 'glb') await window.sendEdit('previews', carid, preview, 'model/gltf-binary');
+        else if (preview.extension === 'png') await window.sendEdit('previews', carid, preview, 'image/png');
     }
     else {
         try {
             const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/${type}`);
             url.search = new URLSearchParams({ carid: carid, type: 'edit', fileType: metadata.extension });
+            let body;
+            if (type === 'text') body = JSON.stringify(metadata);
+            else if (type === 'f3d' || type === 'preview') body = metadata.file;
+            else if (type === 'iso' || type === 'planes') body = metadata;
             const response = await fetch(url, {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
                     'Content-Type': fusion
                 },
-                body: JSON.stringify(metadata)
+                body: body
             });
 
             if (!response.ok) {
@@ -1023,25 +995,27 @@ window.sendEdit = async (type, carid, metadata, fusion, iso, planes, preview) =>
 
 window.sendWheelEdit = async (type, wheelid, metadata, fusion, fea, preview) => {
     if (type === 'fullworks') {
-        await window.sendEdit('metadata', wheelid, metadata, 'application/json');
-        if (fusion) await window.sendEdit('f3d', wheelid, fusion, 'application/octet-stream');
-        if (fea) await window.sendEdit('fea', wheelid, fea, 'image/png');
-        if (preview) {
-            if (preview.extension === 'glb') await window.sendEdit('previews', wheelid, preview, 'model/gltf-binary');
-            else if (preview.extension === 'png') await window.sendEdit('previews', wheelid, preview, 'image/png');
-        }
+        await window.sendWheelEdit('metadata', wheelid, metadata, 'application/json');
+        await window.sendWheelEdit('f3d', wheelid, fusion, 'application/octet-stream');
+        await window.sendWheelEdit('fea', wheelid, fea, 'image/png');
+        if (preview.extension === 'glb') await window.sendWheelEdit('previews', wheelid, preview, 'model/gltf-binary');
+        else if (preview.extension === 'png') await window.sendWheelEdit('previews', wheelid, preview, 'image/png');
     }
     else {
         try {
             const url = new URL(`https://back.teamblitz.workers.dev/api/dashboard/wheels/${type}`);
             url.search = new URLSearchParams({ wheelid: wheelid, type: 'edit', fileType: metadata.extension });
+            let body;
+            if (type === 'text') body = JSON.stringify(metadata);
+            else if (type === 'f3d' || type === 'preview') body = metadata.file;
+            else if (type === 'fea') body = metadata;
             const response = await fetch(url, {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
                     'Content-Type': fusion
                 },
-                body: JSON.stringify(metadata)
+                body: body
             });
 
             if (!response.ok) {

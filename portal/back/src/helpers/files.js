@@ -1,4 +1,3 @@
-const { buildResponse, log } = require('./http.js');
 const normalHeader = 'application/json; charset=UTF-8';
 
 /**
@@ -66,3 +65,5 @@ const fetchFromR2 = async (request, pathname, env, filepath, contentHeader, disp
 module.exports = {
     fetchFromR2
 };
+
+const { buildResponse, log } = require('./http.js');

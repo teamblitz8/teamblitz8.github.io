@@ -1,6 +1,3 @@
-const { buildResponse, log } = require('./http.js');
-const { fetchUserDataFromUserID } = require('./users.js');
-const { fetchFromR2 } = require('./files.js');
 const normalHeader = 'application/json; charset=UTF-8';
 
 /**
@@ -463,7 +460,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
         };
     }
 
-    const decrementScrutineerIterationsStatement = 'UPDATE cars SET scrutineers = scrutineers - 1 WHERE userid = ?';
+    const decrementScrutineerIterationsStatement = 'UPDATE users SET scrutineers = scrutineers - 1 WHERE userid = ?';
     try {
         const query = env.blitz.prepare(decrementScrutineerIterationsStatement).bind(oldInfo.scrutineerid);
         await query.run();
@@ -506,8 +503,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
     }
 
     try {
-        const deletion = await env.blitzr2.delete(f3dKey);
-        if (!deletion) throw new Error(`No Fusion files were found for the car ${carid} when trying to delete it`);
+        await env.blitzr2.delete(f3dKey);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete Fusion file for car ID ${carid}`, error);
@@ -518,8 +514,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
     }
 
     try {
-        const deletion = await env.blitzr2.delete(previewKey);
-        if (!deletion) throw new Error(`No preview files were found for the car ${carid} when trying to delete it`);
+        await env.blitzr2.delete(previewKey);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete preview file for car ID ${carid}`, error);
@@ -530,8 +525,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
     }
 
     try {
-        const deletion = await env.blitzr2.delete(`assets/iso/${carid}`);
-        if (!deletion) throw new Error(`No iso files were found for the car ${carid} when trying to delete it`);
+        await env.blitzr2.delete(`assets/iso/${carid}`);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete iso file for car ID ${carid}`, error);
@@ -542,8 +536,7 @@ const deleteCar = async (carid, creatorUsername, request, pathname, env) => {
     }
 
     try {
-        const deletion = await env.blitzr2.delete(`assets/planes/${carid}`);
-        if (!deletion) throw new Error(`No planes files were found for the car ${carid} when trying to delete it`);
+        await env.blitzr2.delete(`assets/planes/${carid}`);
     }
     catch (error) {
         log('error', pathname, request, `R2 query failed when attempting to delete planes file for car ID ${carid}`, error);
@@ -568,3 +561,7 @@ module.exports = {
     uploadCarFile,
     deleteCar
 };
+
+const { buildResponse, log } = require('./http.js');
+const { fetchUserDataFromUserID } = require('./users.js');
+const { fetchFromR2 } = require('./files.js');

@@ -1,7 +1,3 @@
-const { buildResponse, log } = require('./http.js');
-const normalHeader = 'application/json; charset=UTF-8';
-const crypto = require('node:crypto');
-
 /**
  * Converts a buffer, such as one generated from a cryptographic hashing algorithm, into a string.
  * @param {buffer} buffer The buffer to be converted into a string.
@@ -333,3 +329,7 @@ module.exports = {
     updatePassword,
     checkPerms
 };
+
+const { buildResponse, log } = require('./http.js');
+const normalHeader = 'application/json; charset=UTF-8';
+const crypto = require('node:crypto');

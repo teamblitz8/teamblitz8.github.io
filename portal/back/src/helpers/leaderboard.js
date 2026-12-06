@@ -1,9 +1,4 @@
-const { buildResponse } = require('./http.js');
 const normalHeader = 'application/json; charset=UTF-8';
-const { identifyMaxIteration } = require('./iterations.js');
-const { pullCarMetaDataWithIterationNumber } = require('./cars.js');
-const { pullWheelMetaDataWithIterationNumber } = require('./wheels.js');
-const { fetchUserDataFromUsername } = require('./users.js');
 
 /**
  * Fetches the metadata of all cars from a database.
@@ -123,3 +118,9 @@ module.exports = {
     fetchAllWheels,
     fetchAllUsers
 };
+
+const { buildResponse } = require('./http.js');
+const { identifyMaxIteration } = require('./iterations.js');
+const { pullCarMetaDataWithIterationNumber } = require('./cars.js');
+const { pullWheelMetaDataWithIterationNumber } = require('./wheels.js');
+const { fetchUserDataFromUsername } = require('./users.js');

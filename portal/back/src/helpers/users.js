@@ -1,6 +1,3 @@
-const { buildResponse, log } = require('./http.js');
-const { hash, compare } = require('./auth.js');
-const { deleteSessionTokenFromSessionToken } = require('sessions.js');
 const normalHeader = 'application/json; charset=UTF-8';
 
 /**
@@ -60,13 +57,16 @@ const updateLastLogin = async (pathname, request, env, enteredUsername, sessionT
         await query.run();
     }
     catch (error) {
-        const deletion = deleteSessionTokenFromSessionToken(sessionToken, env, pathname, request);
-        if (!deletion.success) {
-            response.headers.append('Set-Cookie', `session_token=${sessionToken}; HttpOnly; Max-Age=0; Path=/; SameSite=None; Secure;`);
+        try {
+            const deletion = await deleteSessionTokenFromSessionToken(sessionToken, env, pathname, request);
+            if (deletion.success) response.headers.append('Set-Cookie', `session_token=${sessionToken}; HttpOnly; Max-Age=0; Path=/; SameSite=None; Secure;`);
+            log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
+            return buildResponse('There was an unexpected error.', 500, normalHeader);
         }
-
-        log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}`, error);
-        return buildResponse('There was an unexpected error.', 500, normalHeader);
+        catch (err) {
+            log('error', pathname, request, `D1 query failed when attempting to execute the statement: ${statement}, and session token deletion failed.`, err);
+            return buildResponse('There was an unexpected error.', 500, normalHeader);
+        }
     }
 
     const response = buildResponse('Logging in...', 200, normalHeader);
@@ -296,3 +296,7 @@ module.exports = {
     fetchUserDataFromUsername,
     fetchCurrentSessions
 };
+
+const { buildResponse, log } = require('./http.js');
+const { hash, compare } = require('./auth.js');
+const { deleteSessionTokenFromSessionToken } = require('./sessions.js');

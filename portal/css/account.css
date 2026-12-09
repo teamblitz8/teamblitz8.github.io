@@ -582,6 +582,10 @@ iframe {
     margin-bottom: 0 !important;
 }
 
+#wheeldesigns-container.empty, #designs-container.empty {
+    grid-template-columns: repeat(1, max-content);
+}
+
 @media screen and (max-width: 1000px) {
     .edit label {
         width: calc(90% - 2.5em);

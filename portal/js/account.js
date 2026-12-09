@@ -968,11 +968,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             const unsortedCars = [];
             for (let i of data.cars) {
-                if (i.creatorid === user.userid) unsortedCars.push(i);
+                if (i.creatorid === user?.userid) unsortedCars.push(i);
             }
             const unsortedWheels = [];
             for (let i of data.wheels) {
-                if (i.creatorid === user.userid) unsortedWheels.push(i);
+                if (i.creatorid === user?.userid) unsortedWheels.push(i);
             }
 
             const cars = window.sortBy(unsortedCars, 'ascending', 'drag_force');

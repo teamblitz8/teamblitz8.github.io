@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (carButton) carButton.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i> Load more cars';
 
     const wheelButton = document.querySelector('#wheel-button');
-    if (wheelButton) carButton.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i> Load more wheels';
+    if (wheelButton) wheelButton.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i> Load more wheels';
 
     document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '100%');
     document.querySelectorAll('.model-viewer').forEach(x => x.style.height = `${document.querySelector('.model-viewer').offsetHeight}px`);

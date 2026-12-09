@@ -37,6 +37,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('loadMore').innerHTML = '<button onclick="loadMore(\'cars\')" id="car-button"><i class="fa-solid fa-chevron-down"></i> Load more cars</button><button id="wheel-button" onclick="loadMore(\'wheels\')"><i class="fa-solid fa-chevron-down"></i> Load more wheels</button>';
     document.getElementById('loadMore').style.display = 'flex';
 
+    const carButton = document.querySelector('#car-button');
+    if (carButton) carButton.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i> Load more cars';
+
+    const wheelButton = document.querySelector('#wheel-button');
+    if (wheelButton) carButton.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i> Load more wheels';
+
     document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '100%');
     document.querySelectorAll('.model-viewer').forEach(x => x.style.height = `${document.querySelector('.model-viewer').offsetHeight}px`);
     if (window.innerWidth < 1000) document.querySelectorAll('.model-viewer').forEach(x => x.style.height = '50vh');

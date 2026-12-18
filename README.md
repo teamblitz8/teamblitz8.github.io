@@ -76,15 +76,14 @@ The backend and API endpoints are handled on the Cloudflare Workers network. I u
 As you can tell, I love cloudflare
 
 ## Usage
-Go to https://teamblitz.pages.dev to see the latest version of the site in action.
+Go to https://teamblitz.uk to see the latest version of the site in action.
 
-The portal can be accessed at https://teamblitz.pages.dev/portal.
+The portal can be accessed at https://portal.teamblitz.uk
 
 The portal is strictly for internal team use only. If you would like to see a demo of the portal, see the ship on Terra for sample login details
 
 ## Previous To-do
 - decrease number of helpers e.g. fetchuserdata can do everything
-- Transfer the site from being hosted on GitHub Pages to Cloudflare on custom domain.
 - 2FA lol
 - Log in with Microsoft
 - Complete input validation for files, by parsing and reencoding files.

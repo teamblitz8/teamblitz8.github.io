@@ -19,7 +19,7 @@ const fetchAllCars = async (env, pathname, request) => {
 		const cars = [];
 
 		for (let i = 1; i <= maxIteration.response; i++) {
-			const metadata = await fetchCarMetadata('iterationNumber', i, env, pathname, request, false);
+			const metadata = await fetchCarMetadata('iteration', i, env, pathname, request, false);
 			if (!metadata.success) {
 				return {
 					success: false,

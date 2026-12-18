@@ -2,7 +2,7 @@ const normalHeader = 'application/json; charset=UTF-8';
 
 /**
  * Fetches the metadata of a car.
- * @param {'iterationNumber' | 'carid'} type The type of parameter to be inputted.
+ * @param {'iteration' | 'carid'} type The type of parameter to be inputted.
  * @param {number | string} parameter The parameter itself, either the `iterationNumber` or the `carid`.
  * @param {Env} env
  * @param {string} pathname The API endpoint called by the client.
@@ -219,7 +219,7 @@ const editCarMetadata = async (request, pathname, env, carArray, originalCar) =>
  * @returns {{ success: boolean, response: Response}} Whether the fetch succeeded, with the binary blob in a Response if it did, and a sample error Response if it didn't.
  */
 const pullCarFile = async (iterationNumber, env, pathname, request) => {
-	const carid = await fetchCarMetadata('iterationNumber', iterationNumber, env, pathname, request, false);
+	const carid = await fetchCarMetadata('iteration', iterationNumber, env, pathname, request, false);
 	if (!carid.success) {
 		return {
 			success: false,

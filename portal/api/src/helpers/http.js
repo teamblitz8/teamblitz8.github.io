@@ -21,7 +21,7 @@ const buildResponse = (message, status, contentType, object, blob, disposition) 
 
     return new Response(finalObject, {
         headers: {
-            'Access-Control-Allow-Origin': 'https://teamblitz.pages.dev',
+            'Access-Control-Allow-Origin': 'https://portal.teamblitz.uk',
             'Content-Type': contentType,
 			'Content-Disposition': disposition,
             'Cache-Control': 'no-store',

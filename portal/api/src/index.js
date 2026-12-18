@@ -9,7 +9,7 @@ export default {
 			return new Response(null, { 
 				status: 204,
 				headers: {
-					'Access-Control-Allow-Origin': 'https://teamblitz.pages.dev',
+					'Access-Control-Allow-Origin': 'https://portal.teamblitz.uk',
 					'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 					'Access-Control-Allow-Headers': 'Content-Type',
 					'Access-Control-Allow-Credentials': 'true',
@@ -193,13 +193,13 @@ export default {
 					if (!inputCheck.success) return inputCheck.response;
 
 					if (iterationNumber === 0) {
-						const carData = await fetchCarMetadata('iterationNumber', maxIteration.response, env, url.pathname, request, true);
+						const carData = await fetchCarMetadata('iteration', maxIteration.response, env, url.pathname, request, true);
 
 						if (!carData.success) return carData.response;
 						else return buildResponse('Fetched car data', 200, normalHeader, carData.data);
 					}
 					else {
-						const carData = await fetchCarMetadata('iterationNumber', iterationNumber, env, url.pathname, request, true);
+						const carData = await fetchCarMetadata('iteration', iterationNumber, env, url.pathname, request, true);
 
 						if (!carData.success) return carData.response;
 						else return buildResponse('Fetched car data', 200, normalHeader, carData.data);
@@ -323,7 +323,7 @@ export default {
 					let derivedCarID = null;
 					let derivedCarIteration = 0;
 					if (data.derivedCar !== 0) {
-						const derivedCar = await fetchCarMetadata('iterationNumber', data.derivedCar, env, url.pathname, request, false);
+						const derivedCar = await fetchCarMetadata('iteration', data.derivedCar, env, url.pathname, request, false);
 						if (!derivedCar.success) return derivedCar.response;
 						else {
 							derivedCarID = derivedCar.data.carid;
